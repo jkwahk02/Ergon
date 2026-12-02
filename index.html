@@ -302,7 +302,6 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apgold{position:relative;height:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)}
 .apgold i{position:absolute;left:0;top:0;bottom:0;background:#F2C14E;transition:width .6s ease}
 .apgold em{position:absolute;left:8px;line-height:26px;font-size:12px;font-weight:600;font-style:normal;color:#16233F}
-.apgold span{position:absolute;right:8px;line-height:26px;font-size:12px;font-weight:600}
 .aptl{display:flex;flex-direction:column;gap:8px;min-width:0}
 .apctl{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .apctl:empty{display:none}
@@ -730,7 +729,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       h += '<div class="top"><b>Your ballots</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
     } else if (d.method === 'invest') {
       h += '<div class="top"><b>Your wallet</b><small>' + (d.used ? d.used.toLocaleString('en-US') + ' invested · ' : '') + left.toLocaleString('en-US') + ' of ' + d.budget.toLocaleString('en-US') + ' coins left</small></div>' +
-        '<div class="apgold" id="apwal"><i style="width:' + (left / d.budget * 100) + '%"></i>' + (left / d.budget >= .15 ? '<em>' + left.toLocaleString('en-US') + ' coins</em>' : '') + '<span>of ' + d.budget.toLocaleString('en-US') + '</span></div>';
+        '<div class="apgold" id="apwal"><i style="width:' + (left / d.budget * 100) + '%"></i>' + (left / d.budget >= .15 ? '<em>' + left.toLocaleString('en-US') + ' coins</em>' : '') + '</div>';
     } else if (d.method === 'like') h += '<div class="top"><b>Your likes</b><small>' + plural(d.used, 'booth') + ' liked · no limit</small></div>';
     if (d.cheers_on) h += d.method === 'none' ? '<div class="top"><b>Your cheers</b><small>' + plural(d.cheers.length, 'cheer') + ' sent · no limit</small></div>' : '<small>' + plural(d.cheers.length, 'cheer') + ' sent · no limit</small>';
     if (d.own.length && d.method !== 'none') h += '<p>' + d.own.map(function(o){

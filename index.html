@@ -157,8 +157,11 @@ h2{margin:0;font-weight:500;font-size:15px}
 .cap span:last-child{opacity:.75;font-variant-numeric:tabular-nums}
 .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
 .sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));column-gap:20px;margin-top:36px;border-top:1px solid rgba(255,255,255,.28)}
-.sess div{padding:12px 8px 0 0;margin-top:-1px;border-top:2px solid transparent;font-size:14px;color:var(--tone-soft)}
-.sess div.on{border-top-color:#FFFFFF;color:#FFFFFF;font-weight:600}
+.sess button{background:none;border:none;border-top:2px solid transparent;text-align:left;font:inherit;cursor:pointer}
+.sess button:not(.on):not(:disabled):hover{color:#FFFFFF}
+.sess button:disabled{cursor:default;opacity:.55}
+.sess div,.sess button{padding:12px 8px 0 0;margin-top:-1px;border-top:2px solid transparent;font-size:14px;color:var(--tone-soft)}
+.sess div.on,.sess button.on{border-top-color:#FFFFFF;color:#FFFFFF;font-weight:600}
 .sess small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .showbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:28px;padding:10px 0;border-top:1px solid rgba(255,255,255,.28);color:#FFFFFF;font-size:14px}
 .showbar span{flex:1;min-width:220px;opacity:.9}
@@ -173,7 +176,10 @@ h2{margin:0;font-weight:500;font-size:15px}
 .sessedit .pedit .addcard{padding-top:48px}
 .sessedit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sessedit .hint{margin:-4px 0 0;font-size:12px;color:var(--muted)}
-.sessedit .addtile{min-height:200px;color:#FFFFFF;border-color:rgba(255,255,255,.55)}
+.sessedit .addtile{min-height:200px;color:#FFFFFF;box-shadow:none;border:1.5px dashed rgba(255,255,255,.6)}
+.sessedit .addtile:hover{border-color:#FFFFFF;background:rgba(255,255,255,.06)}
+.sessedit .addtile span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid rgba(255,255,255,.75);font-size:26px;line-height:1}
+.sessbar.none{justify-content:flex-end}
 @media (max-width:1100px){.sessedit .sg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.sessedit .sg{grid-template-columns:1fr}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -244,6 +250,85 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .addcard{display:flex;flex-direction:column;gap:10px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);align-self:start}
 .addcard label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .addcard input{min-height:40px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:15px}
+.ctxbtn{margin-left:12px;min-height:32px;padding:0 2px;border:none;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:400;opacity:.85;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ctxbtn:hover{opacity:1}
+.sec-acts{display:flex;align-items:baseline;gap:16px}
+.tile.dim{opacity:.45}
+.tile.dim:hover{opacity:.8}
+.apm{margin:4px 0 0;padding:12px 0 0;border:none;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.apm legend{padding:0;font-size:13px;color:var(--muted)}
+.apr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.apr label{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;color:var(--fg)}
+.apr label:has(input:checked){border-color:var(--fg);background:var(--fg);color:var(--bg)}
+.apr input{position:absolute;opacity:0;pointer-events:none}
+.apr label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.apr b{font-weight:500;font-size:14px}.apr small{font-size:11px;opacity:.8}
+.apn{display:none !important;flex-direction:row !important;align-items:center;gap:10px}
+.apn input{width:110px}
+.apm:has(input[value=vote]:checked) .apn.v,.apm:has(input[value=invest]:checked) .apn.i{display:flex !important}
+.apc{flex-direction:row !important;align-items:center;gap:8px;color:var(--fg) !important;font-size:14px !important}
+.apc input{width:18px;height:18px;min-height:0}
+.apnote{font-size:12px;color:var(--muted)}
+.apsum{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.aprows{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;max-width:900px}
+.aprows li{display:grid;grid-template-columns:72px 1fr 80px 80px;align-items:center;gap:12px;font-size:14px}
+.aprows .t,.aprows .c{color:var(--muted)}.aprows .n{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.aprows .bar{position:relative;height:28px;background:var(--line)}
+.aprows .bar i{position:absolute;inset:0 auto 0 0;background:#E9D6B8}
+.aprows .bar span{position:relative;display:block;padding:0 10px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apx{max-width:560px;display:flex;flex-direction:column;gap:12px}
+.apmsg{margin:0;padding:14px;background:var(--line);font-size:14px;line-height:1.5}
+.apline,.aplbl{margin:0;font-size:13px;color:var(--muted)}
+.apbtn{min-height:48px;padding:0 18px;border:1px solid var(--fg);background:var(--bg);color:var(--fg);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.apbtn.on{background:var(--fg);color:var(--bg)}
+.apbtn:disabled{opacity:.45;cursor:default}
+.apbtn.heart{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;border-color:var(--line)}
+.apbtn.heart.on{background:var(--bg);color:var(--accent);border-color:var(--accent)}
+.apwallet{display:flex;justify-content:space-between;font-size:14px}
+.apmeter{height:8px;background:var(--line)}.apmeter i{display:block;height:100%;background:var(--accent)}
+.apchips{display:flex;flex-wrap:wrap;gap:8px}.apchips .apbtn{min-height:44px;font-size:14px}
+.apcheer{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.apcheer label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.apcheer textarea{padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;resize:vertical}
+.apcheer .ab{display:flex;justify-content:flex-end}
+.apcheer .go{min-height:40px;padding:0 16px;border:none;background:var(--accent);color:#FFFFFF;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.apw{background:var(--tone,#16233F);color:#FFFFFF;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.apw .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.apw b{font-size:16px;font-weight:600}.apw small{font-size:13px;opacity:.82}
+.apw p{margin:0;font-size:14px;line-height:1.5}
+.apcards{display:flex;gap:8px;min-height:40px;align-items:center}
+.apcd{width:28px;height:38px;background:#F2C14E;border:1px solid #B45309;display:inline-block;flex:none}
+.apcd.u{background:transparent;border:1px dashed rgba(255,255,255,.5)}
+.apgold{position:relative;height:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)}
+.apgold i{position:absolute;left:0;top:0;bottom:0;background:#F2C14E;transition:width .6s ease}
+.apgold em{position:absolute;left:8px;line-height:26px;font-size:12px;font-weight:600;font-style:normal;color:#16233F}
+.apgold span{position:absolute;right:8px;line-height:26px;font-size:12px;font-weight:600}
+.aptl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.apctl{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.apctl:empty{display:none}
+.apslot{min-height:32px;border:1px dashed var(--line);display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--muted);font-size:12px}
+.apslot .apcd{width:16px;height:22px}
+.apjar{position:relative;height:18px;background:var(--tile);border:1px solid var(--line)}
+.apjar i{position:absolute;left:0;top:0;bottom:0;background:#F2C14E;transition:width .6s ease .45s}
+.apmine{font-size:12px;font-weight:600;color:var(--accent)}
+.apown{font-size:13px;color:var(--muted)}.apown b{color:var(--fg)}
+.aprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.apsm{min-height:34px;padding:0 10px;border:1px solid var(--fg);background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.apsm.on{background:var(--fg);color:var(--bg)}.apsm.q{border-color:var(--line);color:var(--muted)}
+.apsm:disabled{opacity:.35;cursor:default}
+.apsm.heart{display:inline-flex;align-items:center;gap:6px}.apsm.heart.on{background:var(--bg);color:var(--accent);border-color:var(--accent)}
+.apmy{margin:0;padding:0 0 0 8px;border-left:2px solid var(--accent);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.apq input{width:100%;box-sizing:border-box;min-height:34px;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:13px}
+.apfly{position:absolute;z-index:50;background:#F2C14E;color:#16233F;font-size:12px;font-weight:600;padding:3px 8px;border:1px solid #B45309;pointer-events:none;transition:transform .55s cubic-bezier(.3,.7,.3,1),opacity .2s ease .5s}
+.apfly.card{width:16px;height:22px;padding:0}
+.apone{display:flex;flex-direction:column;gap:12px;margin-top:12px;max-width:420px}
+.apcheer .am{margin:0;font-size:13px;color:var(--warn)}
+.apcheers{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.apcheers li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;line-height:1.45}
+.apcheers small{grid-column:1;font-size:12px;color:var(--muted)}
+.apcheers .hadd{grid-column:2;grid-row:1 / span 2;align-self:center}
+.apcheers li.gone{opacity:.5}
+.addcard select{min-height:40px;width:100%;min-width:0;max-width:100%;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:15px;text-overflow:ellipsis}
 .addcard .am{margin:0;min-height:18px;font-size:13px;color:var(--warn)}
 .addcard .ab{display:flex;justify-content:flex-end;gap:8px}
 .addcard .ab button{min-height:40px;padding:0 16px;border:1px solid var(--line);background:var(--bg);font-size:14px}
@@ -471,17 +556,18 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var booths = (w.ergon_booths || []).filter(function(b){ return !b.hidden || amHost; })
       .sort(function(a, b){ return a.sort_order - b.sort_order; }).map(function(b){
         var ex = (b.ergon_booth_exhibitors || []).map(function(x){ return x.email; });
-        var ps = (b.ergon_booth_entries || []).filter(function(e){ return !e.withdrawn_at && e.ergon_pieces; }).map(function(e){ var x = pieceOf(e.ergon_pieces); x.entryId = e.entry_id; return x; });
+        var ps = (b.ergon_booth_entries || []).filter(function(e){ return !e.withdrawn_at && e.ergon_pieces; }).map(function(e){ var x = pieceOf(e.ergon_pieces); x.entryId = e.entry_id; x.sessionId = e.session_id == null ? null : String(e.session_id); return x; });
         return { key: 'b' + b.booth_id, boothId: b.booth_id, studioId: b.studio_id, hidden: !!b.hidden, label: b.label, name: b.title, prog: b.summary || '', exhibitorEmails: ex,
           people: [['Exhibitors', ex.length ? plural(ex.length, 'person') : 'Not assigned yet']], pieces: ps,
           when: b.from_on ? whenOf(b.from_on, b.to_on) : '', from: b.from_on ? d(b.from_on) : null, to: b.from_on ? dayAfter(b.to_on || b.from_on) : null };
       });
     var withWork = booths.filter(function(b){ return b.pieces.length; }).length;
-    return { key: 's' + w.showroom_id, showroomId: w.showroom_id, db: true, hiddenAt: w.hidden_at || null, offeringId: w.offering_id, name: w.title, ctx: w.subtitle || '', tone: w.tone || '#2F2F2F',
+    return { key: 's' + w.showroom_id, showroomId: w.showroom_id, db: true, hiddenAt: w.hidden_at || null, offeringId: w.offering_id, link: w.offering_id != null ? 'o:' + w.offering_id : w.program_key ? 'p:' + w.program_key + ':' + (w.program_term || '') : '', name: w.title, ctx: w.subtitle || '', tone: w.tone || '#2F2F2F',
       host: w.host_name || hosts.map(function(e){ return names[e] || e.split('@')[0]; }).join(', '), hostEmails: hosts, audience: w.audience,
       status: showState(w), show: { due: w.prep_due || '', from: w.on_view_from || '', to: w.on_view_to || '' },
-      sessions: ss.length ? ss.map(function(s){ return { id: s.session_id, name: s.name, raw: { from: s.stage_from, to: s.stage_to, open: s.opens_on || '', lock: s.locks_on || '' }, when: whenOf(s.stage_from, s.stage_to), open: d(s.opens_on || s.stage_from), from: d(s.stage_from), to: dayAfter(s.stage_to) }; })
-                          : [{ name: 'Showcase', when: 'Date to be set', open: d('2999-01-01'), from: d('2999-01-01'), to: d('2999-01-02') }],   // no session yet: Coming soon
+      sessions: ss.length ? ss.map(function(s){ return { id: s.session_id, name: s.name, ap: { method: s.appraisal || 'none', votes: s.appraisal_votes || 3, budget: s.appraisal_budget || 1000, cheers: !!s.cheers }, raw: { from: s.stage_from, to: s.stage_to, open: s.opens_on || '', lock: s.locks_on || '' }, when: whenOf(s.stage_from, s.stage_to), open: d(s.opens_on || s.stage_from), from: d(s.stage_from), to: dayAfter(s.stage_to) }; })
+                          : [w.on_view_from ? { name: 'Showcase', when: whenOf(w.on_view_from, w.on_view_to || w.on_view_from), open: d(w.on_view_from), from: d(w.on_view_from), to: dayAfter(w.on_view_to || w.on_view_from) }   // no session yet: the show's own dates
+                                           : { name: 'Showcase', when: 'Date to be set', open: d('2999-01-01'), from: d('2999-01-01'), to: d('2999-01-02') }],   // no dates either: Coming soon
       facts: Array.isArray(w.facts) ? w.facts : [],
       progress: { 'On stage': 'Appraisal open', 'Open': withWork + ' of ' + plural(booths.length, 'booth') + ' have work', 'Coming soon': 'Opens for work soon', 'Past': 'All sessions shown' },
       booths: booths };
@@ -499,8 +585,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (!signedIn()) return Promise.resolve();
     return Promise.all([
       rest('ergon_showrooms?select=showroom_id,title,subtitle,tone,offering_id,audience,facts,hidden_at,status,prep_due,on_view_from,on_view_to,ergon_showroom_hosts(email),' +
-        'ergon_sessions(session_id,name,sort_order,is_draft,opens_on,locks_on,stage_from,stage_to),' +
-        'ergon_booths(booth_id,label,title,summary,sort_order,hidden,from_on,to_on,studio_id,ergon_booth_exhibitors(email),ergon_booth_entries(entry_id,withdrawn_at,ergon_pieces(piece_id,kind,title,part,note,url,provider,file_id,thumbnail_url)))&order=showroom_id'),
+        'ergon_sessions(session_id,name,sort_order,is_draft,opens_on,locks_on,stage_from,stage_to,appraisal,appraisal_votes,appraisal_budget,cheers),' +
+        'ergon_booths(booth_id,label,title,summary,sort_order,hidden,from_on,to_on,studio_id,ergon_booth_exhibitors(email),ergon_booth_entries(entry_id,session_id,withdrawn_at,ergon_pieces(piece_id,kind,title,part,note,url,provider,file_id,thumbnail_url)))&order=showroom_id'),
       rest('ergon_studios?select=studio_id,title,summary,offering_id,team_label,created_by,archived_at,ergon_studio_members(email),ergon_pieces(kind,thumbnail_url)&order=studio_id'),
       rpc('ergon_my_offerings', {}).catch(function(){ return []; }),
       rpc('ergon_my_programs', {}).catch(function(){ return []; })
@@ -593,6 +679,168 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return true;
   }
   var audLine = function(r, a){ return a === 'public' ? 'Open to anyone with the link' : a === 'class' ? 'For the ' + (r.course || 'class') + ' class · sign in with a Taejae account' : 'For Taejae members · sign in with a Taejae account'; };
+  // Session tabs: a showroom with two or more sessions shows one session at a time (the current one first).
+  // A piece belongs to the session it was sent for; one sent before sessions existed shows in every session.
+  var SESS = {};
+  function selSess(r){ if (!r.sessions || r.sessions.length < 2) return null; var k = SESS[r.key]; return k != null && r.sessions[k] ? r.sessions[k] : lead(r); }
+  function inSess(s){ return function(p){ return !s || s.id == null || p.sessionId == null || p.sessionId === String(s.id); }; }
+  function piecesIn(b, s){ return b.pieces.filter(inSess(s)); }
+  // ── APPRAISAL: results for the host (showroom page) and the panel on a booth ──
+  function apOn(s){ return !!(s && s.id && s.ap && (s.ap.method !== 'none' || s.ap.cheers)); }
+  function apResultsHTML(r, s){
+    if (!r.db || roleIn(r) !== 'host' || !apOn(s)) return '';
+    return '<section class="sec" aria-labelledby="ap-h"><div class="sec-h"><h2 id="ap-h">Appraisal so far · ' + esc(s.name) + '</h2><span class="apnote">Only hosts see this</span></div><div id="apres" class="apres">Loading…</div></section>';
+  }
+  function loadResults(r, s){
+    var el = $('apres'); if (!el) return;
+    rpc('ergon_session_results', { p_session_id: s.id }).then(function(d){
+      if (!$('apres')) return;
+      var unit = { vote: 'votes', invest: 'coins', like: 'likes' }[d.method], rows = d.booths.slice();
+      if (unit) rows.sort(function(a, c){ return c.score - a.score; });
+      var max = rows.reduce(function(m, x){ return Math.max(m, x.score); }, 0) || 1;
+      $('apres').innerHTML = '<p class="apsum">' + (unit ? plural(d.viewers, 'viewer') + ' so far · ranked by ' + unit : 'No score for this session; cheers only.') + ' · ' + esc(s.when) + '</p>' +
+        '<ol class="aprows">' + rows.map(function(x){
+          return '<li><span class="t">' + esc(x.label) + '</span><span class="bar"><i style="width:' + (unit ? Math.round(x.score / max * 100) : 0) + '%"></i><span>' + esc(x.title) + '</span></span>' +
+            '<span class="n">' + (unit ? x.score.toLocaleString('en-US') : '') + '</span><span class="c">' + (s.ap.cheers ? plural(x.cheers, 'cheer') : '') + '</span></li>';
+        }).join('') + '</ol>';
+    }).catch(function(ex){ if ($('apres')) $('apres').textContent = ex.message; });
+  }
+  // ── a viewer's own appraisal (user, 12-02): only what you give is shown to you while a session runs ──
+  // the wallet band sits on the showroom and booth pages; each booth gets its controls below its tile
+  var MY = null;   // { r, s, d, one }  one = the booth id on a booth page
+  var UNIT = { vote: 'votes', invest: 'coins', like: 'likes' };
+  function myOn(r, s){ return !!(r.db && signedIn() && roleIn(r) !== 'host' && apOn(s)); }
+  function walletHTML(r, s, one){
+    return '<section class="sec" aria-labelledby="apw-h"><div class="sec-h"><h2 id="apw-h">' + esc(apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2><span class="apnote">Only you see what you give</span></div>' +
+      '<div id="apw" class="apw" style="--tone:' + r.tone + '">Loading…</div>' + (one ? '<div class="apone"><div class="apctl" data-apb="' + one + '"></div><div id="apx" class="apx"></div></div>' : '') + '</section>';
+  }
+  function loadMine(r, s, one){
+    if (!$('apw')) return;
+    return rpc('ergon_my_appraisal', { p_session_id: s.id }).then(function(d){ MY = { r: r, s: s, d: d, one: one }; drawMine(); })
+      .catch(function(ex){ if ($('apw')) $('apw').innerHTML = '<p>' + esc(ex.message) + '</p>'; });
+  }
+  function myGift(id){ var x = MY.d.mine.filter(function(m){ return +m.booth_id === +id; })[0]; return x ? +x.amount : 0; }
+  function myOwn(id){ return MY.d.own.filter(function(m){ return +m.booth_id === +id; })[0] || null; }
+  function drawMine(){
+    if (!MY || !$('apw')) return;
+    var d = MY.d, s = MY.s, open = d.state === 'On stage', h = '', left = d.method === 'invest' ? d.budget - d.used : d.votes - d.used;
+    if (!open) h += '<p>' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
+    if (d.method === 'vote') {
+      var cards = ''; for (var k = 0; k < d.votes; k++) cards += '<span class="apcd' + (k < left ? '' : ' u') + '"></span>';
+      h += '<div class="top"><b>Your ballots</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
+    } else if (d.method === 'invest') {
+      h += '<div class="top"><b>Your wallet</b><small>' + (d.used ? d.used.toLocaleString('en-US') + ' invested · ' : '') + left.toLocaleString('en-US') + ' of ' + d.budget.toLocaleString('en-US') + ' coins left</small></div>' +
+        '<div class="apgold" id="apwal"><i style="width:' + (left / d.budget * 100) + '%"></i>' + (left / d.budget >= .15 ? '<em>' + left.toLocaleString('en-US') + ' coins</em>' : '') + '<span>of ' + d.budget.toLocaleString('en-US') + '</span></div>';
+    } else if (d.method === 'like') h += '<div class="top"><b>Your likes</b><small>' + plural(d.used, 'booth') + ' liked · no limit</small></div>';
+    if (d.cheers_on) h += d.method === 'none' ? '<div class="top"><b>Your cheers</b><small>' + plural(d.cheers.length, 'cheer') + ' sent · no limit</small></div>' : '<small>' + plural(d.cheers.length, 'cheer') + ' sent · no limit</small>';
+    if (d.own.length && d.method !== 'none') h += '<p>' + d.own.map(function(o){
+      var b = MY.r.booths.filter(function(x){ return +x.boothId === +o.booth_id; })[0];
+      return 'Your team’s booth' + (b ? ' (' + esc(b.label) + ')' : '') + ' has <b>' + o.total.toLocaleString('en-US') + '</b> ' + UNIT[d.method] + ' so far.';
+    }).join(' ') + ' Only your team and the host see this.</p>';
+    $('apw').innerHTML = h;
+    document.querySelectorAll('.apctl[data-apb]').forEach(function(el){ el.innerHTML = ctlHTML(+el.getAttribute('data-apb'), open, left); });
+    // on your own team's booth page: the team's view (its total and the cheers it got)
+    if (MY.one && myOwn(MY.one)) { var ob = MY.r.booths.filter(function(x){ return +x.boothId === +MY.one; })[0]; if (ob) loadPanel(MY.r, ob, s); }
+  }
+  function heartSvg(on){ return '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'; }
+  function ctlHTML(id, open, left){
+    var d = MY.d, own = myOwn(id), g = myGift(id), h = '';
+    if (own) return MY.one ? '' : '<span class="apown">Your team’s booth' + (d.method !== 'none' ? ' · <b>' + own.total.toLocaleString('en-US') + '</b> ' + UNIT[d.method] + ' so far' : '') + '</span>';
+    if (d.method === 'vote') h += '<div class="apslot" data-apslot="' + id + '">' + (g ? '<span class="apcd"></span>Your ballot is here' : 'No ballot from you') + '</div>' +
+      (open ? '<div class="aprow"><button type="button" class="apsm' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '"' + (!g && left < 1 ? ' disabled' : '') + '>' + (g ? 'Take it back' : 'Drop a ballot') + '</button></div>' : '');
+    else if (d.method === 'invest') h += '<div class="apjar" data-apslot="' + id + '"><i style="width:' + (g / d.budget * 100) + '%"></i></div>' + (g ? '<span class="apmine">Your ' + g.toLocaleString('en-US') + ' coins</span>' : '') +
+      (open ? '<div class="aprow">' + [50, 100, 250].map(function(n){ return '<button type="button" class="apsm" data-apg="' + id + ':' + (g + n) + '"' + (n > left ? ' disabled' : '') + '>+ ' + n + '</button>'; }).join('') + (g ? '<button type="button" class="apsm q" data-apg="' + id + ':0">Take back</button>' : '') + '</div>' : '');
+    else if (d.method === 'like') h += '<div class="aprow"><button type="button" class="apsm heart' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '" aria-pressed="' + !!g + '"' + (open ? '' : ' disabled') + '>' + heartSvg(g) + (g ? 'Liked' : 'Like') + '</button></div>';
+    if (d.cheers_on) {
+      h += d.cheers.filter(function(c){ return +c.booth_id === id; }).map(function(c){ return '<p class="apmy">' + esc(c.body) + '</p>'; }).join('');
+      if (open) h += '<form class="apq" data-apb="' + id + '"><input name="body" maxlength="300" placeholder="Leave a cheer, press Enter" aria-label="Leave a cheer"></form>';
+    }
+    return h;
+  }
+  // a ballot card or a coin chip flies between the wallet and the booth
+  function apFly(from, to, txt){
+    if (!from || !to) return;
+    var a = from.getBoundingClientRect(), c = to.getBoundingClientRect(), f = document.createElement('div');
+    f.className = 'apfly' + (txt ? '' : ' card'); f.textContent = txt || '';
+    f.style.left = (a.left + window.scrollX + 6) + 'px'; f.style.top = (a.top + window.scrollY + 4) + 'px'; document.body.appendChild(f);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.transform = 'translate(' + (c.left - a.left) + 'px,' + (c.top - a.top) + 'px)'; f.style.opacity = 0; }); });
+    setTimeout(function(){ f.remove(); }, 900);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-apg]'); if (!t || !MY || t.disabled) return;
+    var p = t.getAttribute('data-apg').split(':'), id = +p[0], amt = +p[1], was = myGift(id), d = MY.d;
+    var wal = $('apwal'), slot = document.querySelector('[data-apslot="' + id + '"]');
+    if (d.method === 'vote') { var cards = wal ? wal.querySelectorAll('.apcd:not(.u)') : []; if (amt) apFly(cards[cards.length - 1], slot); else apFly(slot, wal); }
+    else if (d.method === 'invest') { if (amt > was) apFly(wal, slot, '+ ' + (amt - was)); else apFly(slot, wal, '- ' + (was - amt)); }
+    t.disabled = true;
+    rpc('ergon_appraise', { p_session_id: MY.s.id, p_booth_id: id, p_amount: amt }).then(function(){ return loadMine(MY.r, MY.s, MY.one); })
+      .catch(function(ex){ toast(ex.message); t.disabled = false; });
+  });
+  document.addEventListener('submit', function(e){
+    var fm = e.target; if (!fm.classList || !fm.classList.contains('apq') || !MY) return;
+    e.preventDefault();
+    var body = fm.body.value.trim(); if (!body) return;
+    fm.body.disabled = true;
+    rpc('ergon_cheer', { p_session_id: MY.s.id, p_booth_id: +fm.getAttribute('data-apb'), p_body: body }).then(function(){ return loadMine(MY.r, MY.s, MY.one); })
+      .catch(function(ex){ toast(ex.message); fm.body.disabled = false; });
+  });
+  function apPanelHTML(s){
+    if (!apOn(s)) return '';
+    return '<section class="sec" aria-labelledby="apx-h"><div class="sec-h"><h2 id="apx-h">' + esc(apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2></div><div id="apx" class="apx">Loading…</div></section>';
+  }
+  function apTitle(ap){ return ap.method === 'none' ? 'Cheers' : APNAME[ap.method] + (ap.cheers ? ' and cheer' : ''); }
+  var AP = null;   // what the panel shows: { r, b, s, d }
+  function loadPanel(r, b, s){
+    if (!$('apx')) return;
+    if (!signedIn()) { $('apx').innerHTML = '<p class="apmsg">Sign in with your Taejae Google account to appraise this booth.</p>'; return; }
+    rpc('ergon_booth_appraisal', { p_session_id: s.id, p_booth_id: b.boothId }).then(function(d){ AP = { r: r, b: b, s: s, d: d }; drawPanel(); })
+      .catch(function(ex){ if ($('apx')) $('apx').innerHTML = '<p class="apmsg">' + esc(ex.message) + '</p>'; });
+  }
+  function drawPanel(){
+    var el = $('apx'); if (!el || !AP) return;
+    var d = AP.d, s = AP.s, open = d.state === 'On stage', h = '';
+    if (d.host) h += '<p class="apmsg">You host this showroom, so you see the results instead of appraising.' + (d.method !== 'none' ? ' This booth has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far.' : '') + '</p>';
+    else if (d.own) h += '<p class="apmsg">This is your team’s booth, so you cannot appraise it.' + (d.method !== 'none' ? ' It has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far. Only your team and the host see this.' : '') + (d.cheers_on ? ' Cheers from viewers appear below.' : '') + '</p>';
+    else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
+    else if (d.method === 'vote') {
+      var left = d.votes - d.used;
+      h += '<button type="button" class="apbtn' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '"' + (!d.mine && left <= 0 ? ' disabled' : '') + '>' + (d.mine ? 'Your vote · take it back' : 'Vote for this booth') + '</button>' +
+        '<p class="apline">' + left + ' of ' + d.votes + ' votes left for ' + esc(s.name) + ' · one per booth</p>';
+    } else if (d.method === 'invest') {
+      var rest = d.budget - d.used;
+      h += '<div class="apwallet"><span>Your wallet</span><span><b>' + rest.toLocaleString('en-US') + '</b> of ' + d.budget.toLocaleString('en-US') + ' coins left</span></div><div class="apmeter"><i style="width:' + Math.round(rest / d.budget * 100) + '%"></i></div>' +
+        '<div class="apchips">' + [50, 100, 250].map(function(n){ return '<button type="button" class="apbtn" data-ap="' + (d.mine + n) + '"' + (n > rest ? ' disabled' : '') + '>+ ' + n + '</button>'; }).join('') +
+        (d.mine ? '<button type="button" class="apbtn" data-ap="0">Take back</button>' : '') + '</div>' +
+        '<p class="apline">' + (d.mine ? 'You invested ' + d.mine.toLocaleString('en-US') + ' coins in ' + esc(AP.b.name) + '.' : 'You have not invested in ' + esc(AP.b.name) + ' yet.') + '</p>';
+    } else if (d.method === 'like') {
+      h += '<button type="button" class="apbtn heart' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '" aria-pressed="' + !!d.mine + '"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="' + (d.mine ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>' + (d.mine ? 'Liked' : 'Like') + '</button>';
+    }
+    if (d.cheers_on) {
+      if (open && !d.own && !d.host) h += '<form class="apcheer"><label>Leave a cheer for ' + esc(AP.b.label) + '<textarea name="body" rows="2" maxlength="300" placeholder="What did you like? A short note for the team."></textarea></label><span class="ab"><button type="submit" class="go">Send cheer</button></span><p class="am" role="status" aria-live="polite"></p></form>';
+      h += '<p class="aplbl">' + plural(d.cheers.length, 'cheer') + '</p><ul class="apcheers">' + d.cheers.map(function(c){
+        return '<li' + (c.hidden ? ' class="gone"' : '') + '><span>' + esc(c.body) + '</span><small>' + esc(c.mine ? 'You' : c.who) + (c.hidden ? ' · hidden' : '') + '</small>' +
+          (d.host ? '<button type="button" class="hadd" data-aphide="' + c.id + ':' + (c.hidden ? 0 : 1) + '">' + (c.hidden ? 'Show' : 'Hide') + '</button>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    el.innerHTML = h;
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-ap],[data-aphide]'); if (!t || !AP || t.disabled) return;
+    t.disabled = true;
+    var call = t.hasAttribute('data-aphide')
+      ? rpc('ergon_hide_cheer', { p_comment_id: +t.getAttribute('data-aphide').split(':')[0], p_hidden: t.getAttribute('data-aphide').split(':')[1] === '1' })
+      : rpc('ergon_appraise', { p_session_id: AP.s.id, p_booth_id: AP.b.boothId, p_amount: +t.getAttribute('data-ap') });
+    call.then(function(){ loadPanel(AP.r, AP.b, AP.s); }).catch(function(ex){ toast(ex.message); t.disabled = false; });
+  });
+  document.addEventListener('submit', function(e){
+    var fm = e.target; if (!fm.classList || !fm.classList.contains('apcheer')) return;
+    e.preventDefault();
+    var body = fm.body.value.trim(), msg = fm.querySelector('.am'), go = fm.querySelector('.go');
+    if (!body) { msg.textContent = 'Write a few words first.'; return; }
+    go.disabled = true;
+    rpc('ergon_cheer', { p_session_id: AP.s.id, p_booth_id: AP.b.boothId, p_body: body }).then(function(){ toast('Cheer sent'); loadPanel(AP.r, AP.b, AP.s); })
+      .catch(function(ex){ msg.textContent = ex.message; go.disabled = false; });
+  });
   var allPieces = function(room){ var out = []; room.booths.forEach(function(b){ if (b.hidden) return; b.pieces.forEach(function(p){ out.push({ p: p, b: b }); }); }); return out; };
   function find(kind, key){
     for (var i = 0; i < ROOMS.length; i++) {
@@ -803,19 +1051,28 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<div class="cap"><span><b>' + esc(it.p.name) + '</b> · ' + esc(it.sub) + '</span><span>' + (k + 1) + ' / ' + s.length + '</span></div>';
   }
   function page(cfg){
-    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? (find('s', cfg.invite).room.offeringId ? '<button type="button" class="ibtn" data-teams="' + cfg.invite + '">Teams and booths</button>' : '') + (statusOf(find('s', cfg.invite).room) === 'Live' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') : '') +
+    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? (statusOf(find('s', cfg.invite).room) === 'Live' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') : '') +
       '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
-      '<div class="ctx">' + esc(cfg.ctx) + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
+      '<div class="ctx">' + esc(cfg.ctx) + (cfg.linkAct || '') + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
       '<dl class="idl">' + cfg.dl.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
       '</div><div class="stage" id="stage">' + stageHTML(cfg) + '</div></div>';
     var ssc = cfg.sessRoom ? 's:' + cfg.sessRoom.key + ':sess' : null;
-    var sessRow = cfg.sessions ? '<div class="sess" role="group" aria-label="Sessions">' + cfg.sessions.map(function(s){ var st = stateOf(s); return '<div class="' + (s === cfg.lead ? 'on' : '') + '">' + esc(s.name) + '<small>' + esc(s.when) + (st === 'On stage' ? ' · showing' : st === 'Past' ? ' · shown' : '') + '</small></div>'; }).join('') + '</div>' : '';
+    // a showroom with no sessions yet shows no tabs at all (the host still has Edit to add one)
+    var rowSess = cfg.sessions && cfg.sessRoom ? cfg.sessions.filter(function(x){ return x.id; }) : cfg.sessions;
+    var sessRow = rowSess && rowSess.length ? '<div class="sess" role="group" aria-label="Sessions">' + rowSess.map(function(s){ var k = cfg.sessions.indexOf(s);
+      var st = stateOf(s), on = cfg.sel ? s === cfg.sel : s === cfg.lead, off = !on && !!(cfg.offSess && cfg.offSess(s));
+      var inner = esc(s.name) + '<small>' + esc(s.when) + (off ? ' · nothing sent' : st === 'On stage' ? ' · showing' : st === 'Past' ? ' · shown' : '') + '</small>';
+      return cfg.sel ? '<button type="button" data-sess="' + cfg.sessKey + ':' + k + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + (off ? ' disabled' : '') + '>' + inner + '</button>' : '<div class="' + (on ? 'on' : '') + '">' + inner + '</div>';
+    }).join('') + '</div>' : '';
     if (cfg.sessRoom && cfg.sessRoom.status) h += showBar(cfg.sessRoom);
     if (ssc && editing.scope === ssc) h += sessEditHTML(cfg.sessRoom, ssc);
-    else if (ssc) h += '<div class="sessbar">' + sessRow + editBtn(ssc) + '</div>';
+    else if (ssc) h += '<div class="sessbar' + (sessRow ? '' : ' none') + '">' + sessRow + editBtn(ssc) + '</div>';
     else if (cfg.sessions && cfg.sessions.length > 1) h += sessRow;
     h += '</div></section><div class="gut"><div class="wrap">';
+    if (cfg.apTop) h += cfg.apTop;
     h += '<section class="sec" aria-labelledby="t-h"><div class="sec-h"><h2 id="t-h">' + esc(cfg.tilesTitle) + '</h2>' + (cfg.tilesAct || '') + '</div>' + (cfg.tiles.length ? '<div class="tiles">' + cfg.tiles.join('') + '</div>' : '<div class="empty">' + esc(cfg.noTiles) + (cfg.emptyAct || '') + '</div>') + '</section>';
+    if (cfg.apHTML) h += cfg.apHTML;
+    if (cfg.apTop || cfg.apHTML) setTimeout(cfg.apLoad, 0);
     h += '<section class="sec" aria-labelledby="f-h"><div class="sec-h"><h2 id="f-h">' + esc(cfg.factsTitle) + '</h2></div><dl class="facts">' + cfg.facts.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></section>';
     return h + '</div></div>' + foot();
   }
@@ -824,19 +1081,22 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<span class="row"><span>' + esc(p.part) + '</span><span>' + (p.type === 'video' ? 'Video' : p.type === 'slides' ? 'Google Slides' : 'Link') + '</span></span><span class="t">' + esc(p.name) + '</span><span class="s">' + esc(p.src) + '</span></a>';
   }
   function showroomCfg(r){
-    var s = lead(r), st = stateOf(s);
-    return { invite: r.key, tone: r.tone, path: signedIn() ? [['Showrooms', '#showrooms'], [r.name, null]] : [[r.name, null]], state: statusOf(r), when: lineOf(r), ctx: r.ctx, name: r.name,
-      dl: [['Host', r.host], ['Booths', plural(r.booths.length, 'booth')]], sessions: r.sessions, lead: s, sessRoom: r.db && roleIn(r) === 'host' ? r : null,
-      stage: allPieces(r).map(function(x){ return { p: x.p, sub: x.b.label + ' · ' + x.p.part }; }), empty: r.booths.length ? 'Nothing sent yet' : 'Booths appear here as teams send work',
-      tilesTitle: 'Booths', noTiles: roleIn(r) === 'host' && r.offeringId ? 'No booths yet. Put the class into teams; each team gets a booth and a studio. ' : 'Booths appear here as teams send work',
-      emptyAct: roleIn(r) === 'host' && r.offeringId ? '<button type="button" class="hadd" data-teams="' + r.key + '">Set up teams</button>' : '', facts: r.facts, factsTitle: 'About this showroom',
-      tilesAct: r.db && roleIn(r) === 'host' ? editBtn('s:' + r.key) : '',
-      tiles: r.booths.filter(function(b){ return !b.hidden || editing.scope === 's:' + r.key; }).map(function(b){
-        var n = b.pieces.length, bs = b.from ? boothState(r, b) : null;
-        return '<a class="tile" href="#b/' + b.key + '">' + mosaic(b.pieces.map(visual)) +
+    var sel = selSess(r), s = sel || lead(r), st = stateOf(s), editingRoom = editing.scope === 's:' + r.key;
+    var host = r.db && roleIn(r) === 'host', my = !editingRoom && myOn(r, s);
+    return { invite: r.key, tone: r.tone, path: signedIn() ? [['Showrooms', '#showrooms'], [r.name, null]] : [[r.name, null]], state: statusOf(r), when: lineOf(r), ctx: r.ctx || (host ? linkLabel(r) : ''), name: r.name,
+      linkAct: host ? '<button type="button" class="ctxbtn" data-linkc="' + r.key + '">' + (r.link ? 'Change' : '+ Link a course') + '</button>' : '',
+      dl: [['Host', r.host], ['Booths', plural(r.booths.length, 'booth')]], sessions: r.sessions, lead: lead(r), sel: sel, sessKey: r.key, sessRoom: r.db && roleIn(r) === 'host' ? r : null,
+      stage: allPieces(r).filter(function(x){ return inSess(sel)(x.p); }).map(function(x){ return { p: x.p, sub: x.b.label + ' · ' + x.p.part }; }), empty: r.booths.length ? (sel ? 'Nothing sent for ' + sel.name + ' yet' : 'Nothing sent yet') : 'Booths appear here as teams send work',
+      tilesTitle: sel ? 'Booths · ' + sel.name : 'Booths', noTiles: sel && r.booths.length && !host ? 'No booth has sent work for ' + sel.name + ' yet' : host && r.offeringId ? 'No booths yet. Put the class into teams; each team gets a booth and a studio. ' : host && !r.link ? 'Link the course to make teams from its class list. Each team gets a booth and a studio. ' : 'Booths appear here as teams send work',
+      emptyAct: host && r.offeringId ? '<button type="button" class="hadd" data-teams="' + r.key + '">Set up teams</button>' : host && !r.link ? '<button type="button" class="hadd" data-linkc="' + r.key + '">Link a course</button>' : '', facts: r.facts, factsTitle: 'About this showroom',
+      tilesAct: host ? '<span class="sec-acts">' + (r.offeringId && r.booths.length ? '<button type="button" class="hadd" data-teams="' + r.key + '">Teams and booths</button>' : '') + editBtn('s:' + r.key) + '</span>' : '',
+      tiles: r.booths.filter(function(b){ return editingRoom || (!b.hidden && (!sel || host || piecesIn(b, sel).length)); }) /* the host sees every booth; others see the booths that sent work for this session */.map(function(b){
+        var ps = editingRoom ? b.pieces : piecesIn(b, sel), n = ps.length, bs = b.from ? boothState(r, b) : null;
+        var dim = sel && !n && !editingRoom;   // the host sees every booth; one with nothing for this session is dimmed
+        return (my ? '<div class="aptl">' : '') + '<a class="tile' + (dim ? ' dim' : '') + '" href="#b/' + b.key + '">' + mosaic(ps.map(visual)) +
           '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + '</span><span>' + plural(n, 'piece') + '</span></span><span class="t">' + esc(b.name) + '</span>' +
-          '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : 'Nothing sent yet') + '</span></a>';
-      }).map(function(t, k, all){ return t; }) };
+          '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : sel ? 'Nothing sent for ' + esc(sel.name) : 'Nothing sent yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
+      }), apTop: my ? walletHTML(r, s) : '', apHTML: apResultsHTML(r, s), apLoad: function(){ if (my) loadMine(r, s); else loadResults(r, s); } };
   }
   // the showroom page in Edit: an x on each booth and a + card at the end
   function editShowroomTiles(r, cfg){
@@ -848,13 +1108,20 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   function boothCfg(r, b, j){
     var n = r.booths.length, prev = r.booths[(j - 1 + n) % n], next = r.booths[(j + 1) % n], s = lead(r);
+    var sent = function(x){ return b.pieces.some(inSess(x)); }, sel = selSess(r);
+    if (sel && !sent(sel)) sel = r.sessions.filter(sent).sort(function(a, c){ return ORDER[stateOf(a)] - ORDER[stateOf(c)]; })[0] || sel;
+    var ps = sel && editing.scope !== 'b:' + b.key ? piecesIn(b, sel) : b.pieces;
     var cfg = { tone: r.tone, path: rootPath(r).concat([[b.label + ' · ' + b.name, null]]),
       sib: n > 1 ? { prev: ['#b/' + prev.key, prev.label], next: ['#b/' + next.key, next.label], pos: (j + 1) + ' / ' + n } : null,
-      state: boothWord(boothState(r, b)), when: b.when || (r.sessions.length > 1 ? s.name + ' · ' + s.when : s.when), ctx: b.label, name: b.name, prog: b.prog,
-      dl: b.people.concat([['Pieces', plural(b.pieces.length, 'piece')]]),
-      stage: b.pieces.map(function(p){ return { p: p, sub: p.part }; }), empty: 'Nothing sent yet',
-      tilesTitle: 'Pieces', noTiles: 'Nothing sent yet', tiles: b.pieces.map(pieceTile),
+      state: boothWord(sel ? stateOf(sel) : boothState(r, b)), when: b.when || (sel ? sel.name + ' · ' + sel.when : r.sessions.length > 1 ? s.name + ' · ' + s.when : s.when), ctx: b.label, name: b.name, prog: b.prog,
+      dl: b.people.concat([['Pieces', plural(ps.length, 'piece')]]),
+      sessions: sel ? r.sessions : null, sel: sel, sessKey: r.key, offSess: function(x){ return !sent(x); },
+      stage: ps.map(function(p){ return { p: p, sub: p.part }; }), empty: 'Nothing sent yet',
+      tilesTitle: sel ? 'Pieces · ' + sel.name : 'Pieces', noTiles: 'Nothing sent yet', tiles: ps.map(pieceTile),
       factsTitle: 'About this booth', facts: [['Showroom', r.name]].concat(b.when ? [['When', b.when]] : []) };
+    var aps = sel || (r.sessions.length === 1 && r.sessions[0].id ? r.sessions[0] : null);
+    if (aps && r.db && myOn(r, aps)) { cfg.apHTML = walletHTML(r, aps, b.boothId); cfg.apLoad = function(){ loadMine(r, aps, b.boothId); }; }
+    else if (aps && r.db && signedIn()) { cfg.apHTML = apPanelHTML(aps); cfg.apLoad = function(){ loadPanel(r, b, aps); }; }
     if (canEditBooth(r, b)) {
       cfg.tilesAct = editBtn('b:' + b.key);
       if (editing.scope === 'b:' + b.key) cfg.tiles = b.pieces.map(function(p){
@@ -888,7 +1155,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   });
   // Show dates in Edit: Prep due, and the days the show is on view
   function showForm(r){
-    var sh = r.show || {}, key = 'show:' + r.showroomId, was = { due: sh.due || '', from: sh.from || '', to: sh.to || '' }, v = editing.drafts[key] || was;
+    var sh = r.show || {}, key = 'show:' + r.showroomId, was = { due: sh.due || '', from: sh.from || '', to: sh.to || '', link: r.link || '' }, v = editing.drafts[key] || was;
     var date = function(n, val){ return '<input name="' + n + '" type="date" value="' + esc(val || '') + '">'; };
     return '<div class="pedit"><form class="addcard bulk" data-add-kind="show-edit" data-target="' + key + '" data-was="' + esc(JSON.stringify(was)) + '" novalidate>' +
       '<label>Prep due' + date('due', v.due) + '</label>' +
@@ -903,13 +1170,13 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<label>Session name<input name="title" type="text" required placeholder="Mid-term Progress Evaluation" value="' + esc(v.title || '') + '"></label>' +
       '<label>Show dates<span class="two">' + date('from', v.from) + date('to', v.to) + '</span></label>' +
       '<label>Send work (optional)<span class="two">' + date('open', v.open) + date('lock', v.lock) + '</span></label>' +
-      '<p class="hint">Left empty, sending opens a week before the show and closes the day before.</p>' +
+      '<p class="hint">Left empty, sending opens a week before the show and closes the day before.</p>' + apField(v) +
       '<p class="am" role="status" aria-live="polite"></p>' +
       (bulk ? '' : '<span class="ab"><button type="button" data-add-cancel="1">Cancel</button><button type="submit" class="go">Save</button></span>') + '</form>';
   }
   function sessEditHTML(r, sc){
     var cards = r.sessions.filter(function(x){ return x.id; }).map(function(x){
-      var was = { title: x.name, from: x.raw.from, to: x.raw.to, open: x.raw.open, lock: x.raw.lock }, key = 'session:' + x.id;
+      var was = Object.assign({ title: x.name, from: x.raw.from, to: x.raw.to, open: x.raw.open, lock: x.raw.lock }, apWas(x)), key = 'session:' + x.id;
       return '<div class="pedit">' + sessForm('sess-edit', key, editing.drafts[key] || was, was) +
         '<button type="button" class="ex" data-x="' + key + ':1" data-ask="Delete the “' + esc(x.name) + '” session?" aria-label="Delete ' + esc(x.name) + '">×</button></div>';
     });
@@ -917,7 +1184,28 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (r.status) cards.unshift(showForm(r));
     return '<div class="sessedit"><div class="sh"><span>Show and sessions</span>' + editBtn(sc) + '</div><div class="sg">' + cards.join('') + '</div></div>';
   }
-  function sessValues(f){ return { title: f.title.value.trim(), from: f.from.value, to: f.to.value, open: f.open.value, lock: f.lock.value }; }
+  function sessValues(f){ return { title: f.title.value.trim(), from: f.from.value, to: f.to.value, open: f.open.value, lock: f.lock.value,
+    method: f.method ? f.method.value || 'none' : 'none', votes: f.votes ? f.votes.value : '3', budget: f.budget ? f.budget.value : '1000', cheers: !!(f.cheers && f.cheers.checked) }; }
+  // Appraisal: how viewers appraise booths while this session is on stage (ergon_appraisal_20261130.sql)
+  var APNAME = { none: 'None', vote: 'Vote', invest: 'Invest', like: 'Like' }, APSUB = { none: 'View only', vote: 'Pick favourites', invest: 'Spread a budget', like: 'A heart per booth' };
+  function apWas(x){ var a = x.ap || {}; return { method: a.method || 'none', votes: String(a.votes || 3), budget: String(a.budget || 1000), cheers: !!a.cheers }; }
+  function apField(v){
+    var m = v.method || 'none';
+    return '<fieldset class="apm"><legend>Appraisal method</legend><span class="apr">' + ['none', 'vote', 'invest', 'like'].map(function(k){
+        return '<label><input type="radio" name="method" value="' + k + '"' + (m === k ? ' checked' : '') + '><b>' + APNAME[k] + '</b><small>' + APSUB[k] + '</small></label>'; }).join('') + '</span>' +
+      '<label class="apn v">Votes per person<input name="votes" type="number" min="1" max="20" value="' + esc(v.votes || '3') + '"></label>' +
+      '<label class="apn i">Budget per person (coins)<input name="budget" type="number" min="10" step="10" value="' + esc(v.budget || '1000') + '"></label>' +
+      '<label class="apc"><input name="cheers" type="checkbox"' + (v.cheers ? ' checked' : '') + '> Viewers can leave cheers</label>' +
+      '<p class="hint">Open while the session is on stage, for everyone who can view it. Nobody appraises their own team.</p></fieldset>';
+  }
+  function apProblem(v){
+    if (v.method === 'vote' && !(+v.votes >= 1 && +v.votes <= 20)) return 'Votes per person must be 1 to 20.';
+    if (v.method === 'invest' && !(+v.budget >= 10)) return 'The budget must be at least 10 coins.';
+    return '';
+  }
+  function apArgs(id, v){ return { p_session_id: id, p_method: v.method, p_votes: +v.votes || 3, p_budget: +v.budget || 1000, p_cheers: !!v.cheers }; }
+  var core = function(v){ return { title: v.title, from: v.from, to: v.to, open: v.open, lock: v.lock }; };
+  var apPart = function(v){ return { method: v.method || 'none', votes: String(v.votes || '3'), budget: String(v.budget || '1000'), cheers: !!v.cheers }; };
   function sessProblem(v){
     if (!v.title) return 'Give the session a name.';
     if (!v.from || !v.to) return 'Pick the first and the last show day.';
@@ -952,8 +1240,14 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     for (var i = 0; i < n; i++) { out.push((fall ? 'Fall ' : 'Spring ') + y); if (!fall) y--; fall = !fall; }
     return out;
   }
-  function linkField(){
-    var now = termNow(), opt = function(v, label){ return '<option value="' + esc(v) + '" data-line="' + esc(label) + '">' + esc(label) + '</option>'; };
+  function linkLabel(r){
+    if (r.offeringId != null) { var c = MY_LINKS.courses.filter(function(x){ return +x.offering_id === +r.offeringId; })[0]; return c ? c.course_id + (c.title ? ' ' + c.title : '') + (c.term ? ' · ' + c.term : '') : ''; }
+    if (r.link) { var p = r.link.split(':'), g = MY_LINKS.programs.filter(function(x){ return x.program_key === p[1]; })[0]; return (g ? g.name : p[1]) + ' · ' + p.slice(2).join(':'); }
+    return '';
+  }
+  function linkField(sel){
+    sel = sel || '';
+    var seen = false, now = termNow(), opt = function(v, label){ if (v === sel) seen = true; return '<option value="' + esc(v) + '" data-line="' + esc(label) + '"' + (v === sel ? ' selected' : '') + '>' + esc(label) + '</option>'; };
     var course = function(c){ return opt('o:' + c.offering_id, c.course_id + (c.title ? ' ' + c.title : '') + (c.term ? ' · ' + c.term : '')); };
     var cur = MY_LINKS.courses.filter(function(c){ return c.term === now; }), old = MY_LINKS.courses.filter(function(c){ return c.term !== now; });
     var h = '<option value="">None (not a course or program)</option>';
@@ -962,12 +1256,14 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (MY_LINKS.programs.length) h += '<optgroup label="Programs">' + MY_LINKS.programs.map(function(g){
       return recentTerms(4).map(function(t){ return opt('p:' + g.program_key + ':' + t, g.name + ' · ' + t); }).join('');
     }).join('') + '</optgroup>';
+    if (sel && !seen) h += '<option value="' + esc(sel) + '" selected>The current link (' + esc(sel.split(':').slice(1).join(' ')) + ')</option>';
     return '<label>Course or program<select name="link">' + h + '</select></label>';
   }
   document.addEventListener('change', function(e){
     var t = e.target; if (!t || t.name !== 'link' || !t.form) return;
     // the small line follows the choice until someone types their own
-    var note = t.form.note, line = t.selectedOptions[0] ? t.selectedOptions[0].getAttribute('data-line') || '' : '';
+    var note = t.form.note; if (!note || !note.getAttribute) return;
+    var line = t.selectedOptions[0] ? t.selectedOptions[0].getAttribute('data-line') || '' : '';
     if (!note.value || note.value === note.getAttribute('data-auto')) { note.value = line; note.setAttribute('data-auto', line); }
   });
   function formCard(kind, target, v, was){
@@ -985,7 +1281,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function afterEdit(msg){ return function(){ toast(msg); editing.adding = false; return loadDB(); }; }
   document.addEventListener('input', function(e){
     var f = e.target.form; if (!f || !f.classList.contains('bulk')) return;
-    var v = {}; Array.prototype.forEach.call(f.elements, function(i){ if (i.name) v[i.name] = i.value; });
+    var v = {}; Array.prototype.forEach.call(f.elements, function(i){ if (!i.name) return; if (i.type === 'radio') { if (i.checked) v[i.name] = i.value; } else if (i.type === 'checkbox') v[i.name] = i.checked; else v[i.name] = i.value; });
     editing.drafts[f.getAttribute('data-target')] = v;
   });
   // Done: check every changed card, then save them together
@@ -995,20 +1291,27 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     forms.forEach(function(f){
       var o = JSON.parse(f.getAttribute('data-was')), msg = f.querySelector('.am'), target = f.getAttribute('data-target');
       if (f.getAttribute('data-add-kind') === 'show-edit') {
-        var dv = { due: f.due.value, from: f.from.value, to: f.to.value }; msg.textContent = '';
+        var dv = { due: f.due.value, from: f.from.value, to: f.to.value, link: f.link ? f.link.value : (o.link || '') }; msg.textContent = '';
         if (JSON.stringify(dv) === JSON.stringify(o)) return;
         if (dv.from && dv.to && dv.to < dv.from) { msg.textContent = 'The show ends before it starts.'; bad = bad || f.from; return; }
         if (dv.due && dv.from && dv.due > dv.from) { msg.textContent = 'The Prep due date must be on or before the first day on view.'; bad = bad || f.due; return; }
-        var da = { p_showroom_id: +target.split(':')[1], p_prep_due: dv.due || null, p_from: dv.from || null, p_to: dv.to || null };
-        calls.push(function(){ return rpc('ergon_set_show_dates', da); });
+        var sid = +target.split(':')[1], da = { p_showroom_id: sid, p_prep_due: dv.due || null, p_from: dv.from || null, p_to: dv.to || null };
+        if (dv.due !== o.due || dv.from !== o.from || dv.to !== o.to) calls.push(function(){ return rpc('ergon_set_show_dates', da); });
+        if (dv.link !== (o.link || '')) {
+          var lk = dv.link.split(':'), la = { p_showroom_id: sid, p_offering_id: null, p_program: null, p_program_term: null };
+          if (lk[0] === 'o') la.p_offering_id = +lk[1];
+          if (lk[0] === 'p') { la.p_program = lk[1]; la.p_program_term = lk.slice(2).join(':'); }
+          calls.push(function(){ return rpc('ergon_set_showroom_link', la); });
+        }
         return;
       }
       if (f.getAttribute('data-add-kind') === 'sess-edit') {
-        var sv = sessValues(f), why = sessProblem(sv); msg.textContent = '';
+        var sv = sessValues(f), why = sessProblem(sv) || apProblem(sv); msg.textContent = '';
         if (JSON.stringify(sv) === JSON.stringify(o)) return;
         if (why) { msg.textContent = why; bad = bad || f.title; return; }
-        var sa = sessArgs(sv); sa.p_session_id = +target.split(':')[1];
-        calls.push(function(){ return rpc('ergon_update_session', sa); });
+        var sa = sessArgs(sv), sid = +target.split(':')[1]; sa.p_session_id = sid;
+        if (JSON.stringify(core(sv)) !== JSON.stringify(core(o))) calls.push(function(){ return rpc('ergon_update_session', sa); });
+        if (JSON.stringify(apPart(sv)) !== JSON.stringify(apPart(o))) calls.push(function(){ return rpc('ergon_set_appraisal', apArgs(sid, sv)); });
         return;
       }
       var title = f.title.value.trim(), url = f.url ? f.url.value.trim() : '', note = f.note.value.trim();
@@ -1051,16 +1354,16 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       .catch(function(ex){ toast(ex.message); t.disabled = false; });
   });
   document.addEventListener('submit', function(e){
-    var f = e.target; if (!f.classList || !f.classList.contains('addcard')) return;
+    var f = e.target; if (!f.classList || !f.classList.contains('addcard') || !f.getAttribute('data-add-kind')) return;   // the Link a course dialog saves itself
     e.preventDefault();
     var kind = f.getAttribute('data-add-kind'), target = f.getAttribute('data-target');
     if (f.classList.contains('bulk')) { var db = app.querySelector('[data-edit][aria-pressed="true"]'); if (db) saveEdits(db); return; }
     if (kind === 'sess') {
-      var nv = sessValues(f), nwhy = sessProblem(nv), nm = f.querySelector('.am'), nb = f.querySelector('.go');
+      var nv = sessValues(f), nwhy = sessProblem(nv) || apProblem(nv), nm = f.querySelector('.am'), nb = f.querySelector('.go');
       if (nwhy) { nm.textContent = nwhy; return; }
       var na = sessArgs(nv); na.p_showroom_id = find('s', target).room.showroomId;
       nb.disabled = true; nb.textContent = 'Saving…'; nm.textContent = '';
-      rpc('ergon_add_session', na).then(afterEdit('Session added')).then(rerender).catch(function(ex){ nm.textContent = ex.message; nb.disabled = false; nb.textContent = 'Save'; });
+      rpc('ergon_add_session', na).then(function(id){ return nv.method !== 'none' || nv.cheers ? rpc('ergon_set_appraisal', apArgs(id, nv)) : null; }).then(afterEdit('Session added')).then(rerender).catch(function(ex){ nm.textContent = ex.message; nb.disabled = false; nb.textContent = 'Save'; });
       return;
     }
     var msg = f.querySelector('.am'), btn = f.querySelector('.go'), title = f.title.value.trim(), note = f.note.value.trim() || null, call;
@@ -1357,7 +1660,41 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     else if (email && zone !== 'left' && tm.teams[+zone]) tm.teams[+zone].emails.push(email);
     tm.sel = null; drawTeams();
   }
+  app.addEventListener('click', function(e){
+    var t = e.target.closest('[data-sess]'); if (!t || t.disabled) return;
+    var v = t.getAttribute('data-sess'), i = v.lastIndexOf(':'); SESS[v.slice(0, i)] = +v.slice(i + 1); rerender();
+  });
   app.addEventListener('click', function(e){ var t = e.target.closest('[data-teams]'); if (t) openTeams(t.getAttribute('data-teams')); });
+  // Link a course: for a showroom opened without one (the same choice as on the + card)
+  app.addEventListener('click', function(e){
+    var t = e.target.closest('[data-linkc]'); if (!t) return;
+    var r = find('s', t.getAttribute('data-linkc')).room;
+    if (!MY_LINKS.courses.length && !MY_LINKS.programs.length) { toast('You have no course or program to link'); return; }
+    var dl = document.createElement('dialog');
+    dl.style.cssText = 'border:0;border-radius:12px;padding:0;max-width:440px;width:calc(100% - 32px);box-sizing:border-box;overflow:hidden;font:inherit';
+    dl.innerHTML = '<form method="dialog" class="addcard" novalidate style="padding:20px;min-width:0">' +
+      '<b>' + (r.link ? 'Change the course of “' : 'Link a course to “') + esc(r.name) + '”</b>' + linkField(r.link) +
+      '<p class="hint">' + (r.link ? 'Booths and teams already made stay as they are. Pick None to unlink.' : 'With a course linked, Teams and booths can build teams from its class list.') + '</p>' +
+      '<p class="am" role="status" aria-live="polite"></p>' +
+      '<span class="ab"><button type="button" data-lk="cancel">Cancel</button><button type="submit" class="go">Save</button></span></form>';
+    document.body.appendChild(dl);
+    var fm = dl.querySelector('form'), msg = dl.querySelector('.am');
+    dl.addEventListener('close', function(){ dl.remove(); });
+    dl.querySelector('[data-lk="cancel"]').onclick = function(){ dl.close(); };
+    fm.onsubmit = function(ev){
+      ev.preventDefault();
+      var lk = fm.link.value.split(':'), la = { p_showroom_id: r.showroomId, p_offering_id: null, p_program: null, p_program_term: null };
+      if (!fm.link.value && !r.link) { msg.textContent = 'Pick a course or a program.'; return; }
+      if (fm.link.value === r.link) { dl.close(); return; }
+      if (lk[0] === 'o') la.p_offering_id = +lk[1];
+      if (lk[0] === 'p') { la.p_program = lk[1]; la.p_program_term = lk.slice(2).join(':'); }
+      var b = fm.querySelector('.go'); b.disabled = true; msg.textContent = '';
+      rpc('ergon_set_showroom_link', la)
+        .then(function(){ dl.close(); toast(fm.link.value ? 'Linked' : 'Unlinked'); return loadDB(); }).then(rerender)
+        .catch(function(ex){ msg.textContent = ex.message; b.disabled = false; });
+    };
+    dl.showModal();
+  });
   var tmd = $('tm');
   tmd.addEventListener('dragstart', function(e){ var c = e.target.closest && e.target.closest('.tm-card'); if (c && e.dataTransfer) { e.dataTransfer.setData('text/plain', c.getAttribute('data-email')); e.dataTransfer.effectAllowed = 'move'; } });
   tmd.addEventListener('dragover', function(e){ var z = e.target.closest('[data-zone]'); if (!z) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'; z.classList.add('hot'); });

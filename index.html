@@ -927,7 +927,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (!open) h += '<p>' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     if (d.method === 'vote') {
       var cards = ''; for (var k = 0; k < d.votes; k++) cards += '<span class="apcd' + (k < left ? '' : ' u') + '">' + (k < left ? 'VOTE' : '') + '</span>';
-      h += '<div class="top"><b>Your stamps</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
+      h += '<div class="top"><b>Your votes</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
     } else if (d.method === 'invest') {
       h += '<div class="top"><b>Your wallet</b><small>' + (d.used ? d.used.toLocaleString('en-US') + ' invested · ' : '') + left.toLocaleString('en-US') + ' of ' + d.budget.toLocaleString('en-US') + ' coins left</small></div>' +
         '<div class="apgold" id="apwal"><i style="width:' + (left / d.budget * 100) + '%"></i>' + (left / d.budget >= .15 ? '<em>' + left.toLocaleString('en-US') + ' coins</em>' : '') + '</div>';

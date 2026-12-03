@@ -1303,7 +1303,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '<div class="tzgrid pst"><div class="tzid"><div class="state"><span class="chip" style="background:' + (statusBg[status] || chipBg(status)) + '">' + status + '</span>' +
       (course ? '<span class="pcourse">' + esc(course) + '</span>' : '') + (cfg.linkAct || '') + '</div>' +
       (eye ? '<p class="tzeye">' + eye + '</p>' : '<p class="tzeye"></p>') + '<h1 class="tzt">' + esc(cfg.name) + '</h1><span class="tzrule"></span>' +
-      (r.ctx ? '<p class="tznote">' + esc(r.ctx) + '</p>' : '') + '</div>' + rail + '</div>' +
+      (r.ctx && r.ctx.replace(/[s.]+/g, ' ').trim() !== course.replace(/[s.]+/g, ' ').trim() ? '<p class="tznote">' + esc(r.ctx) + '</p>' : '') + '</div>' + rail + '</div>' +
       '<div class="tzstrip pstrip"><span><small>Host</small>' + esc(r.host || '') + '</span><span><small>Booths</small>' + plural(r.booths.length, 'booth') + '</span>' +
       (ap ? '<span><small>Appraisal</small>' + esc(ap) + '</span>' : '') + acts + '</div>';
   }

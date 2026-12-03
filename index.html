@@ -1731,7 +1731,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       (d.note ? '<p class="tznote">' + esc(d.note) + '</p>' : '') + '<p class="tzrole">' + esc(role[0]) + '</p></div>' +
       '<div class="tzcount" id="tz-count" aria-live="off"></div></div>' +
       '<div class="tzstrip"><span><small>Opens</small>' + esc(when || 'To be announced') + '</span><span><small>Host</small>' + esc(d.host || '') + '</span>' +
-      '<span><small>You are invited as</small>' + esc(role[1]) + '</span>' + (TZD && TZD.at ? '<a class="tzcal" href="' + esc(gcalUrl(d)) + '" target="_blank" rel="noopener">Add to Google Calendar</a>' : '') + '</div>' +
+      '<span><small>You are invited as</small>' + esc(role[1]) + '</span>' + '</div>' +
       '</div></section><section class="sec gut"><div class="wrap"><div class="sec-h"><h2>' + plural(d.booths || 0, 'booth') + '</h2></div><div class="tzslots">' + slots + '</div></div></section>' + foot();
   }
   function tzTick(){
@@ -1742,13 +1742,6 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     el.innerHTML = '<small>Opens in</small><div class="tzn">' + [[dd, 'days'], [hh, 'hours'], [mm, 'min']].map(function(p){ return '<span><b>' + p[0] + '</b><i>' + p[1] + '</i></span>'; }).join('') + '</div>';
   }
   setInterval(tzTick, 20000);
-  // a Google Calendar "new event" page, filled in: the visitor presses Save (no file to download)
-  function gcalUrl(d){
-    var z = function(x){ return x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }, end = new Date(TZD.at.getTime() + 2 * 3600000);
-    var link = location.href.replace(/\/teaser$/, '');
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent((d.session ? d.session.name + ' · ' : '') + d.title) +
-      '&dates=' + z(TZD.at) + '/' + z(end) + '&ctz=Asia/Seoul&details=' + encodeURIComponent('Ergon showroom: ' + link) + '&location=' + encodeURIComponent(link);
-  }
 
   // The gate a visitor sees on a showroom that is for Taejae members or a class
   function gateHTML(r){

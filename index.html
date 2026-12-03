@@ -1127,7 +1127,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function drawMine(){
     if (!MY || !$('apw')) return;
     var d = MY.d, s = MY.s, open = d.state === 'On stage', h = '', left = d.method === 'invest' ? d.budget - d.used : d.votes - d.used;
-    if (!open) h += '<p>' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
+    if (!open) h += '<p>' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !d.host ? ' You can still leave a note.' : '') : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     if (d.method === 'vote') {
       var cards = ''; for (var k = 0; k < d.votes; k++) cards += '<span class="apcd' + (k < left ? '' : ' u') + '">' + (k < left ? 'VOTE' : '') + '</span>';
       h += '<div class="top"><b>Your votes</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
@@ -1163,9 +1163,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       (open ? '<div class="aprow">' + [50, 100, 250].map(function(n){ return '<button type="button" class="apsm" data-apg="' + id + ':' + (g + n) + '"' + (n > left ? ' disabled' : '') + '>+ ' + n + '</button>'; }).join('') + (g ? '<button type="button" class="apsm q" data-apg="' + id + ':0">Take back</button>' : '') + '</div>' : '');
     else if (d.method === 'like') h += '<div class="aprow"><button type="button" class="apsm heart' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '" aria-pressed="' + !!g + '"' + (open ? '' : ' disabled') + '>' + heartSvg(g) + (g ? 'Liked' : 'Like') + '</button></div>';
     if (d.cheers_on) {
-      var notes = d.cheers.filter(function(c){ return +c.booth_id === id; });
-      if (open && PAD && PAD.id === id) h += padHTML(id);
-      else if (open) { var nb = '<button type="button" class="apsm' + (notes.length ? ' lit' : '') + '" data-appad="' + id + '">' + (notes.length ? plural(notes.length, 'note') + ' left · add' : 'Leave a note') + '</button>'; h = d.method === 'like' && /<\/div>$/.test(h) ? h.replace(/<\/div>$/, nb + '</div>') : h + '<div class="aprow">' + nb + '</div>'; }
+      var notes = d.cheers.filter(function(c){ return +c.booth_id === id; }), nopen = open || d.state === 'Past';   // late notes are welcome (user, 12-03)
+      if (nopen && PAD && PAD.id === id) h += padHTML(id);
+      else if (nopen) { var nb = '<button type="button" class="apsm' + (notes.length ? ' lit' : '') + '" data-appad="' + id + '">' + (notes.length ? plural(notes.length, 'note') + ' left · add' : 'Leave a note') + '</button>'; h = d.method === 'like' && /<\/div>$/.test(h) ? h.replace(/<\/div>$/, nb + '</div>') : h + '<div class="aprow">' + nb + '</div>'; }
       if (MY.one && notes.length) h += '<ul class="apnotes mine">' + notes.map(function(c){ return '<li style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small>You</small></li>'; }).join('') + '</ul>';
     }
     return h;
@@ -1227,13 +1227,13 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var ses = current && current.board ? current.board.s : null;
     if (!x) return '<div class="bbwait"><small>Cheer board</small><b>' + (ses && stateOf(ses) !== 'On stage' && stateOf(ses) !== 'Past' ? 'Notes open on ' + esc(ses.name) + ', ' + esc(ses.when) : '…') + '</b></div>';
     var d = x.d, open = d.state === 'On stage', team = !!(d.own === true || (MY && MY.one && myOwn && MY.d.own && MY.d.own.some(function(o){ return +o.booth_id === +id; }))), host = !!d.host;
-    var notes = x.notes.slice().reverse(), canAdd = open && d.cheers_on && !team && !host;
-    if (!open && !notes.length) return '<div class="bbwait"><small>Cheer board</small><b>' + (d.state === 'Past' ? 'No notes were left' : 'Notes open on ' + esc(ses ? ses.name : 'Demo Day') + (ses ? ', ' + esc(ses.when) : '')) + '</b></div>';
+    var notes = x.notes.slice().reverse(), canAdd = (open || d.state === 'Past') && d.cheers_on && !team && !host;
+    if (!open && !canAdd && !notes.length) return '<div class="bbwait"><small>Cheer board</small><b>' + (d.state === 'Past' ? 'No notes were left' : 'Notes open on ' + esc(ses ? ses.name : 'Demo Day') + (ses ? ', ' + esc(ses.when) : '')) + '</b></div>';
     var shown = BBALL === +id ? notes : notes.slice(0, canAdd ? 5 : 6), more = notes.length - shown.length;
     var stamp = MY && +MY.one === +id && MY.d.method === 'vote' && myGift(id) ? '<span class="bbstamp' + (JUST === +id ? ' fresh' : '') + '" aria-label="You voted for this booth">VOTED</span>' : '';
     var lbl = 'Cheer board · ' + plural(notes.length, 'note');
     return stamp + '<small class="bblbl">' + lbl + '</small><div class="bbnotes">' + shown.map(function(c){
-        return '<div class="bbn" style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span>' + (c.mine ? '<small>You</small>' : host && c.who ? '<small>' + esc(c.who) + '</small>' : '') + '</div>';
+        return '<div class="bbn" style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span>' + (function(w){ return w ? '<small>' + esc(w) + '</small>' : ''; })([c.mine ? 'You' : host && c.who ? c.who : '', c.late ? 'After the show' : ''].filter(Boolean).join(' · ')) + '</div>';
       }).join('') +
       (canAdd ? '<button type="button" class="bbn bbadd" data-bnote="' + id + '">+ Leave a note</button>' : '') +
       (more > 0 ? '<button type="button" class="bbn bbpile" data-bsee="' + id + '"><b>+ ' + more + ' more</b><u>See all</u></button>' : '') + '</div>';
@@ -1264,7 +1264,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var d = AP.d, s = AP.s, open = d.state === 'On stage', h = '';
     if (d.host) h += '<p class="apmsg">You host this showroom, so you see the results instead of appraising.' + (d.method !== 'none' ? ' This booth has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far.' : '') + '</p>';
     else if (d.own) h += '<p class="apmsg">This is your team’s booth, so you cannot appraise it.' + (d.method !== 'none' ? ' It has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far. Only your team and the host see this.' : '') + (d.cheers_on ? ' Notes from visitors appear below, without names.' : '') + '</p>';
-    else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
+    else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !d.host ? ' You can still leave a note.' : '') : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     else if (d.method === 'vote') {
       var left = d.votes - d.used;
       h += '<button type="button" class="apbtn' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '"' + (!d.mine && left <= 0 ? ' disabled' : '') + '>' + (d.mine ? 'Your stamp · take it back' : 'Stamp this booth') + '</button>' +
@@ -1279,9 +1279,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       h += '<button type="button" class="apbtn heart' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '" aria-pressed="' + !!d.mine + '"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="' + (d.mine ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>' + (d.mine ? 'Liked' : 'Like') + '</button>';
     }
     if (d.cheers_on) {
-      if (open && !d.own && !d.host) h += '<form class="apcheer"><label>Leave a cheer for ' + esc(AP.b.label) + '<textarea name="body" rows="2" maxlength="300" placeholder="What did you like? A short note for the team."></textarea></label><span class="ab"><button type="submit" class="go">Send cheer</button></span><p class="am" role="status" aria-live="polite"></p></form>';
+      if ((open || d.state === 'Past') && !d.own && !d.host) h += '<form class="apcheer"><label>Leave a cheer for ' + esc(AP.b.label) + '<textarea name="body" rows="2" maxlength="300" placeholder="What did you like? A short note for the team."></textarea></label><span class="ab"><button type="submit" class="go">Send cheer</button></span><p class="am" role="status" aria-live="polite"></p></form>';
       h += '<p class="aplbl">' + plural(d.cheers.length, 'note') + (d.host ? ' · names show only to you' : ' · from visitors, without names') + '</p><ul class="apnotes">' + d.cheers.map(function(c){
-        return '<li' + (c.hidden ? ' class="gone"' : '') + ' style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small><span>' + esc(c.mine ? 'You' : c.who || 'A visitor') + (noteDay(c.at) ? ' · ' + noteDay(c.at) : '') + (c.hidden ? ' · hidden' : '') + '</span>' +
+        return '<li' + (c.hidden ? ' class="gone"' : '') + ' style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small><span>' + esc(c.mine ? 'You' : c.who || 'A visitor') + (noteDay(c.at) ? ' · ' + noteDay(c.at) : '') + (c.late ? ' · after the show' : '') + (c.hidden ? ' · hidden' : '') + '</span>' +
           (d.host ? '<button type="button" class="hadd" data-aphide="' + c.id + ':' + (c.hidden ? 0 : 1) + '">' + (c.hidden ? 'Show' : 'Hide') + '</button>' : '') + '</small></li>';
       }).join('') + '</ul>';
     }
@@ -1542,7 +1542,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<div class="cap"><span><b>' + esc(it.p.name) + '</b> · ' + esc(it.sub) + '</span><span>' + (k + 1) + ' / ' + s.length + '</span></div>';
   }
   function page(cfg){
-    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? (statusOf(find('s', cfg.invite).room) !== 'Past' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') : '') +
+    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') +
       (cfg.poster ? posterHTML(cfg.poster, cfg) : '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
       '<div class="ctx">' + esc(cfg.ctx) + (cfg.linkAct || '') + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
       '<dl class="idl">' + cfg.dl.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +

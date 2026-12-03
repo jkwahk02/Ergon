@@ -255,7 +255,9 @@ h2{margin:0;font-weight:500;font-size:15px}
 .tile .s{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .rtile{display:flex;flex-direction:column;aspect-ratio:16/9;padding:22px;box-sizing:border-box;color:#FFFFFF;text-decoration:none}
-.rtile .rs{margin-top:auto;font-size:13px;opacity:.85}
+.rtile .state{min-width:0}.rtile .rc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:#FFFFFF}
+.rtile .rw{margin-top:auto;font-size:13px;opacity:.85}
+.rtile .rs{margin-top:8px;font-size:13px;opacity:.85}
 .rtile .rn{margin-top:6px;font-weight:300;font-size:26px;line-height:1.1;letter-spacing:-.01em}
 .rtile .rm{margin-top:10px;font-size:13px;opacity:.9}
 .newtile{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;box-shadow:inset 0 0 0 1px var(--line);font-weight:300;font-size:32px;color:var(--muted)}
@@ -1071,6 +1073,14 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
 
   // ── HOME ──
   var deckIdx = 0, rot = 0, current = null;
+  // inside a showroom tile, in the poster's order: chip + course, dates, title, subtitle (unless it only repeats the course)
+  function tileBody(r, c){
+    var course = r.db ? courseLine(r) : '';
+    return '<span class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span>' +
+      (course ? '<span class="rc">' + esc(course) + '</span>' : '<span>' + esc(c.when) + '</span>') + '</span>' +
+      '<span class="rw">' + (course ? esc(c.when) : '') + '</span><span class="rn">' + esc(r.name) + '</span>' +
+      (r.ctx && !sameText(r.ctx, course) ? '<span class="rs">' + esc(r.ctx) + '</span>' : '');
+  }
   function roomCard(r){ var s = lead(r), st = stateOf(s); return { r: r, st: st, status: statusOf(r), when: lineOf(r) }; }
   // When nothing is Live, the carousel turns through three short introductions instead
   var INTRO = [
@@ -1118,7 +1128,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     h += '</section><div class="dots" role="group" aria-label="Choose a showroom">' + (n ? live.map(function(c){ return c.r.name; }) : INTRO.map(function(c){ return c.ctx; })).map(function(name, k){ return '<button type="button" data-deck="' + k + '" aria-label="Show ' + esc(name) + '"><span><i></i></span></button>'; }).join('') + '</div>';
     // Home shows what is happening now: Live and Prep showrooms (Past ones stay on the Showrooms page)
     var shown = ROOMS.filter(function(r){ return !r.hiddenAt; }).sort(byStatus);
-    var homeTile = function(r){ var c = roomCard(r); return '<a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '"><span class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span><span>' + esc(c.when) + '</span></span><span class="rs">' + esc(r.ctx) + '</span><span class="rn">' + esc(r.name) + '</span></a>'; };
+    var homeTile = function(r){ var c = roomCard(r); return '<a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '">' + tileBody(r, c) + '</a>'; };
     h += '<div class="gut"><div class="wrap">';
     ['Live', 'Prep'].forEach(function(k){
       var list = shown.filter(function(r){ return statusOf(r) === k; });
@@ -1149,7 +1159,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var ROLEWORD = { host: 'Host', exhibitor: 'Exhibitor', visitor: 'Invited' };
     var rooms = ROOMS.filter(function(r){ return canView(r) && (pick === 'All' || roleIn(r) === ROLE[pick]); }).sort(byStatus);
     var mine = function(r){ return r.db && roleIn(r) === 'host'; };
-    var thumb = function(r){ var c = roomCard(r); return '<div class="rtile" style="background:' + r.tone + '"><span class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span><span>' + esc(c.when) + '</span></span><span class="rs">' + esc(r.ctx) + '</span><span class="rn">' + esc(r.name) + '</span></div>'; };
+    var thumb = function(r){ var c = roomCard(r); return '<div class="rtile" style="background:' + r.tone + '">' + tileBody(r, c) + '</div>'; };
     var tile = function(r, ed){
       if (!ed) return roomTile(r);
       return mine(r) ? itemCard(thumb(r), 'room:' + r.showroomId, { title: r.name, note: r.ctx }, r.name, !!r.hiddenAt)
@@ -1157,8 +1167,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     };
     var roomTile = function(r){
       var c = roomCard(r), aud = AUD[audienceOf(r)] || '';
-      return '<div><a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '"><span class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span><span>' + esc(c.when) + '</span></span>' +
-        '<span class="rs">' + esc(r.ctx) + '</span><span class="rn">' + esc(r.name) + '</span></a>' +
+      return '<div><a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '">' + tileBody(r, c) + '</a>' +
         '<div class="under"><b>' + ROLEWORD[roleIn(r)] + '</b><span>' + plural(r.booths.length, 'booth') + '</span><span>' + esc(aud) + '</span></div></div>';
     };
     var host = pick === 'All' || pick === 'Hosting', h = '';

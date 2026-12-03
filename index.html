@@ -396,13 +396,16 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .awacts{display:flex;gap:14px;align-items:center;margin-top:14px}
 .awacts .apmsg:empty{display:none}
 @media (max-width:720px){.awl li{grid-template-columns:52px 1fr;}.awl li>*:nth-child(n+3){grid-column:2}}
-.aprank{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;max-width:1000px}
+.apres{overflow-x:auto}
+.aprank{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;max-width:1000px;min-width:max-content}
 .aprank li{display:grid;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .aprank li.hd{padding:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .aprank .rk{color:var(--muted);font-variant-numeric:tabular-nums}
 .aprank .who{display:flex;flex-direction:column;min-width:0}.aprank .who b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aprank .who small{font-size:12px;color:var(--muted)}
 .aprank .trk{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.aprank .trk i{display:block;height:100%;border-radius:5px;background:var(--accent)}
 .aprank .n{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}.aprank .c{color:var(--muted);font-weight:400}
+.aprank .jn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:12px}.aprank .jv{color:var(--muted);font-weight:400}.aprank .jt{font-weight:600}
+.apsum select{margin-left:4px;min-height:28px;padding:0 6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:13px}
 .aprank .rbc{display:flex;align-items:baseline;gap:8px}.aprank .rbc small{color:var(--muted);font-variant-numeric:tabular-nums}.aprank .rbc a{font-size:13px;color:var(--fg)}
 .lv{display:inline-block;min-width:24px;padding:1px 5px;text-align:center;font-size:12px;font-weight:600;border:1px solid currentColor}
 .lv-E{color:#166534}.lv-P{color:#1D4ED8}.lv-D{color:#B45309}.lv-NI{color:#B91C1C}
@@ -421,7 +424,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .rbm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.rbm>span:first-child{min-width:120px;font-size:14px}
 .rbd summary{font-size:12px;color:var(--muted);cursor:pointer}.rbd dl{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;margin:8px 0 0;font-size:13px}.rbd dt{color:var(--muted)}.rbd dd{margin:0}
 .apsub{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}.apsub select{font:inherit;padding:6px 8px;color:var(--fg);background:var(--bg);border:1px solid var(--line)}
-@media (max-width:640px){.aprank li{grid-template-columns:1fr !important;gap:4px}.aprank li.hd{display:none}.aprank .n{text-align:left}.rbd dl{grid-template-columns:1fr}}
+@media (max-width:640px){.aprank{min-width:0}.aprank li{grid-template-columns:1fr !important;gap:4px}.aprank li.hd{display:none}.aprank .n{text-align:left}.aprank .n[data-l]::before{content:attr(data-l) ' ';color:var(--muted);font-weight:400}.rbd dl{grid-template-columns:1fr}}
 .apmsg{margin:0;padding:14px;background:var(--line);font-size:14px;line-height:1.5}
 .apline,.aplbl{margin:0;font-size:13px;color:var(--muted)}
 .apbtn{min-height:48px;padding:0 18px;border:1px solid var(--fg);background:var(--bg);color:var(--fg);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
@@ -545,6 +548,34 @@ dialog.inv::backdrop{background:rgba(10,12,18,.55)}
 .inv button{min-height:42px;padding:0 16px;border:1px solid var(--fg);background:var(--bg);font-size:14px}
 .inv button.pri{background:var(--fg);color:var(--bg)}
 .inv .x{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border:none;background:transparent;color:#FFFFFF;font-size:20px}
+/* share: people by role, like a Drive file's Share dialog (user, 12-03) */
+dialog.inv{max-height:calc(100vh - 32px);overflow:auto}
+.sh{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sh h3{margin:10px 0 0}
+.sh-add{display:flex;gap:8px;align-items:stretch}
+.sh-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 8px;border:1px solid var(--line);background:var(--bg);min-height:42px;box-sizing:border-box}
+.sh-chips:focus-within{border-color:var(--fg)}
+.inv .sh-chips input{flex:1;min-width:140px;min-height:30px;border:none;padding:0 2px;outline:none}
+.sh-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:14px;background:var(--line);font-size:13px;max-width:100%}
+.sh-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-chip.bad{background:#FDE2E1;color:#9B1C1C}
+.inv .sh-chip button{min-height:22px;width:22px;padding:0;border:none;background:transparent;font-size:15px;line-height:1;color:inherit}
+.sh select{min-height:42px;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:14px}
+.sh-hint{margin:0;font-size:13px;color:var(--muted)}
+.sh-ck{display:flex;gap:8px;align-items:center;font-size:14px}
+.inv .sh-ck input{flex:none;min-height:0;width:16px;height:16px}
+.sh textarea{min-height:56px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;resize:vertical}
+.sh-go{display:flex;align-items:center;justify-content:flex-end;gap:12px}.sh-go span{font-size:13px;color:var(--muted);margin-right:auto}
+.sh-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sh-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sh-list li:last-child{border-bottom:none}
+.sh-who{flex:1;min-width:0;display:flex;flex-direction:column}.sh-who b{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-who small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-list select{max-width:40%}
+.sh-list select{min-height:34px}
+.inv .sh-list .sh-rm{min-height:34px;width:34px;padding:0;border:none;background:transparent;font-size:18px;color:var(--muted)}
+.sh-fixed{font-size:13px;color:var(--muted);padding-right:44px}
+.sh-load{color:var(--muted);font-size:14px}
+.sh-gen{display:flex;flex-direction:column;gap:4px}.sh-gen select{align-self:flex-start}.sh-gen small{font-size:13px;color:var(--muted)}
+@media (max-width:520px){.sh-add{flex-direction:column}}
 /* teams and booths: the host drags the class into teams */
 .ibtn+.ibtn{margin-left:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -631,15 +662,29 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog class="inv" id="inv" aria-labelledby="inv-title">
-  <div class="ih" id="inv-head"><button type="button" class="x" data-inv="close" aria-label="Close">×</button><span class="lbl" style="color:rgba(255,255,255,.8)">Invite to</span><h2 id="inv-title"></h2></div>
+  <div class="ih" id="inv-head"><button type="button" class="x" data-inv="close" aria-label="Close">×</button><span class="lbl" style="color:rgba(255,255,255,.8)">Share</span><h2 id="inv-title"></h2></div>
   <div class="ib">
-    <fieldset style="border:none;margin:0;padding:0"><legend class="lbl" style="padding:0;margin-bottom:8px">Who can open it</legend>
+    <div class="sh" id="sh-box" hidden>
+      <label for="sh-in" class="lbl">Add people by name or email</label>
+      <div class="sh-add"><div class="sh-chips" id="sh-chips"><input id="sh-in" list="sh-dl" autocomplete="off" placeholder="Name or @taejae.ac.kr address" aria-describedby="sh-rolehint"></div>
+        <select id="sh-role" aria-label="Role for the people you add"><option value="visitor">Visitor</option><option value="committee">Committee</option><option value="host">Host</option></select></div>
+      <datalist id="sh-dl"></datalist>
+      <p class="sh-hint" id="sh-rolehint"></p>
+      <label class="sh-ck"><input type="checkbox" id="sh-notify" checked> Notify people by email</label>
+      <textarea id="sh-msg" rows="2" maxlength="1000" placeholder="Message (optional)" aria-label="Message for the email"></textarea>
+      <div class="sh-go"><span id="sh-status" role="status"></span><button type="button" class="pri" data-inv="share" id="sh-send" disabled>Share</button></div>
+      <h3 class="lbl">People with access</h3>
+      <ul class="sh-list" id="sh-list"><li class="sh-load">Loading…</li></ul>
+      <h3 class="lbl">General access</h3>
+      <div class="sh-gen"><select id="sh-aud" aria-label="General access"><option value="class">Restricted</option><option value="taejae" disabled>Anyone at Taejae (coming soon)</option><option value="public" disabled>Anyone with the link (coming soon)</option></select><small id="sh-audnote"></small></div>
+    </div>
+    <fieldset id="inv-aud-box" style="border:none;margin:0;padding:0"><legend class="lbl" style="padding:0;margin-bottom:8px">Who can open it</legend>
       <div class="aud" role="radiogroup">
         <label><input type="radio" name="inv-aud" value="public"> Public<small>Anyone with the link, no sign-in</small></label>
         <label><input type="radio" name="inv-aud" value="taejae"> Taejae<small>Anyone at Taejae, after sign-in</small></label>
         <label><input type="radio" name="inv-aud" value="class"> Class<small id="inv-class-sub">Class members, after sign-in</small></label>
       </div></fieldset>
-    <label for="inv-link" class="lbl">Invitation link</label>
+    <label for="inv-link" class="lbl">Link</label>
     <div class="row"><input id="inv-link" readonly><button type="button" data-inv="copy">Copy</button></div>
     <div class="qr"><canvas id="inv-qr" width="264" height="264" aria-label="QR code for the invitation link" role="img"></canvas><p id="inv-note"></p></div>
     <div class="btns"><button type="button" class="pri" data-inv="card">Download invitation (PNG)</button><button type="button" data-inv="qr">Download QR code</button></div>
@@ -775,7 +820,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       { op: 'get', table: 'faculty_profiles', params: 'select=email,name_en' },
       { op: 'rpc', fn: 'ergon_my_offerings', args: {} }, { op: 'rpc', fn: 'ergon_my_programs', args: {} }, { op: 'rpc', fn: 'ergon_my_rubrics', args: {} },
       { op: 'get', table: 'course_offerings', params: 'select=offering_id,course_id,section,semester,year,title' }, { op: 'get', table: 'courses', params: 'select=course_id,title' },
-      { op: 'rpc', fn: 'ergon_booth_people', args: {} }
+      { op: 'rpc', fn: 'ergon_booth_people', args: {} },
+      { op: 'get', table: 'ergon_showroom_invitees', params: 'select=showroom_id,email,role' }
     ];
     return gw('batch', { reqs: Q }).then(function(res){
       var data = function(i){ return res[i] && res[i].ok ? res[i].data : []; };
@@ -789,6 +835,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       return Promise.resolve(data(9)).then(function(fp){
         var nm = {}; fp.forEach(function(p){ nm[String(p.email).toLowerCase()] = p.name_en; });
         var dbRooms = rooms.map(function(w){ return roomOf(w, nm); });
+        // the showrooms where I sit on the committee (user, 12-03)
+        var jury = {}; (res[16] && res[16].ok ? res[16].data : []).forEach(function(i){ if (String(i.email).toLowerCase() === PROFESSOR.email && i.role === 'committee') jury[String(i.showroom_id)] = 1; });
+        dbRooms.forEach(function(r){ r.committee = !!jury[String(r.showroomId)]; });
         ROOMS = dbRooms; SPOT = null;
         // Studios: a course's team studios for its instructor, then the teams I am on
         var me = PROFESSOR.email, groups = {}, order = [];
@@ -883,29 +932,45 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (!r.db || roleIn(r) !== 'host' || !apOn(s)) return '';
     return '<section class="sec" aria-labelledby="ap-h"><div class="sec-h"><h2 id="ap-h">Appraisal so far · ' + esc(s.name) + '</h2><span class="apnote">Only hosts see this</span></div><div id="apres" class="apres">Loading…</div></section>';
   }
+  var RES = null, RANKBY = {};   // the last results drawn; ranked by 'visitors' or 'committee', per session
   function loadResults(r, s){
     var el = $('apres'); if (!el) return;
-    rpc('ergon_session_results', { p_session_id: s.id }).then(function(d){
-      if (!$('apres')) return;
-      var unit = { vote: 'votes', invest: 'coins', like: 'likes' }[d.method], rows = d.booths.slice(), who = d.appraisers || 'visitors';
-      var vis = unit && who !== 'host', hostCol = unit && who !== 'visitors', rb = d.rubric, notes = s.ap.cheers;
-      if (unit) rows.sort(function(a, c){ return (vis ? c.score - a.score : 0) || (c.hosts - a.hosts); });
-      var max = rows.reduce(function(m, x){ return Math.max(m, vis ? x.score : x.hosts); }, 0) || 1;
+    rpc('ergon_session_results', { p_session_id: s.id }).then(function(d){ RES = { r: r, s: s, d: d }; drawResults(); })
+      .catch(function(ex){ if ($('apres')) $('apres').textContent = ex.message; });
+  }
+  document.addEventListener('change', function(e){ if (e.target && e.target.id === 'ap-rankby' && RES) { RANKBY[RES.s.id] = e.target.value; drawResults(); } });
+  function drawResults(){
+    if (!RES || !$('apres')) return;
+    var r = RES.r, s = RES.s, d = RES.d;
+    var unit = { vote: 'votes', invest: 'coins', like: 'likes' }[d.method], rows = d.booths.slice(), who = d.appraisers || 'visitors';
+    var J = unit ? (d.judges || []) : [], jur = J.length > 0, vis = unit && (who !== 'host' || !jur), rb = d.rubric, notes = s.ap.cheers;
+    var tot = function(x){ return J.reduce(function(n, j){ return n + ((x.by || {})[j.email] || 0); }, 0); };
+    var by = !jur ? 'visitors' : !vis ? 'committee' : RANKBY[s.id] || (who === 'visitors' ? 'visitors' : 'committee');
+    var val = function(x){ return by === 'visitors' ? x.score : tot(x); };
+    if (unit) rows.sort(function(a, c){ return val(c) - val(a) || (by === 'visitors' ? tot(c) - tot(a) : c.score - a.score); });
+    var max = rows.reduce(function(m, x){ return Math.max(m, val(x)); }, 0) || 1;
+    var first = function(n){ return String(n || '').split(' ')[0]; };
+    var voted = J.filter(function(j){ return j.voted; }).length;
+    var rankTxt = !unit ? '' : vis && jur ? '<label>ranked by <select id="ap-rankby"><option value="visitors"' + (by === 'visitors' ? ' selected' : '') + '>Visitors</option><option value="committee"' + (by === 'committee' ? ' selected' : '') + '>Committee</option></select></label>' : 'ranked by ' + (by === 'visitors' ? unit : 'the committee');
+    (function(){
       var keyOf = function(id){ var b = r.booths.filter(function(x){ return +x.boothId === +id; })[0]; return b ? b.key : null; };
-      var cols = 'grid-template-columns:' + (unit ? '28px ' : '') + 'minmax(150px,260px) ' + (unit ? 'minmax(80px,1fr) ' : '') + (vis ? '72px ' : '') + (hostCol ? '72px ' : '') + (rb ? '120px ' : '') + (notes ? '72px' : '');
-      var head = '<li class="hd" style="' + cols + '">' + (unit ? '<span></span>' : '') + '<span>Booth</span>' + (unit ? '<span></span>' : '') + (vis ? '<span class="n">Visitors</span>' : '') + (hostCol ? '<span class="n">Host</span>' : '') + (rb ? '<span>Rubric</span>' : '') + (notes ? '<span class="n">Notes</span>' : '') + '</li>';
-      $('apres').innerHTML = '<p class="apsum">' + [unit ? (vis ? plural(d.viewers, 'visitor') + ' so far · ranked by ' + unit : 'Ranked by your ' + unit) : '', rb ? 'Rubric: ' + esc(rb.name) + ' (' + rb.scope + ')' : '', esc(s.when)].filter(Boolean).join(' · ') + '</p>' +
+      var cols = 'grid-template-columns:' + (unit ? '28px ' : '') + 'minmax(150px,260px) ' + (unit ? 'minmax(80px,1fr) ' : '') + (vis ? '72px ' : '') + J.map(function(){ return '64px '; }).join('') + (jur ? '84px ' : '') + (rb ? '120px ' : '') + (notes ? '72px' : '');
+      var head = '<li class="hd" style="' + cols + '">' + (unit ? '<span></span>' : '') + '<span>Booth</span>' + (unit ? '<span></span>' : '') + (vis ? '<span class="n">Visitors</span>' : '') +
+        J.map(function(j){ return '<span class="n jn" title="' + esc(j.name + (j.role === 'host' ? ' · host' : ' · committee') + (j.voted ? '' : ' · has not voted yet')) + '">' + esc(first(j.name)) + '</span>'; }).join('') +
+        (jur ? '<span class="n">Committee</span>' : '') + (rb ? '<span>Rubric</span>' : '') + (notes ? '<span class="n">Notes</span>' : '') + '</li>';
+      $('apres').innerHTML = '<p class="apsum">' + [vis ? plural(d.viewers, 'visitor') + ' so far' : '', jur ? voted + ' of ' + J.length + ' committee voted' : '', rankTxt, rb ? 'Rubric: ' + esc(rb.name) + ' (' + rb.scope + ')' : '', esc(s.when)].filter(Boolean).join(' · ') + '</p>' +
         '<ol class="aprank">' + head + rows.map(function(x, i){
-          var sc = vis ? x.score : x.hosts, k = keyOf(x.booth_id), rr = x.rubric;
+          var sc = val(x), k = keyOf(x.booth_id), rr = x.rubric;
           return '<li style="' + cols + '">' + (unit ? '<span class="rk">' + (sc ? i + 1 : '–') + '</span>' : '') +
             '<span class="who"><b>' + esc(x.title || x.label) + '</b><small>' + esc(x.label) + '</small></span>' +
             (unit ? '<span class="trk"><i style="width:' + Math.round(sc / max * 100) + '%"></i></span>' : '') +
-            (vis ? '<span class="n">' + x.score.toLocaleString('en-US') + '</span>' : '') +
-            (hostCol ? '<span class="n">' + x.hosts.toLocaleString('en-US') + '</span>' : '') +
+            (vis ? '<span class="n" data-l="Visitors">' + x.score.toLocaleString('en-US') + '</span>' : '') +
+            J.map(function(j){ var v = (x.by || {})[j.email]; return '<span class="n jv" data-l="' + esc(first(j.name)) + '">' + (v ? v.toLocaleString('en-US') : '–') + '</span>'; }).join('') +
+            (jur ? '<span class="n jt" data-l="Committee">' + tot(x).toLocaleString('en-US') + '</span>' : '') +
             (rb ? '<span class="rbc">' + (rr && rr.level ? '<b class="lv lv-' + rr.level + '">' + rr.level + '</b>' : '') + '<small>' + (rr ? rr.rated + '/' + rr.needed : '') + '</small>' + (k ? '<a href="#b/' + k + '">Rate</a>' : '') + '</span>' : '') +
-            (notes ? '<span class="n c">' + x.cheers + '</span>' : '') + '</li>';
+            (notes ? '<span class="n c" data-l="Notes">' + x.cheers + '</span>' : '') + '</li>';
         }).join('') + '</ol>';
-    }).catch(function(ex){ if ($('apres')) $('apres').textContent = ex.message; });
+    })();
   }
   // ── SPOTLIGHT (user, 12-03) ──
   var SPOT = null, SPOT_P = null, SPK = 0, SPIN = null, SPT = null, SPLEFT = 6000, SPT0 = 0;
@@ -1136,9 +1201,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   var BOARD = null, BBALL = null;   // BOARD: every shown note of the booth on its page (everyone sees them, user 12-03); BBALL: the booth whose board shows all
   var UNIT = { vote: 'votes', invest: 'coins', like: 'likes' };
   // the wallet: for visitors, and for the host when the session lets the host appraise too
-  function myOn(r, s){ return !!(r.db && signedIn() && apVis(s) && (roleIn(r) === 'host' ? (s.ap.appraisers || 'visitors') !== 'visitors' : (s.ap.appraisers || 'visitors') !== 'host')); }
+  function myOn(r, s){ return !!(r.db && signedIn() && apVis(s) && (roleIn(r) === 'host' || r.committee ? (s.ap.appraisers || 'visitors') !== 'visitors' : (s.ap.appraisers || 'visitors') !== 'host')); }
   function walletHTML(r, s, one){
-    return '<section class="sec" aria-labelledby="apw-h"><div class="sec-h"><h2 id="apw-h">' + esc(apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2><span class="apnote">' + (s.ap.method !== 'none' ? 'Only you see your ' + UNIT[s.ap.method] + (s.ap.cheers ? '; everyone sees the notes, without names' : '') : 'Everyone sees the notes, without names') + '</span></div>' +
+    return '<section class="sec" aria-labelledby="apw-h"><div class="sec-h"><h2 id="apw-h">' + esc(apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2><span class="apnote">' + (r.committee && s.ap.method !== 'none' ? 'You are on the committee: your ' + UNIT[s.ap.method] + ' are shown to the host by name' : s.ap.method !== 'none' ? 'Only you see your ' + UNIT[s.ap.method] + (s.ap.cheers ? '; everyone sees the notes, without names' : '') : 'Everyone sees the notes, without names') + '</span></div>' +
       '<div id="apw" class="apw" style="--tone:' + r.tone + '">Loading…</div>' + (one ? '<div class="apone"><div class="apctl" data-apb="' + one + '"></div><div id="apx" class="apx"></div></div>' : '') + '</section>';
   }
   function loadMine(r, s, one){
@@ -1533,7 +1598,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       ]) +
       sec('a-roles', 'Who does what', [
         ['Everyone', 'Faculty and students sign in with the same Taejae email and password and get the same Ergon: Showrooms, Studios, Settings, and a private studio of their own.'],
-        ['Host', 'Runs a showroom: its sessions, booths and who can open it. Only the host sees Invite.'],
+        ['Host', 'Runs a showroom: its sessions, booths and who can open it. Only the host sees Share.'],
         ['Exhibitor', 'Sends work from their studio to their own booth'],
         ['Visitor', 'Views the showroom. Someone who opens a Public link without signing in sees only that showroom.']
       ]) +
@@ -1567,7 +1632,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<div class="cap"><span><b>' + esc(it.p.name) + '</b> · ' + esc(it.sub) + '</span><span>' + (k + 1) + ' / ' + s.length + '</span></div>';
   }
   function page(cfg){
-    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') +
+    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Share</button>' : '') +
       (cfg.poster ? posterHTML(cfg.poster, cfg) : '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
       '<div class="ctx">' + esc(cfg.ctx) + (cfg.linkAct || '') + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.awardOf ? '<p class="baw" data-taw="' + cfg.awardOf + '"></p>' : '') + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
       '<dl class="idl">' + cfg.dl.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
@@ -1756,7 +1821,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     who: f.who ? f.who.value || 'visitors' : 'visitors', rubric: f.rubric ? f.rubric.value : '' }; }
   // Appraisal: how viewers appraise booths while this session is on stage (ergon_appraisal_20261130.sql)
   var APNAME = { none: 'None', vote: 'Vote', invest: 'Invest', like: 'Like' }, APSUB = { none: 'View only', vote: 'Pick favourites', invest: 'Spread a budget', like: 'A heart per booth' };
-  var AP_ROOM = null, WHO = { visitors: ['Visitors', 'The host sees results'], host: ['Host only', 'Visitors only look'], both: ['Visitors and host', 'Counted apart'] };
+  var AP_ROOM = null, WHO = { visitors: ['Visitors', 'The host sees results'], host: ['Host and committee', 'Visitors only look'], both: ['Visitors, host and committee', 'Counted apart'] };
   function apWas(x){ var a = x.ap || {}; return { method: a.method || 'none', votes: String(a.votes || 3), budget: String(a.budget || 1000), cheers: !!a.cheers, who: a.appraisers || 'visitors', rubric: a.rubric == null ? '' : String(a.rubric) }; }
   function apField(v){
     var m = v.method || 'none';
@@ -2223,7 +2288,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function fillInvite(){
     var r = invRoom, url = inviteURL(r), q = qrModules(url), cv = $('inv-qr'), ctx = cv.getContext('2d');
     $('inv-link').value = url;
-    $('inv-note').textContent = invAud === 'public' ? 'Anyone with the link can open this showroom. No sign-in needed.' : invAud === 'class' ? 'Only the ' + (r.course || '') + ' class can open it. Invitees are asked to sign in with a Taejae account.' : 'Anyone at Taejae can open it. Invitees are asked to sign in with a Taejae account.';
+    $('inv-note').textContent = r.db && invAud !== 'public' ? 'People with access open it after signing in with a Taejae account.' : invAud === 'public' ? 'Anyone with the link can open this showroom. No sign-in needed.' : invAud === 'class' ? 'Only the ' + (r.course || '') + ' class can open it. Invitees are asked to sign in with a Taejae account.' : 'Anyone at Taejae can open it. Invitees are asked to sign in with a Taejae account.';
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (q) drawQR(ctx, q, 0, 0, cv.width); else $('inv-note').textContent = 'The QR code could not load. Copy the link instead.';
   }
@@ -2252,9 +2317,136 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function saveCanvas(cv, name){
     cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png');
   }
+  // ── SHARE (user, 12-03): people by role (Host / Committee / Visitor), like a Drive file's Share dialog ──
+  var SH = { chips: [], dir: null, list: null };
+  var SHRE = /^[^@\s]+@taejae\.ac\.kr$/i, SHROLE = { host: 'Host', committee: 'Committee', visitor: 'Visitor' };
+  var SHHINT = { visitor: 'Visitors open the showroom and appraise with the audience.', committee: 'The committee appraises where the host does. The host sees each member’s votes by name.', host: 'Hosts run the showroom with you: sessions, booths, awards and sharing. Faculty only.' };
+  function shDir(){   // names for suggestions: faculty and (when the host may read them) students
+    if (SH.dir) return Promise.resolve(SH.dir);
+    return gw('batch', { reqs: [{ op: 'get', table: 'faculty_profiles', params: 'select=email,name_en' }, { op: 'get', table: 'students', params: 'select=email,name_en' }] })
+      .then(function(res){ var m = {}; res.forEach(function(x){ (x.ok ? x.data : []).forEach(function(p){ if (p.email) m[String(p.email).toLowerCase()] = p.name_en || ''; }); }); return (SH.dir = m); })
+      .catch(function(){ return (SH.dir = {}); });
+  }
+  function shName(e){ return (SH.dir && SH.dir[e]) || ''; }
+  // a typed word becomes a person: an address as it is, a name when exactly one person has it
+  function shResolve(t){
+    t = String(t || '').trim().replace(/^[<"']+|[>"',;]+$/g, ''); if (!t) return null;
+    var m = t.match(/<([^>]+)>/); if (m) t = m[1];
+    if (t.indexOf('@') >= 0) return t.toLowerCase();
+    var low = t.toLowerCase(), all = Object.keys(SH.dir || {}), hit = all.filter(function(e){ return String(SH.dir[e]).toLowerCase() === low; });
+    if (hit.length !== 1) hit = all.filter(function(e){ return String(SH.dir[e]).toLowerCase().indexOf(low) === 0 || e.indexOf(low + '@') === 0; });
+    return hit.length === 1 ? hit[0] : t;
+  }
+  function shAdd(text){
+    String(text || '').split(/[,;\n\t]+/).reduce(function(all, t){ return all.concat(/\s/.test(t.trim()) && (t.match(/@/g) || []).length > 1 && t.indexOf('<') < 0 ? t.trim().split(/\s+/) : [t]); }, []).forEach(function(t){ var e = shResolve(t); if (e && SH.chips.indexOf(e) < 0) SH.chips.push(e); });
+    drawChips();
+  }
+  function drawChips(){
+    var box = $('sh-chips'), inp = $('sh-in');
+    Array.prototype.slice.call(box.querySelectorAll('.sh-chip')).forEach(function(c){ c.remove(); });
+    SH.chips.forEach(function(e){
+      var c = document.createElement('span'), ok = SHRE.test(e), nm = shName(e);
+      c.className = 'sh-chip' + (ok ? '' : ' bad'); c.title = ok ? e : (e.indexOf('@') < 0 ? 'No one by this name: type the address' : 'Only @taejae.ac.kr addresses can sign in');
+      c.innerHTML = '<span>' + esc(nm || e) + '</span><button type="button" data-shx="' + esc(e) + '" aria-label="Remove ' + esc(nm || e) + '">×</button>';
+      box.insertBefore(c, inp);
+    });
+    var bad = SH.chips.filter(function(e){ return !SHRE.test(e); }).length;
+    $('sh-send').disabled = !SH.chips.length || !!bad;
+    $('sh-status').textContent = bad ? (bad === 1 ? 'One entry is not a Taejae address or a known name' : bad + ' entries are not Taejae addresses or known names') : SH.chips.length ? (SH.chips.length === 1 ? '1 person' : SH.chips.length + ' people') + ' as ' + SHROLE[$('sh-role').value] : '';
+  }
+  function drawShareList(){
+    var d = SH.list, el = $('sh-list'); if (!el) return;
+    if (!d) { el.innerHTML = '<li class="sh-load">Loading…</li>'; return; }
+    var opt = function(e, role){ return '<select data-shrole="' + esc(e) + '" aria-label="Role of ' + esc(shName(e) || e) + '">' + ['host', 'committee', 'visitor'].map(function(k){ return '<option value="' + k + '"' + (k === role ? ' selected' : '') + '>' + SHROLE[k] + '</option>'; }).join('') + '<option value="">Remove access</option></select>'; };
+    el.innerHTML = d.people.map(function(p){
+      var nm = p.name || shName(p.email);
+      return '<li><span class="sh-who"><b>' + esc(nm || p.email) + (p.me ? ' (you)' : '') + '</b><small>' + esc(p.email) + '</small></span>' + opt(p.email, p.role) +
+        '<button type="button" class="sh-rm" data-shrm="' + esc(p.email) + '" aria-label="Remove ' + esc(nm || p.email) + '">×</button></li>';
+    }).join('') +
+      '<li><span class="sh-who"><b>Teams</b><small>' + plural(d.teams.booths, 'booth') + ' · ' + plural(d.teams.students, 'student') + ' · from team setup</small></span><span class="sh-fixed">Exhibitor</span></li>';
+  }
+  function loadShare(r){
+    SH.list = null; drawShareList();
+    return rpc('ergon_share_list', { p_showroom_id: r.showroomId }).then(function(d){ if (invRoom !== r) return; SH.list = d; drawShareList(); })
+      .catch(function(ex){ if ($('sh-list')) $('sh-list').innerHTML = '<li class="sh-load">' + esc(ex.message) + '</li>'; });
+  }
+  var shBusy = false, shChanged = false;
+  function shCall(args, done){
+    if (shBusy || !invRoom) return; shBusy = true; var r = invRoom;
+    $('sh-status').textContent = 'Saving…';
+    return rpc('ergon_share', Object.assign({ p_showroom_id: r.showroomId }, args))
+      .then(function(out){ shBusy = false; shChanged = true; if (done) done(out); return loadShare(r); })
+      .catch(function(ex){ shBusy = false; $('sh-status').textContent = ex.message; drawShareList(); });
+  }
+  function shGeneral(r){
+    var a = r.audience === 'public' ? 'public' : 'class', sel = $('sh-aud');
+    sel.value = a; sel.querySelector('option[value="public"]').disabled = a !== 'public';
+    $('sh-audnote').textContent = a === 'public' ? 'Anyone with the link can open it, without signing in.' : 'Only the people above, the teams and the hosts can open it, after signing in with a Taejae account.';
+  }
+  document.addEventListener('keydown', function(e){
+    if (!e.target || e.target.id !== 'sh-in') return;
+    var v = e.target.value;
+    if ((e.key === 'Enter' || e.key === ',' || e.key === ';' || (e.key === 'Tab' && v.trim())) && v.trim()) { e.preventDefault(); shAdd(v); e.target.value = ''; }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!$('sh-send').disabled) $('sh-send').click(); }
+    else if (e.key === 'Backspace' && !v && SH.chips.length) { SH.chips.pop(); drawChips(); }
+  });
+  document.addEventListener('paste', function(e){
+    if (!e.target || e.target.id !== 'sh-in') return;
+    var t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[,;\n\t]/.test(t.trim()) && (t.match(/@/g) || []).length < 2) return;
+    e.preventDefault(); shAdd(t); e.target.value = '';
+  });
+  document.addEventListener('input', function(e){   // a pick from the suggestions lands as a chip
+    if (!e.target || e.target.id !== 'sh-in') return;
+    var v = e.target.value.trim().toLowerCase();
+    if (SH.dir && SH.dir[v] != null && (!e.inputType || e.inputType === 'insertReplacementText')) { shAdd(v); e.target.value = ''; }
+  });
+  document.addEventListener('change', function(e){
+    var t = e.target; if (!t || !invRoom) return;
+    if (t.id === 'sh-role') { $('sh-rolehint').textContent = SHHINT[t.value]; drawChips(); }
+    if (t.id === 'sh-notify') $('sh-msg').hidden = !t.checked;
+    if (t.hasAttribute && t.hasAttribute('data-shrole')) {
+      var em = t.getAttribute('data-shrole'), role = t.value, mine = PROFESSOR && em === PROFESSOR.email;
+      if (!role) { if (!confirm('Remove ' + (shName(em) || em) + ' from this showroom?')) { drawShareList(); return; } shCall({ p_emails: [em], p_remove: true }); return; }
+      if (mine && role !== 'host' && !confirm('Stop being a host of this showroom? You will no longer be able to edit it or share it.')) { drawShareList(); return; }
+      shCall({ p_emails: [em], p_role: role });
+    }
+    if (t.id === 'sh-aud' && invRoom.db) {
+      var r = invRoom, v = t.value === 'public' ? 'public' : 'class';
+      gw('patch', { table: 'ergon_showrooms', col: 'showroom_id', val: r.showroomId, patch: { audience: v } })
+        .then(function(rows){ if (!rows || !rows.length) throw new Error('Only a host of this showroom can change who it is for'); r.audience = v; invAud = v; shGeneral(r); fillInvite(); toast(v === 'public' ? 'Anyone with the link can open it' : 'Restricted: only people with access'); })
+        .catch(function(ex){ toast(ex.message); shGeneral(r); });
+    }
+  });
+  document.addEventListener('click', function(e){
+    var x = e.target.closest && e.target.closest('[data-shx]');
+    if (x) { var k = SH.chips.indexOf(x.getAttribute('data-shx')); if (k >= 0) SH.chips.splice(k, 1); drawChips(); $('sh-in').focus(); return; }
+    var rm = e.target.closest && e.target.closest('[data-shrm]');
+    if (rm && invRoom) { var em = rm.getAttribute('data-shrm'); if (confirm('Remove ' + (shName(em) || em) + ' from this showroom?')) shCall({ p_emails: [em], p_remove: true }); }
+  });
+  function openShare(r){
+    $('sh-box').hidden = false; $('inv-aud-box').hidden = true;
+    SH.chips = []; $('sh-in').value = ''; $('sh-role').value = 'visitor'; $('sh-rolehint').textContent = SHHINT.visitor;
+    $('sh-notify').checked = true; $('sh-msg').value = ''; $('sh-msg').hidden = false; shChanged = false;
+    drawChips(); shGeneral(r);
+    shDir().then(function(m){ $('sh-dl').innerHTML = Object.keys(m).sort(function(a, b){ return String(m[a]).localeCompare(String(m[b])); }).map(function(e){ return '<option value="' + esc(e) + '">' + esc(m[e]) + '</option>'; }).join(''); drawChips(); if (SH.list) drawShareList(); });
+    loadShare(r);
+  }
+  function sendShare(){
+    var v = $('sh-in').value; if (v.trim()) { shAdd(v); $('sh-in').value = ''; }
+    if ($('sh-send').disabled || !SH.chips.length) return;
+    var role = $('sh-role').value, notify = $('sh-notify').checked, emails = SH.chips.slice();
+    shCall({ p_emails: emails, p_role: role, p_notify: notify, p_message: notify ? $('sh-msg').value : null }, function(out){
+      SH.chips = []; drawChips();
+      var msg = out.added ? (out.added === 1 ? '1 person' : out.added + ' people') + ' added as ' + SHROLE[role] : 'Roles updated';
+      if (out.mail_error) msg += '. The email could not be sent: ' + out.mail_error;
+      else if (out.notified) msg += ' and notified by email';
+      $('sh-status').textContent = msg; toast(msg);
+    });
+  }
   function openInvite(key){
     var f = find('s', key); if (!f) return; var r = invRoom = f.room;
-    invAud = r.audience || 'taejae';
+    invAud = r.db ? (r.audience === 'public' ? 'public' : 'class') : r.audience || 'taejae';
+    if (r.db && roleIn(r) === 'host') openShare(r); else { $('sh-box').hidden = true; $('inv-aud-box').hidden = false; }
     $('inv-head').style.background = r.tone; $('inv-title').textContent = r.name;
     $('inv-class-sub').textContent = r.course ? r.course + ' members, after sign-in' : 'Class members, after sign-in';
     // Taejae-only is not stored yet, so a database showroom offers Public and Class
@@ -2282,11 +2474,13 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return cv;
   }
   app.addEventListener('click', function(e){ var t = e.target.closest('[data-invite]'); if (t) openInvite(t.getAttribute('data-invite')); });
+  $('inv').addEventListener('close', function(){ if (shChanged) { shChanged = false; loadDB().then(rerender); } });
   $('inv').addEventListener('click', function(e){
     if (e.target === $('inv')) { $('inv').close(); return; }
     var t = e.target.closest('[data-inv]'); if (!t || !invRoom) return;
     var act = t.getAttribute('data-inv'), slug = invRoom.key;
     if (act === 'close') $('inv').close();
+    if (act === 'share') sendShare();
     if (act === 'copy') {
       var done = function(){ toast('Link copied'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText($('inv-link').value).then(done, function(){ $('inv-link').select(); });

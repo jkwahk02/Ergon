@@ -457,9 +457,11 @@ dialog.inv::backdrop{background:rgba(10,12,18,.55)}
 .ibtn+.ibtn{margin-left:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 dialog.tm{width:min(1200px,calc(100vw - 32px))}
-dialog.tm .tm-body{display:flex;flex-wrap:wrap;min-height:420px;max-height:calc(100vh - 260px);overflow:auto}
-dialog.tm .tm-left{flex:0 0 250px;max-width:100%;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--tile)}
-dialog.tm .tm-right{flex:1 1 560px;min-width:0;padding:14px}
+dialog.tm .tm-body{display:flex;height:calc(100vh - 260px);min-height:420px;overflow:hidden}
+dialog.tm .tm-left{flex:0 0 250px;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--tile)}
+dialog.tm .tm-left .tm-zone{overflow-y:auto;min-height:0}
+dialog.tm .tm-right{flex:1 1 560px;min-width:0;padding:14px;overflow-y:auto}
+@media (max-width:700px){dialog.tm .tm-body{flex-wrap:wrap;height:auto;max-height:calc(100vh - 260px);overflow:auto}dialog.tm .tm-left{flex-basis:100%;border-right:none;border-bottom:1px solid var(--line)}dialog.tm .tm-left .tm-zone{max-height:40vh}}
 dialog.tm .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 dialog.tm .tm-team{display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line)}
 dialog.tm .tm-h{display:flex;align-items:baseline;gap:8px;padding:10px 12px 6px;font-size:13px}

@@ -484,6 +484,8 @@ dialog.tm .tm-title{display:block;padding:0 12px 6px}
 dialog.tm .tm-title input{width:100%;box-sizing:border-box;min-height:34px;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13px}
 dialog.tm .tm-new{min-height:200px;border:none;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px}
 dialog.tm .tm-new span:first-child{font-size:28px;font-weight:300}
+dialog.tm .tm-mv{margin-left:auto;display:flex;gap:2px}dialog.tm .tm-mv button{min-width:30px;min-height:28px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:16px;line-height:1;cursor:pointer}dialog.tm .tm-mv button:disabled{opacity:.3;cursor:default}
+dialog.tm .tm-mv + .tm-rm{margin-left:4px}
 dialog.tm .tm-rm{margin-left:auto;min-height:28px;padding:0 4px;border:none;background:transparent;color:var(--muted);font-size:12px;text-decoration:underline}
 dialog.tm .tm-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 24px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 dialog.tm .tm-btns{margin-left:auto;display:flex;gap:8px}
@@ -1303,7 +1305,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '<div class="tzgrid pst"><div class="tzid"><div class="state"><span class="chip" style="background:' + (statusBg[status] || chipBg(status)) + '">' + status + '</span>' +
       (course ? '<span class="pcourse">' + esc(course) + '</span>' : '') + (cfg.linkAct || '') + '</div>' +
       (eye ? '<p class="tzeye">' + eye + '</p>' : '<p class="tzeye"></p>') + '<h1 class="tzt">' + esc(cfg.name) + '</h1><span class="tzrule"></span>' +
-      (r.ctx && r.ctx.replace(/[s.]+/g, ' ').trim() !== course.replace(/[s.]+/g, ' ').trim() ? '<p class="tznote">' + esc(r.ctx) + '</p>' : '') + '</div>' + rail + '</div>' +
+      (r.ctx && r.ctx.replace(/[\s.·,]+/g, ' ').trim() !== course.replace(/[\s.·,]+/g, ' ').trim() ? '<p class="tznote">' + esc(r.ctx) + '</p>' : '') + '</div>' + rail + '</div>' +
       '<div class="tzstrip pstrip"><span><small>Host</small>' + esc(r.host || '') + '</span><span><small>Booths</small>' + plural(r.booths.length, 'booth') + '</span>' +
       (ap ? '<span><small>Appraisal</small>' + esc(ap) + '</span>' : '') + acts + '</div>';
   }
@@ -1987,6 +1989,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       left.map(function(s){ return card(s.email); }).join('') + (left.length ? '' : '<p class="tm-done">Everyone is on a team</p>') + '</div></div><div class="tm-right"><div class="tm-grid">';
     tm.teams.forEach(function(t, i){
       h += '<div class="tm-team"><div class="tm-h"><b>Team ' + (i + 1) + '</b><span>' + plural(t.emails.length, 'student') + '</span>' +
+        '<span class="tm-mv"><button type="button" data-mv="' + i + ':-1"' + (i ? '' : ' disabled') + ' aria-label="Move Team ' + (i + 1) + ' earlier">‹</button><button type="button" data-mv="' + i + ':1"' + (i < tm.teams.length - 1 ? '' : ' disabled') + ' aria-label="Move Team ' + (i + 1) + ' later">›</button></span>' +
         (t.emails.length ? '' : '<button type="button" class="tm-rm" data-rm="' + i + '">Remove</button>') + '</div>' +
         '<label class="tm-title"><span class="sr">Project title for Team ' + (i + 1) + '</span><input type="text" data-title="' + i + '" placeholder="Project title" value="' + esc(t.title) + '"></label>' +
         '<div class="tm-zone" data-zone="' + i + '">' + t.emails.map(card).join('') + '</div></div>';
@@ -2056,6 +2059,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         .catch(function(ex){ toast(ex.message); b.disabled = false; drawTeams(); });
       return;
     }
+    var mv = e.target.closest('[data-mv]'); if (mv) { var p = mv.getAttribute('data-mv').split(':'), i0 = +p[0], i1 = i0 + +p[1]; if (i1 >= 0 && i1 < tm.teams.length) { var x = tm.teams[i0]; tm.teams[i0] = tm.teams[i1]; tm.teams[i1] = x; drawTeams(); var nb = document.querySelector('[data-mv="' + i1 + ':' + p[1] + '"]'); if (nb && !nb.disabled) nb.focus(); } return; }
     var rm = e.target.closest('[data-rm]'); if (rm) { tm.teams.splice(+rm.getAttribute('data-rm'), 1); drawTeams(); return; }
     var c = e.target.closest('.tm-card'); if (c) { var em = c.getAttribute('data-email'); tm.sel = tm.sel === em ? null : em; drawTeams(); return; }
     var z = e.target.closest('[data-zone]'); if (!z) return;

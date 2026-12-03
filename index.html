@@ -357,13 +357,13 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .spk small{font-size:12px;color:rgba(255,255,255,.78)}
 .spk b{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:19px;line-height:1.2;margin-top:4px}
 .spk.mid b{font-size:clamp(22px,2.4vw,28px)}
-.sprb{align-self:flex-start;margin-bottom:auto;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;letter-spacing:.02em;padding:6px 13px;border-radius:999px;background:#F2C14E;color:#3B2A05}
-.sprb.w{background:rgba(255,255,255,.92);color:#2A2A2A}
-.sprb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+/* the award on a card: plain gold words, no badge (user, 12-03) */
+.sprb{align-self:flex-start;margin-bottom:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px;line-height:1.2;color:#F2C14E}
+.sprb svg{display:none}
 .spped div{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#C9B98F;padding-top:20px;border-top:1px solid #2A2A2A;margin-top:14px}
 .spped b{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:#F2C14E;font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:0;text-transform:none;margin-bottom:8px;text-shadow:0 0 24px rgba(242,193,78,.25)}
 .spped b::before{content:'';display:block;width:44px;height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,#F2C14E,transparent)}
-@media (min-width:721px){.sppod .sprt{display:none}.sppod .sprb{padding:7px}}
+@media (min-width:721px){.sppod .sprb{display:none}}
 .spmore{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:18px 0 0;font-size:13px}
 .spmore a{color:#C9C3B6;text-decoration:none}.spmore a span{color:#F2C14E}
 .spwall{position:relative;z-index:1;background:#1A1A1A;margin-top:34px;padding-top:18px;padding-bottom:30px}
@@ -380,7 +380,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .spot.hold .spfr.sel.run u i{animation-play-state:paused}
 @keyframes spfill{to{width:100%}}
 @media (prefers-reduced-motion:reduce){.spfr.sel.run u i{animation:none;width:100%}.spstage{transition:none}}
-@media (max-width:720px){.sppod,.spped{grid-template-columns:1fr!important}.spped{display:none}.sppod .spk.mid{order:-1}.sppod .sprb{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:19px;padding:7px 16px}.spk,.spk.mid{min-height:140px}}
+@media (max-width:720px){.sppod,.spped{grid-template-columns:1fr!important}.spped{display:none}.sppod .spk.mid{order:-1}.sppod .sprb{font-size:22px}.spk,.spk.mid{min-height:140px}}
 .sphome .spk{min-height:150px;outline-color:rgba(180,83,9,.3)}
 .awl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:900px}
 .awl li{display:grid;grid-template-columns:52px minmax(160px,1fr) minmax(180px,1.2fr) auto 34px;gap:10px;align-items:center}

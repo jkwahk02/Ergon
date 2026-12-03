@@ -266,6 +266,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .lrole.on{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
 .under{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--muted)}
 .under b{font-weight:500;color:var(--fg)}
+.under.dates{margin-top:4px}
 .under .hadd{min-height:0;font-size:13px}
 .addtile{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border:none;background:transparent;box-shadow:inset 0 0 0 1px var(--line);font-weight:300;font-size:34px;color:var(--muted)}
 .greet{margin:0;padding-top:28px}
@@ -1074,11 +1075,11 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   // ── HOME ──
   var deckIdx = 0, rot = 0, current = null;
   // inside a showroom tile, in the poster's order: chip + course, dates, title, subtitle (unless it only repeats the course)
-  function tileBody(r, c){
+  function tileBody(r, c, datesBelow){
     var course = r.db ? courseLine(r) : '';
     return '<span class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span>' +
       (course ? '<span class="rc">' + esc(course) + '</span>' : '<span>' + esc(c.when) + '</span>') + '</span>' +
-      '<span class="rw">' + (course ? esc(c.when) : '') + '</span><span class="rn">' + esc(r.name) + '</span>' +
+      '<span class="rw">' + (course && !datesBelow ? esc(c.when) : '') + '</span><span class="rn">' + esc(r.name) + '</span>' +
       (r.ctx && !sameText(r.ctx, course) ? '<span class="rs">' + esc(r.ctx) + '</span>' : '');
   }
   function roomCard(r){ var s = lead(r), st = stateOf(s); return { r: r, st: st, status: statusOf(r), when: lineOf(r) }; }
@@ -1167,8 +1168,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     };
     var roomTile = function(r){
       var c = roomCard(r), aud = AUD[audienceOf(r)] || '';
-      return '<div><a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '">' + tileBody(r, c) + '</a>' +
-        '<div class="under"><b>' + ROLEWORD[roleIn(r)] + '</b><span>' + plural(r.booths.length, 'booth') + '</span><span>' + esc(aud) + '</span></div></div>';
+      return '<div><a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '">' + tileBody(r, c, true) + '</a>' +
+        '<div class="under"><b>' + ROLEWORD[roleIn(r)] + '</b><span>' + plural(r.booths.length, 'booth') + '</span><span>' + esc(aud) + '</span></div>' +
+        (r.db && courseLine(r) && c.when ? '<div class="under dates">' + esc(c.when) + '</div>' : '') + '</div>';
     };
     var host = pick === 'All' || pick === 'Hosting', h = '';
     ['Live', 'Prep', 'Past'].forEach(function(k){

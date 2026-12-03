@@ -101,9 +101,11 @@ h2{margin:0;font-weight:500;font-size:15px}
 .card .ctx{margin-top:24px;font-size:15px;font-weight:500;opacity:.9}
 .card h1{margin-top:8px;font-size:clamp(28px,3.4vw,48px)}
 .card .meta{margin-top:14px;opacity:.85}
-.card .ccourse{font-size:16px;font-weight:600;color:#FFFFFF}
+.card .ccourse{font-size:15px;font-weight:400;color:#FFFFFF;opacity:.92}
+.card .cbot{margin-top:auto;padding-top:24px;display:flex;flex-direction:column}.card .cbot .ctx{margin-top:0}
+.card .cbot .enter{margin-top:22px;padding-top:0}
 .card .csub{margin:10px 0 0;font-size:16px;opacity:.9}
-.card .crail .rail{font-size:22px;gap:22px;padding-left:28px}
+.card .cs .crail{align-self:center}.card .crail .rail{font-size:22px;gap:22px;padding-left:28px;margin:0}
 .card.intro .cs p{margin:0;font-size:16px;line-height:1.6;opacity:.92}
 .ivis{display:grid;gap:8px}
 .ivis img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
@@ -1079,11 +1081,11 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   var deckIdx = 0, rot = 0, current = null;
   // inside a showroom tile, in the poster's order: chip + course, dates, title, subtitle (unless it only repeats the course)
   function tileBody(r, c, datesBelow){
-    var course = r.db ? courseLine(r) : '';
+    var course = r.db ? courseLine(r, true) : '';
     return '<span class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span>' +
       (course ? '<span class="rc">' + esc(course) + '</span>' : '<span>' + esc(c.when) + '</span>') + '</span>' +
       '<span class="rw">' + (course && !datesBelow ? esc(c.when) : '') + '</span><span class="rn">' + esc(r.name) + '</span>' +
-      (r.ctx && !sameText(r.ctx, course) ? '<span class="rs">' + esc(r.ctx) + '</span>' : '');
+      (r.ctx && !sameText(r.ctx, r.db ? courseLine(r) : '') ? '<span class="rs">' + esc(r.ctx) + '</span>' : '');
   }
   function roomCard(r){ var s = lead(r), st = stateOf(s); return { r: r, st: st, status: statusOf(r), when: lineOf(r) }; }
   // When nothing is Live, the carousel turns through three short introductions instead
@@ -1125,12 +1127,12 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var items = deckItems(), h = greetHTML() + '<section class="deck gut" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Showrooms">';
     items.forEach(function(x, k){
       if (!x.c) return;
-      var c = x.c, r = c.r, pb = posterBits(r, lead(r)), course = r.db ? pb.course : '';
+      var c = x.c, r = c.r, pb = posterBits(r, lead(r)), course = r.db ? courseLine(r, true) : '';
       h += '<div class="card" data-k="' + k + '" style="background:' + r.tone + '" aria-hidden="true">' +
         '<div class="ci"><div class="state" style="color:rgba(255,255,255,.85)"><span class="chip" style="background:' + statusBg[c.status] + '">' + c.status + '</span>' +
         (course ? '<span class="ccourse">' + esc(course) + '</span>' : '<span>' + esc(c.when) + '</span>') + '</div>' +
-        (pb.eye ? '<div class="ctx">' + pb.eye + '</div>' : '') + '<h1>' + esc(r.name) + '</h1>' +
-        (r.ctx && !sameText(r.ctx, course) ? '<p class="csub">' + esc(r.ctx) + '</p>' : '') + '<a class="enter" href="#s/' + r.key + '" tabindex="-1">Enter</a></div>' +
+        '<div class="cbot">' + (pb.eye ? '<div class="ctx">' + pb.eye + '</div>' : '') + '<h1>' + esc(r.name) + '</h1>' +
+        (r.ctx && !sameText(r.ctx, courseLine(r)) ? '<p class="csub">' + esc(r.ctx) + '</p>' : '') + '<a class="enter" href="#s/' + r.key + '" tabindex="-1">Enter</a></div></div>' +
         '<div class="cs" data-stage="' + k + '">' + cardStage(c) + '</div></div>';
     });
     // fewer than three showrooms: the introductions fill in after them
@@ -1309,12 +1311,12 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return !!a && !!b && b.indexOf(a) >= 0;
   }
   // the linked course as one line: "DA200-1 Design of AI and Data-driven Services · Fall 2026" (section only when the term has several)
-  function courseLine(r){
+  function courseLine(r, short){
     var o = r.offeringId == null ? null : OFFERINGS.filter(function(x){ return +x.offering_id === +r.offeringId; })[0];
     if (!o) return linkLabel(r);
     var many = OFFERINGS.filter(function(x){ return x.course_id === o.course_id && x.semester === o.semester && String(x.year) === String(o.year); }).length > 1;
     var term = [o.semester, o.year].filter(Boolean).join(' ');
-    return o.course_id + (many && o.section != null ? '-' + o.section : '') + ' ' + (COURSE_TITLES[o.course_id] || o.title || '') + (term ? ' · ' + term : '');
+    return o.course_id + (many && o.section != null ? '-' + o.section : '') + ' ' + (function(t){ return short ? t.split(':')[0].trim() : t; })(COURSE_TITLES[o.course_id] || o.title || '') + (term ? ' · ' + term : '');
   }
   // the poster: course line, session eyebrow, serif title, note, date rail; then Host · Booths · Appraisal · show controls
   // the poster's eyebrow (session · date) and its date steps; the showroom page and the Home carousel both use them

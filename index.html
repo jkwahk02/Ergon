@@ -159,6 +159,14 @@ h2{margin:0;font-weight:500;font-size:15px}
 .tzslot span{font-size:13px;color:var(--muted)}
 @media (max-width:640px){.tzt{font-size:34px}.tzn b{font-size:34px}.tzcal{margin-left:0}}
 .poster .wrap{padding-block:12px 44px}
+.pst{margin-top:14px;align-items:flex-start}.pst .tzeye{margin-top:22px;min-height:1em}.pcourse{font-size:14px;color:var(--tone-fg)}
+.acc{color:var(--stage)}
+.rail{list-style:none;margin:8px 0 0;padding:0 0 0 20px;border-left:1px solid rgba(255,255,255,.25);display:flex;flex-direction:column;gap:16px;min-width:220px;font-size:18px}
+.rail li{display:flex;flex-direction:column;gap:2px}.rail small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-soft)}
+.rail li.past{opacity:.45}.rail li.now span{color:var(--stage)}
+.pstrip{margin-top:32px;padding-bottom:4px}.pacts{margin-left:auto;flex-direction:row!important;align-items:center;gap:14px!important}.pacts small{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+.pstrip .hadd{color:#FFFFFF}
+@media (max-width:640px){.rail{padding-left:0;border-left:none;font-size:16px}.pacts{margin-left:0;flex-wrap:wrap}}
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;font-size:14px;color:var(--tone-soft)}
 .crumb .path{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0}
 .crumb .path a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--tone-fg)}
@@ -588,7 +596,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   var ROOMS = [], STUDIOS = [];
   // what the + card can link a new showroom to: courses you teach and programs you lead (ergon_open_with_course_v1.sql)
   var MY_LINKS = { courses: [], programs: [] };
-  var RUBRICS = [];   // [{ showroom_id, rubric_id, name, scope, criteria }] the rubrics I can pick, by showroom
+  var RUBRICS = [], OFFERINGS = [], COURSE_TITLES = {};   // [{ showroom_id, rubric_id, name, scope, criteria }] the rubrics I can pick, by showroom
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function whenOf(a, b){ var x = d(a), y = d(b || a), f = MON[x.getMonth()] + ' ' + x.getDate(); if (!b || a === b) return f; return f + ' – ' + (x.getMonth() === y.getMonth() ? '' : MON[y.getMonth()] + ' ') + y.getDate(); }
@@ -679,7 +687,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       { op: 'get', table: 'ergon_booths' }, { op: 'get', table: 'ergon_booth_exhibitors' }, { op: 'get', table: 'ergon_booth_entries' },
       { op: 'get', table: 'ergon_pieces' }, { op: 'get', table: 'ergon_studios', params: 'order=studio_id.asc' }, { op: 'get', table: 'ergon_studio_members' },
       { op: 'get', table: 'faculty_profiles', params: 'select=email,name_en' },
-      { op: 'rpc', fn: 'ergon_my_offerings', args: {} }, { op: 'rpc', fn: 'ergon_my_programs', args: {} }, { op: 'rpc', fn: 'ergon_my_rubrics', args: {} }
+      { op: 'rpc', fn: 'ergon_my_offerings', args: {} }, { op: 'rpc', fn: 'ergon_my_programs', args: {} }, { op: 'rpc', fn: 'ergon_my_rubrics', args: {} },
+      { op: 'get', table: 'course_offerings', params: 'select=offering_id,course_id,section,semester,year,title' }, { op: 'get', table: 'courses', params: 'select=course_id,title' }
     ];
     return gw('batch', { reqs: Q }).then(function(res){
       var data = function(i){ return res[i] && res[i].ok ? res[i].data : []; };
@@ -689,7 +698,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       data(8).forEach(function(m){ (members[m.studio_id] = members[m.studio_id] || []).push({ email: m.email }); });
       data(6).forEach(function(p){ (kept[p.studio_id] = kept[p.studio_id] || []).push({ kind: p.kind, thumbnail_url: p.thumbnail_url }); });
       var studios = data(7).map(function(s){ return Object.assign({}, s, { ergon_studio_members: members[s.studio_id] || [], ergon_pieces: kept[s.studio_id] || [] }); });
-      MY_LINKS = { courses: data(10), programs: data(11) }; RUBRICS = data(12);
+      MY_LINKS = { courses: data(10), programs: data(11) }; RUBRICS = data(12); OFFERINGS = data(13); COURSE_TITLES = {}; data(14).forEach(function(c){ COURSE_TITLES[c.course_id] = c.title; });
       return Promise.resolve(data(9)).then(function(fp){
         var nm = {}; fp.forEach(function(p){ nm[String(p.email).toLowerCase()] = p.name_en; });
         var dbRooms = rooms.map(function(w){ return roomOf(w, nm); });
@@ -1237,10 +1246,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   function page(cfg){
     var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? (statusOf(find('s', cfg.invite).room) !== 'Past' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') : '') +
-      '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
+      (cfg.poster ? posterHTML(cfg.poster, cfg) : '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
       '<div class="ctx">' + esc(cfg.ctx) + (cfg.linkAct || '') + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
       '<dl class="idl">' + cfg.dl.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-      '</div><div class="stage" id="stage">' + stageHTML(cfg) + '</div></div>';
+      '</div><div class="stage" id="stage">' + stageHTML(cfg) + '</div></div>');
     var ssc = cfg.sessRoom ? 's:' + cfg.sessRoom.key + ':sess' : null;
     // a showroom with no sessions yet shows no tabs at all (the host still has Edit to add one)
     var rowSess = cfg.sessions && cfg.sessRoom ? cfg.sessions.filter(function(x){ return x.id; }) : cfg.sessions;
@@ -1249,7 +1258,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       var inner = esc(s.name) + '<small>' + esc(s.when) + (off ? ' · nothing sent' : st === 'On stage' ? ' · showing' : st === 'Past' ? ' · shown' : '') + '</small>';
       return cfg.sel ? '<button type="button" data-sess="' + cfg.sessKey + ':' + k + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + (off ? ' disabled' : '') + '>' + inner + '</button>' : '<div class="' + (on ? 'on' : '') + '">' + inner + '</div>';
     }).join('') + '</div>' : '';
-    if (cfg.sessRoom && cfg.sessRoom.status) h += showBar(cfg.sessRoom);
+    if (cfg.sessRoom && cfg.sessRoom.status && !cfg.poster) h += showBar(cfg.sessRoom);
     if (ssc && editing.scope === ssc) h += sessEditHTML(cfg.sessRoom, ssc);
     else if (ssc) h += '<div class="sessbar' + (sessRow ? '' : ' none') + '">' + sessRow + editBtn(ssc) + '</div>';
     else if (cfg.sessions && cfg.sessions.length > 1) h += sessRow;
@@ -1265,10 +1274,43 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '<a class="tile" href="#p/' + p.key + '"><span class="one">' + visual(p) + (p.type === 'video' ? playIcon : '') + '</span>' +
       '<span class="row"><span>' + esc(p.part) + '</span><span>' + (p.type === 'video' ? 'Video' : p.type === 'slides' ? 'Google Slides' : 'Link') + '</span></span><span class="t">' + esc(p.name) + '</span><span class="s">' + esc(p.src) + '</span></a>';
   }
+  // the linked course as one line: "DA200-1 Design of AI and Data-driven Services · Fall 2026" (section only when the term has several)
+  function courseLine(r){
+    var o = r.offeringId == null ? null : OFFERINGS.filter(function(x){ return +x.offering_id === +r.offeringId; })[0];
+    if (!o) return linkLabel(r);
+    var many = OFFERINGS.filter(function(x){ return x.course_id === o.course_id && x.semester === o.semester && String(x.year) === String(o.year); }).length > 1;
+    var term = [o.semester, o.year].filter(Boolean).join(' ');
+    return o.course_id + (many && o.section != null ? '-' + o.section : '') + ' ' + (COURSE_TITLES[o.course_id] || o.title || '') + (term ? ' · ' + term : '');
+  }
+  // the poster: course line, session eyebrow, serif title, note, date rail; then Host · Booths · Appraisal · show controls
+  function posterHTML(r, cfg){
+    var s = cfg.sel || cfg.lead, st = s ? stateOf(s) : null, status = statusOf(r), today = todayISO(), host = r.db && roleIn(r) === 'host';
+    var raw = (s && s.raw) || {}, at = raw.start ? ' · ' + raw.start + ' KST' : '';
+    var eye = !s ? '' : st === 'On stage' ? esc(s.name) + ' · <span class="acc">On stage now</span>' : esc(s.name) + ' · ' + esc(s.when) + (raw.from === raw.to ? esc(at) : '');
+    var course = courseLine(r), sh = r.show || {}, due = sh.due || raw.open || '';
+    var steps = [];
+    if (due) steps.push({ k: 'send', l: 'Send by', v: whenOf(due), past: today > due });
+    if (s && s.when && s.when !== 'Date to be set') steps.push({ k: 'stage', l: 'On stage', v: s.when + (raw.from === raw.to ? at : ''), past: st === 'Past' });
+    if (sh.to) steps.push({ k: 'view', l: 'On view to', v: whenOf(sh.to), past: today > sh.to });
+    var cur = st === 'On stage' ? 'stage' : status === 'Prep' && due && today <= due ? 'send' : status === 'Live' ? 'view' : status === 'Prep' ? 'stage' : '';
+    var rail = steps.length ? '<ol class="rail" aria-label="Dates">' + steps.map(function(x){ return '<li class="' + (x.k === cur ? 'now' : x.past ? 'past' : '') + '"><small>' + x.l + '</small><span>' + esc(x.v) + '</span></li>'; }).join('') + '</ol>' : '';
+    var ap = s && s.ap && s.ap.method !== 'none' ? APNAME[s.ap.method] + (s.ap.method === 'invest' ? ' · ' + Number(s.ap.budget).toLocaleString('en-US') + ' coins' : s.ap.method === 'vote' ? ' · ' + s.ap.votes + ' each' : '') + (s.ap.cheers ? ' + cheers' : '')
+      : host && s && s.ap && s.ap.rubric ? 'Rubric (host)' : s && s.ap && s.ap.cheers ? 'Cheers' : '';
+    if (host && s && s.ap && s.ap.rubric && s.ap.method !== 'none') ap += ' · rubric';
+    var b = function(to, label){ return '<button type="button" class="hadd" data-show="' + r.key + ':' + to + '">' + label + '</button>'; };
+    var say = { Prep: 'Only you and the exhibitors see it', Live: 'Invited people can see it', Past: 'The show is over' }[status];
+    var acts = host && r.status ? '<span class="pacts"><small>' + esc(say || '') + '</small>' + (status === 'Prep' ? b('live', 'Open show') : status === 'Live' ? b('prep', 'Back to Prep') + b('past', 'Close show') : b('live', 'Reopen show')) + '</span>' : '';
+    return '<div class="tzgrid pst"><div class="tzid"><div class="state"><span class="chip" style="background:' + (statusBg[status] || chipBg(status)) + '">' + status + '</span>' +
+      (course ? '<span class="pcourse">' + esc(course) + '</span>' : '') + (cfg.linkAct || '') + '</div>' +
+      (eye ? '<p class="tzeye">' + eye + '</p>' : '<p class="tzeye"></p>') + '<h1 class="tzt">' + esc(cfg.name) + '</h1><span class="tzrule"></span>' +
+      (r.ctx ? '<p class="tznote">' + esc(r.ctx) + '</p>' : '') + '</div>' + rail + '</div>' +
+      '<div class="tzstrip pstrip"><span><small>Host</small>' + esc(r.host || '') + '</span><span><small>Booths</small>' + plural(r.booths.length, 'booth') + '</span>' +
+      (ap ? '<span><small>Appraisal</small>' + esc(ap) + '</span>' : '') + acts + '</div>';
+  }
   function showroomCfg(r){
     var sel = selSess(r), s = sel || lead(r), st = stateOf(s), editingRoom = editing.scope === 's:' + r.key;
     var host = r.db && roleIn(r) === 'host', my = !editingRoom && myOn(r, s);
-    return { invite: r.key, tone: r.tone, path: signedIn() ? [['Showrooms', '#showrooms'], [r.name, null]] : [[r.name, null]], state: statusOf(r), when: lineOf(r), ctx: r.ctx || (host ? linkLabel(r) : ''), name: r.name,
+    return { poster: r, invite: r.key, tone: r.tone, path: signedIn() ? [['Showrooms', '#showrooms'], [r.name, null]] : [[r.name, null]], state: statusOf(r), when: lineOf(r), ctx: r.ctx || (host ? linkLabel(r) : ''), name: r.name,
       linkAct: host ? '<button type="button" class="ctxbtn" data-linkc="' + r.key + '">' + (r.link ? 'Change' : '+ Link a course') + '</button>' : '',
       dl: [['Host', r.host], ['Booths', plural(r.booths.length, 'booth')]], sessions: r.sessions, lead: lead(r), sel: sel, sessKey: r.key, sessRoom: r.db && roleIn(r) === 'host' ? r : null,
       stage: allPieces(r).filter(function(x){ return inSess(sel)(x.p); }).map(function(x){ return { p: x.p, sub: x.b.label + ' · ' + x.p.part }; }), empty: r.booths.length ? (sel ? 'Nothing sent for ' + sel.name + ' yet' : 'Nothing sent yet') : 'Booths appear here as teams send work',

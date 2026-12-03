@@ -191,6 +191,19 @@ h2{margin:0;font-weight:500;font-size:15px}
 .idl{margin:22px 0 0;display:grid;grid-template-columns:84px 1fr;gap:6px 14px;font-size:14px}
 .idl dt{color:var(--tone-soft)} .idl dd{margin:0}
 .stage{flex:1 1 520px;max-width:720px;min-width:0}
+.bboard{align-self:stretch;min-height:300px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);padding:16px 20px 22px;box-sizing:border-box;display:flex;flex-direction:column}
+.bblbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-soft)}
+.bbnotes{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;align-content:start}
+.bbn{position:relative;aspect-ratio:1;padding:10px;box-sizing:border-box;color:#3A2F00;font:inherit;font-size:13px;line-height:1.4;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.18);transform:rotate(-2deg);border:none}
+.bbn:nth-child(2n){transform:rotate(2deg)}.bbn:nth-child(3n){transform:rotate(-1deg)}
+.bbn span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.bbn small{margin-top:auto;font-size:11px;opacity:.65}
+.bbadd{background:transparent;border:1px dashed rgba(255,255,255,.55);color:#FFFFFF;box-shadow:none;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.bbpile{background:#FDE68A;cursor:pointer;align-items:center;justify-content:center;text-align:center;box-shadow:4px 4px 0 #BAE6FD,8px 8px 0 #BBF7D0}
+.bbpile u{font-size:12px}
+.bbwait{margin:auto;text-align:center;display:flex;flex-direction:column;gap:6px}.bbwait small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-soft)}.bbwait b{font-weight:400;font-size:17px}
+.bboard:has(.bbwait){border-style:dashed}
+@media (max-width:640px){.bbnotes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shot{display:block;position:relative;width:100%;aspect-ratio:16/9;background:rgba(0,0,0,.25);overflow:hidden;text-decoration:none}
 .shot img{display:block;width:100%;height:100%;object-fit:cover;animation:fade 600ms ease}
 .ph{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:100%;height:100%;box-sizing:border-box;padding:7%;background:rgba(255,255,255,.08);color:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -926,6 +939,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       var mine = d.cheers.filter(function(c){ return +c.booth_id === id; }).slice(-4); if (!mine.length) return;
       pic.insertAdjacentHTML('beforeend', '<span class="apstk" aria-hidden="true">' + mine.map(function(c){ return '<i style="background:' + NOTE_BG[c.color || 'yellow'] + '"></i>'; }).join('') + '</span>');
     });
+    drawBoard();
     var ta = document.querySelector('.apnote textarea'); if (ta && PAD && PAD.fresh) { ta.focus(); PAD.fresh = false; }
     // on your own team's booth page: the team's view (its total and the cheers it got)
     if (MY.one && myOwn(MY.one)) { var ob = MY.r.booths.filter(function(x){ return +x.boothId === +MY.one; })[0]; if (ob) loadPanel(MY.r, ob, s); }
@@ -992,6 +1006,34 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (t.hasAttribute('data-apcol')) { var ta = t.closest('form').body.value; PAD.color = t.getAttribute('data-apcol'); drawMine(); var f = document.querySelector('.apnote textarea'); if (f) { f.value = ta; f.focus(); } return; }
     var id = +t.getAttribute('data-appad'); PAD = id ? { id: id, color: (PAD && PAD.color) || 'yellow', fresh: true } : null; drawMine();
   });
+  // the cheer board in a booth's header: what the viewer may see of the notes on this booth (their own; the team's and the host's: all)
+  function boardNotes(id){
+    if (AP && +AP.b.boothId === +id) return { d: AP.d, notes: AP.d.cheers || [] };
+    if (MY && +MY.one === +id) return { d: MY.d, notes: (MY.d.cheers || []).filter(function(c){ return +c.booth_id === +id; }) };
+    return null;
+  }
+  function boardHTML(){
+    var el = $('bboard'), id = el ? +el.getAttribute('data-b') : (current && current.board ? current.board.b : 0), x = id ? boardNotes(id) : null;
+    var ses = current && current.board ? current.board.s : null;
+    if (!x) return '<div class="bbwait"><small>Cheer board</small><b>' + (ses && stateOf(ses) !== 'On stage' && stateOf(ses) !== 'Past' ? 'Notes open on ' + esc(ses.name) + ', ' + esc(ses.when) : '…') + '</b></div>';
+    var d = x.d, open = d.state === 'On stage', team = !!(d.own === true || (MY && MY.one && myOwn && MY.d.own && MY.d.own.some(function(o){ return +o.booth_id === +id; }))), host = !!d.host;
+    var notes = x.notes.slice().reverse(), canAdd = open && d.cheers_on && !team && !host;
+    if (!open && !notes.length) return '<div class="bbwait"><small>Cheer board</small><b>' + (d.state === 'Past' ? 'No notes were left' : 'Notes open on ' + esc(ses ? ses.name : 'Demo Day') + (ses ? ', ' + esc(ses.when) : '')) + '</b></div>';
+    var shown = notes.slice(0, canAdd ? 5 : 6), more = notes.length - shown.length;
+    var lbl = team || host ? 'Cheer board · ' + plural(notes.length, 'note') : 'Cheer board · your notes';
+    return '<small class="bblbl">' + lbl + '</small><div class="bbnotes">' + shown.map(function(c){
+        return '<div class="bbn" style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span>' + (c.mine ? '<small>You</small>' : host && c.who ? '<small>' + esc(c.who) + '</small>' : '') + '</div>';
+      }).join('') +
+      (canAdd ? '<button type="button" class="bbn bbadd" data-bnote="' + id + '">+ Leave a note</button>' : '') +
+      (more > 0 ? '<button type="button" class="bbn bbpile" data-bsee="1"><b>+ ' + more + ' more</b><u>See all</u></button>' : '') + '</div>';
+  }
+  function drawBoard(){ var el = $('bboard'); if (el) el.innerHTML = boardHTML(); }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-bnote],[data-bsee]'); if (!t) return;
+    if (t.hasAttribute('data-bnote') && MY && +MY.one === +t.getAttribute('data-bnote')) { PAD = { id: +t.getAttribute('data-bnote'), color: (PAD && PAD.color) || 'yellow', fresh: true }; drawMine(); }
+    var go = document.querySelector('.appad') || document.querySelector('.apcheer textarea') || document.querySelector('.apnotes') || $('apw') || $('apx');
+    if (go) { go.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (go.focus && go.tagName === 'TEXTAREA') go.focus(); }
+  });
   function apPanelHTML(s){
     if (!apVis(s)) return '';
     return '<section class="sec" aria-labelledby="apx-h"><div class="sec-h"><h2 id="apx-h">' + esc(apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2></div><div id="apx" class="apx">Loading…</div></section>';
@@ -1031,6 +1073,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       }).join('') + '</ul>';
     }
     el.innerHTML = h;
+    drawBoard();
   }
   document.addEventListener('click', function(e){
     var t = e.target.closest && e.target.closest('[data-ap],[data-aphide]'); if (!t || !AP || t.disabled) return;
@@ -1286,7 +1329,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       (cfg.poster ? posterHTML(cfg.poster, cfg) : '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
       '<div class="ctx">' + esc(cfg.ctx) + (cfg.linkAct || '') + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
       '<dl class="idl">' + cfg.dl.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-      '</div><div class="stage" id="stage">' + stageHTML(cfg) + '</div></div>');
+      '</div>' + (cfg.board ? '<div class="stage bboard" id="bboard" data-b="' + cfg.board.b + '">' + boardHTML() + '</div>' : '<div class="stage" id="stage">' + stageHTML(cfg) + '</div>') + '</div>');
     var ssc = cfg.sessRoom ? 's:' + cfg.sessRoom.key + ':sess' : null;
     // a showroom with no sessions yet shows no tabs at all (the host still has Edit to add one)
     var rowSess = cfg.sessions && cfg.sessRoom ? cfg.sessions.filter(function(x){ return x.id; }) : cfg.sessions;
@@ -1395,6 +1438,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       tilesTitle: sel ? 'Pieces · ' + sel.name : 'Pieces', noTiles: 'No work yet', tiles: ps.map(pieceTile),
       factsTitle: 'About this booth', facts: [['Showroom', r.name]].concat(b.when ? [['When', b.when]] : []) };
     var aps = sel || (r.sessions.length === 1 && r.sessions[0].id ? r.sessions[0] : null);
+    if (aps && r.db && signedIn() && aps.ap && aps.ap.cheers) cfg.board = { b: b.boothId, s: aps };
     if (aps && r.db && myOn(r, aps)) { cfg.apHTML = walletHTML(r, aps, b.boothId); cfg.apLoad = function(){ loadMine(r, aps, b.boothId); }; }
     else if (aps && r.db && signedIn()) { cfg.apHTML = apPanelHTML(aps); cfg.apLoad = function(){ loadPanel(r, b, aps); }; }
     if (aps && r.db && roleIn(r) === 'host' && aps.ap && aps.ap.rubric) {   // the host's rubric sheet for this booth

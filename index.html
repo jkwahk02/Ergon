@@ -275,8 +275,9 @@ h2{margin:0;font-weight:500;font-size:15px}
 .tile .row{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}
 .tile .t{display:block;margin-top:4px;font-size:17px;font-weight:500;line-height:1.3}
 .tile .s{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
-.baw{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(20px,2vw,26px);line-height:1.2;color:#F2C14E;margin:10px 0 0}.baw:empty{display:none}
-.tile .taw{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;color:#B45309;margin-top:4px}.tile .taw:empty{display:none}
+.seal{flex:none;display:block}
+.baw{display:flex;align-items:center;gap:14px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(20px,2vw,26px);line-height:1.2;color:#F2C14E;margin:14px 0 0}.baw:empty{display:none}.baw .seal{width:60px;height:60px}
+.tile .taw{display:flex;align-items:center;gap:8px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;line-height:1.25;color:#B45309;margin-top:6px}.tile .taw .seal{width:30px;height:30px}.tile .taw:empty{display:none}
 a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .rtile{position:relative;display:flex;flex-direction:column;aspect-ratio:16/9;padding:22px;box-sizing:border-box;color:#FFFFFF;text-decoration:none}
 .rtile .state{min-width:0}.rtile .rc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:#FFFFFF}
@@ -354,7 +355,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .spstage{transition:opacity .28s}.spstage.fd{opacity:0}
 .sppod{display:grid;gap:22px;text-align:left;align-items:start;margin-top:26px}
 .spk{display:flex;flex-direction:column;color:#fff;text-decoration:none;min-width:0}
-.spaw{display:block;text-align:center;margin-bottom:14px}
+.spaw{display:block;text-align:center;margin:22px 0 12px;color:#F2C14E}.spaw .seal{width:50px;height:50px;margin:0 auto 8px}
 .spaw b{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:#F2C14E;font-size:clamp(21px,2.2vw,28px);line-height:1.15;text-shadow:0 0 24px rgba(242,193,78,.25)}
 .spk.mid .spaw b{font-size:clamp(24px,2.8vw,36px)}
 .spaw b::after{content:'';display:block;width:44px;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#F2C14E,transparent)}
@@ -383,7 +384,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 @keyframes spfill{to{width:100%}}
 @media (prefers-reduced-motion:reduce){.spfr.sel.run u i{animation:none;width:100%}.spstage{transition:none}}
 @media (max-width:720px){.sppod{grid-template-columns:1fr!important;gap:34px}.sppod .spk.mid{order:-1}}
-.sphome .spaw b{color:#B45309;text-shadow:none;font-size:21px}.sphome .spaw small{color:var(--muted)}.sphome .spth{outline-color:rgba(180,83,9,.3)}
+.sphome .spaw{color:#B45309}.sphome .spaw .seal{width:40px;height:40px}.sphome .spaw b{color:#B45309;text-shadow:none;font-size:21px}.sphome .spaw small{color:var(--muted)}.sphome .spth{outline-color:rgba(180,83,9,.3)}
 .sphome .spcap small{color:var(--muted)}.sphome .spcap b{color:var(--fg)}
 .awl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:900px}
 .awl li{display:grid;grid-template-columns:52px minmax(160px,1fr) minmax(180px,1.2fr) auto 34px;gap:10px;align-items:center}
@@ -915,12 +916,19 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return SPOT_P;
   }
   // a booth that won: its awards under the booth's tile in the showroom, once the show is in the Spotlight (user, 12-03)
+  // the award seal (user, 12-03): two gold rings, AWARD and the year; small ones keep only the year
+  function sealSVG(term, small){
+    var y = (String(term || '').match(/20\d\d/) || [''])[0];
+    return '<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-width="' + (small ? 3 : 2) + '"/><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="' + (small ? 1.6 : 1) + '"/>' +
+      (small ? '<text x="32" y="40" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="21" fill="currentColor">' + (y ? '’' + y.slice(2) : '') + '</text>'
+        : '<text x="32" y="28.5" text-anchor="middle" font-family="Georgia,serif" font-size="7.5" letter-spacing="1.6" fill="currentColor">AWARD</text><text x="32" y="43" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="14" fill="currentColor">' + y + '</text>') + '</svg>';
+  }
   function fillBoothAwards(){
     if (!document.querySelector('[data-taw]') || !signedIn()) return;
     loadSpot().then(function(d){
       var by = {};
-      d.forEach(function(sh){ sh.items.forEach(function(x){ var k = String(x.booth_id); by[k] = by[k] || []; if (by[k].indexOf(x.award) < 0) by[k].push(x.award); }); });
-      document.querySelectorAll('[data-taw]').forEach(function(el){ var a = by[el.getAttribute('data-taw')]; el.textContent = a ? a.join(' · ') : ''; });
+      d.forEach(function(sh){ sh.items.forEach(function(x){ var k = String(x.booth_id); by[k] = by[k] || { term: sh.term, names: [] }; if (by[k].names.indexOf(x.award) < 0) by[k].names.push(x.award); }); });
+      document.querySelectorAll('[data-taw]').forEach(function(el){ var a = by[el.getAttribute('data-taw')]; el.innerHTML = a ? sealSVG(a.term, el.classList.contains('taw')) + '<span>' + esc(a.names.join(' · ')) + '</span>' : ''; });
     }).catch(function(){});
   }
   function courseCode(oid){
@@ -937,8 +945,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var ld = x.lead || {}, pic = ld.thumbnail_url || thumbOf(ld.provider, ld.file_id);   // the booth's lead piece
     var names = (x.members || []).slice(0, 3).join(', ') + ((x.members || []).length > 3 ? ' +' + (x.members.length - 3) : '');
     return '<a class="spk' + (mid === true ? ' mid' : mid ? ' ' + mid : '') + '" href="#b/b' + x.booth_id + '">' +
-      '<span class="spaw"><b>' + esc(x.award) + '</b>' + '<small>' + (x.auto ? 'Chosen by the audience' : '&nbsp;') + '</small>' + '</span>' +
       '<span class="spth" style="background:' + esc(sh.tone || SPTONE) + '">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>' +
+      '<span class="spaw">' + sealSVG(sh.term) + '<b>' + esc(x.award) + '</b>' + '<small>' + (x.auto ? 'Chosen by the audience' : '&nbsp;') + '</small>' + '</span>' +
       '<span class="spcap"><small>' + esc(x.label || '') + (names ? ' · ' + esc(names) : '') + '</small><b>' + esc(x.title || x.label || '') + '</b></span></a>';
   }
   function spStage(sh){

@@ -276,7 +276,7 @@ h2{margin:0;font-weight:500;font-size:15px}
 .tile .t{display:block;margin-top:4px;font-size:17px;font-weight:500;line-height:1.3}
 .tile .s{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
-.rtile{display:flex;flex-direction:column;aspect-ratio:16/9;padding:22px;box-sizing:border-box;color:#FFFFFF;text-decoration:none}
+.rtile{position:relative;display:flex;flex-direction:column;aspect-ratio:16/9;padding:22px;box-sizing:border-box;color:#FFFFFF;text-decoration:none}
 .rtile .state{min-width:0}.rtile .rc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:#FFFFFF}
 .rtile .rw{margin-top:auto;font-size:13px;opacity:.85}
 .rtile .rs{margin-top:8px;font-size:14px;line-height:1.4;padding-left:9px;font-family:Georgia,'Times New Roman',serif;font-style:italic;border-left:2px solid var(--stage);}
@@ -1206,18 +1206,19 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var size = items.length;
     if (size > 1) h += '<button type="button" class="peek l" data-step="-1"></button><button type="button" class="peek r" data-step="1"></button>';
     h += '</section><div class="dots" role="group" aria-label="Choose a showroom">' + items.map(function(x){ return x.c ? x.c.r.name : x.it.ctx; }).map(function(name, k){ return '<button type="button" data-deck="' + k + '" aria-label="Show ' + esc(name) + '"><span><i></i></span></button>'; }).join('') + '</div>';
-    // Home shows what is happening now: Live and Prep showrooms (Past ones stay on the Showrooms page)
-    var shown = ROOMS.filter(function(r){ return !r.hiddenAt; }).sort(byStatus);
+    // Home shows what is happening now (Live and Prep; Past stays on the Showrooms page), grouped by what you do there
+    var shown = ROOMS.filter(function(r){ return !r.hiddenAt && (statusOf(r) === 'Live' || statusOf(r) === 'Prep'); });
+    var live = function(r){ return statusOf(r) === 'Live' ? 0 : 1; };
     var homeTile = function(r){ var c = roomCard(r); return '<a class="rtile" href="#s/' + r.key + '" style="background:' + r.tone + '">' + tileBody(r, c) + '</a>'; };
     h += '<div class="gut"><div class="wrap">';
-    ['Live', 'Prep'].forEach(function(k){
-      var list = shown.filter(function(r){ return statusOf(r) === k; });
-      if (!list.length) return;
-      if (k === 'Prep') list.sort(function(x, y){ return prepKey(x) - prepKey(y); });
-      var soon = k === 'Prep' && !shown.some(function(r){ return statusOf(r) === 'Live'; });
-      h += '<section class="sec" aria-labelledby="rooms-' + k + '"><div class="sec-h"><h2 id="rooms-' + k + '">' + k + ' Showrooms' + (soon ? SOON_TAG : '') + '</h2><span class="lbl">' + plural(list.length, 'showroom') + '</span></div>' +
+    var any = false;
+    [['host', 'Hosting'], ['exhibitor', 'Exhibiting'], ['visitor', 'Invited']].forEach(function(g){
+      var list = shown.filter(function(r){ return roleIn(r) === g[0]; }).sort(function(x, y){ return live(x) - live(y) || (live(x) ? prepKey(x) - prepKey(y) : byStatus(x, y)); });
+      if (!list.length) return; any = true;
+      h += '<section class="sec" aria-labelledby="rooms-' + g[0] + '"><div class="sec-h"><h2 id="rooms-' + g[0] + '">' + g[1] + '</h2><span class="lbl">' + plural(list.length, 'showroom') + '</span></div>' +
         '<div class="tiles wide">' + list.map(homeTile).join('') + '</div></section>';
     });
+    if (!any) h += '<p class="empty">Nothing is on for you right now. <a href="#showrooms">See all showrooms</a></p>';
     // Studios come after the MVP; until then Home only says so
     h += '<section class="sec" aria-labelledby="studios-h" id="studios-sec"><div class="sec-h"><h2 id="studios-h">Open Studios</h2><span class="lbl">Coming soon</span></div>' +
       '<p class="empty">Studios are where teams and lecturers make their work before it goes to a showroom. They are coming soon.</p>';

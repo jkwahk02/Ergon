@@ -389,8 +389,14 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apw b{font-size:16px;font-weight:600}.apw small{font-size:13px;opacity:.82}
 .apw p{margin:0;font-size:14px;line-height:1.5}
 .apcards{display:flex;gap:8px;min-height:40px;align-items:center}
-.apcd{width:28px;height:38px;background:#F2C14E;border:1px solid #B45309;display:inline-block;flex:none}
-.apcd.u{background:transparent;border:1px dashed rgba(255,255,255,.5)}
+.apcd{width:42px;height:42px;border-radius:50%;border:2px solid #F2C14E;color:#F2C14E;font-size:10px;font-weight:600;letter-spacing:.06em;display:inline-flex;align-items:center;justify-content:center;flex:none;transform:rotate(-10deg)}
+.apcd:nth-child(2n){transform:rotate(8deg)}
+.apcd.u{border:2px dashed rgba(255,255,255,.35);color:transparent}
+.apcd.stamped{width:46px;height:46px;border:3px solid #C2410C;color:#C2410C;font-size:10px;transform:rotate(-14deg);background:rgba(255,255,255,.4)}
+@keyframes stampin{0%{transform:rotate(-14deg) scale(1.9);opacity:0}60%{transform:rotate(-14deg) scale(.92);opacity:1}100%{transform:rotate(-14deg) scale(1)}}
+.apcd.stamped.fresh,.bbstamp.fresh{animation:stampin .38s ease-out}
+.bboard{position:relative}
+.bbstamp{position:absolute;right:18px;top:-18px;z-index:2;width:84px;height:84px;border-radius:50%;border:4px solid #E86A3A;color:#E86A3A;font-size:15px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);background:rgba(23,58,58,.35);box-shadow:inset 0 0 0 3px rgba(232,106,58,.35)}
 .apgold{position:relative;height:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)}
 .apgold i{position:absolute;left:0;top:0;bottom:0;background:#F2C14E;transition:width .6s ease}
 .apgold em{position:absolute;left:8px;line-height:26px;font-size:12px;font-weight:600;font-style:normal;color:#16233F}
@@ -398,7 +404,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apctl{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .apctl:empty{display:none}
 .apslot{min-height:32px;border:1px dashed var(--line);display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--muted);font-size:12px}
-.apslot .apcd{width:16px;height:22px}
+.apslot{min-height:58px}
 .apjar{position:relative;height:18px;background:var(--tile);border:1px solid var(--line)}
 .apjar i{position:absolute;left:0;top:0;bottom:0;background:#F2C14E;transition:width .6s ease .45s}
 .apmine{font-size:12px;font-weight:600;color:var(--accent)}
@@ -413,7 +419,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apq{display:flex;gap:6px}.apq .go{flex:none;background:var(--accent);border-color:var(--accent);color:#FFFFFF}
 .apq input{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:34px;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:13px}
 .apfly{position:absolute;z-index:50;background:#F2C14E;color:#16233F;font-size:12px;font-weight:600;padding:3px 8px;border:1px solid #B45309;pointer-events:none;transition:transform .55s cubic-bezier(.3,.7,.3,1),opacity .2s ease .5s}
-.apfly.card{width:16px;height:22px;padding:0}
+.apfly.card{width:42px;height:42px;padding:0;border-radius:50%;background:transparent;border:2px solid #C2410C;color:#C2410C;display:flex;align-items:center;justify-content:center;font-size:10px}.apfly.card::after{content:'VOTE'}
 .apone{display:flex;flex-direction:column;gap:12px;margin-top:12px;max-width:420px}
 .aptl{position:relative}
 .aptl .minis{position:relative}
@@ -920,8 +926,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var d = MY.d, s = MY.s, open = d.state === 'On stage', h = '', left = d.method === 'invest' ? d.budget - d.used : d.votes - d.used;
     if (!open) h += '<p>' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     if (d.method === 'vote') {
-      var cards = ''; for (var k = 0; k < d.votes; k++) cards += '<span class="apcd' + (k < left ? '' : ' u') + '"></span>';
-      h += '<div class="top"><b>Your ballots</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
+      var cards = ''; for (var k = 0; k < d.votes; k++) cards += '<span class="apcd' + (k < left ? '' : ' u') + '">' + (k < left ? 'VOTE' : '') + '</span>';
+      h += '<div class="top"><b>Your stamps</b><small>' + left + ' of ' + d.votes + ' left · one per booth</small></div><div class="apcards" id="apwal">' + cards + '</div>';
     } else if (d.method === 'invest') {
       h += '<div class="top"><b>Your wallet</b><small>' + (d.used ? d.used.toLocaleString('en-US') + ' invested · ' : '') + left.toLocaleString('en-US') + ' of ' + d.budget.toLocaleString('en-US') + ' coins left</small></div>' +
         '<div class="apgold" id="apwal"><i style="width:' + (left / d.budget * 100) + '%"></i>' + (left / d.budget >= .15 ? '<em>' + left.toLocaleString('en-US') + ' coins</em>' : '') + '</div>';
@@ -948,8 +954,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function ctlHTML(id, open, left){
     var d = MY.d, own = myOwn(id), g = myGift(id), h = '';
     if (own) return MY.one ? '' : '<span class="apown">Your team’s booth' + (d.method !== 'none' ? ' · <b>' + own.total.toLocaleString('en-US') + '</b> ' + UNIT[d.method] + ' so far' : '') + '</span>';
-    if (d.method === 'vote') h += '<div class="apslot" data-apslot="' + id + '">' + (g ? '<span class="apcd"></span>Your ballot is here' : 'No ballot from you') + '</div>' +
-      (open ? '<div class="aprow"><button type="button" class="apsm' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '"' + (!g && left < 1 ? ' disabled' : '') + '>' + (g ? 'Take it back' : 'Drop a ballot') + '</button></div>' : '');
+    if (d.method === 'vote') h += '<div class="apslot" data-apslot="' + id + '">' + (g ? '<span class="apcd stamped' + (JUST === id ? ' fresh' : '') + '">VOTED</span>Your stamp is on this booth' : 'Not stamped yet') + '</div>' +
+      (open ? '<div class="aprow"><button type="button" class="apsm' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '"' + (!g && left < 1 ? ' disabled' : '') + '>' + (g ? 'Take it back' : 'Stamp it') + '</button></div>' : '');
     else if (d.method === 'invest') h += '<div class="apjar" data-apslot="' + id + '"><i style="width:' + (g / d.budget * 100) + '%"></i></div>' + (g ? '<span class="apmine">Your ' + g.toLocaleString('en-US') + ' coins</span>' : '') +
       (open ? '<div class="aprow">' + [50, 100, 250].map(function(n){ return '<button type="button" class="apsm" data-apg="' + id + ':' + (g + n) + '"' + (n > left ? ' disabled' : '') + '>+ ' + n + '</button>'; }).join('') + (g ? '<button type="button" class="apsm q" data-apg="' + id + ':0">Take back</button>' : '') + '</div>' : '');
     else if (d.method === 'like') h += '<div class="aprow"><button type="button" class="apsm heart' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '" aria-pressed="' + !!g + '"' + (open ? '' : ' disabled') + '>' + heartSvg(g) + (g ? 'Liked' : 'Like') + '</button></div>';
@@ -986,7 +992,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var t = e.target.closest && e.target.closest('[data-apg]'); if (!t || !MY || t.disabled) return;
     var p = t.getAttribute('data-apg').split(':'), id = +p[0], amt = +p[1], was = myGift(id), d = MY.d;
     var wal = $('apwal'), slot = document.querySelector('[data-apslot="' + id + '"]');
-    if (d.method === 'vote') { var cards = wal ? wal.querySelectorAll('.apcd:not(.u)') : []; if (amt) apFly(cards[cards.length - 1], slot); else apFly(slot, wal); }
+    if (d.method === 'vote') { var cards = wal ? wal.querySelectorAll('.apcd:not(.u)') : []; JUST = amt ? id : null; setTimeout(function(){ JUST = null; }, 2500); if (amt) apFly(cards[cards.length - 1], slot); else apFly(slot, wal); }
     else if (d.method === 'invest') { if (amt > was) apFly(wal, slot, '+ ' + (amt - was)); else apFly(slot, wal, '- ' + (was - amt)); }
     t.disabled = true;
     rpc('ergon_appraise', { p_session_id: MY.s.id, p_booth_id: id, p_amount: amt }).then(function(){ return loadMine(MY.r, MY.s, MY.one); })
@@ -1020,13 +1026,15 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var notes = x.notes.slice().reverse(), canAdd = open && d.cheers_on && !team && !host;
     if (!open && !notes.length) return '<div class="bbwait"><small>Cheer board</small><b>' + (d.state === 'Past' ? 'No notes were left' : 'Notes open on ' + esc(ses ? ses.name : 'Demo Day') + (ses ? ', ' + esc(ses.when) : '')) + '</b></div>';
     var shown = notes.slice(0, canAdd ? 5 : 6), more = notes.length - shown.length;
+    var stamp = MY && +MY.one === +id && MY.d.method === 'vote' && myGift(id) ? '<span class="bbstamp' + (JUST === +id ? ' fresh' : '') + '" aria-label="You voted for this booth">VOTED</span>' : '';
     var lbl = team || host ? 'Cheer board · ' + plural(notes.length, 'note') : 'Cheer board · your notes';
-    return '<small class="bblbl">' + lbl + '</small><div class="bbnotes">' + shown.map(function(c){
+    return stamp + '<small class="bblbl">' + lbl + '</small><div class="bbnotes">' + shown.map(function(c){
         return '<div class="bbn" style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span>' + (c.mine ? '<small>You</small>' : host && c.who ? '<small>' + esc(c.who) + '</small>' : '') + '</div>';
       }).join('') +
       (canAdd ? '<button type="button" class="bbn bbadd" data-bnote="' + id + '">+ Leave a note</button>' : '') +
       (more > 0 ? '<button type="button" class="bbn bbpile" data-bsee="1"><b>+ ' + more + ' more</b><u>See all</u></button>' : '') + '</div>';
   }
+  var JUST = null;   // the booth just stamped: its VOTED stamp lands with a press
   function drawBoard(){ var el = $('bboard'); if (el) el.innerHTML = boardHTML(); }
   document.addEventListener('click', function(e){
     var t = e.target.closest && e.target.closest('[data-bnote],[data-bsee]'); if (!t) return;
@@ -1054,7 +1062,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     else if (d.method === 'vote') {
       var left = d.votes - d.used;
-      h += '<button type="button" class="apbtn' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '"' + (!d.mine && left <= 0 ? ' disabled' : '') + '>' + (d.mine ? 'Your vote · take it back' : 'Vote for this booth') + '</button>' +
+      h += '<button type="button" class="apbtn' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '"' + (!d.mine && left <= 0 ? ' disabled' : '') + '>' + (d.mine ? 'Your stamp · take it back' : 'Stamp this booth') + '</button>' +
         '<p class="apline">' + left + ' of ' + d.votes + ' votes left for ' + esc(s.name) + ' · one per booth</p>';
     } else if (d.method === 'invest') {
       var rest = d.budget - d.used;

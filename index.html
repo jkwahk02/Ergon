@@ -136,6 +136,28 @@ h2{margin:0;font-weight:500;font-size:15px}
 @media (prefers-reduced-motion: reduce){.card{transition:none}.card.c0 .ci>*{animation:none}}
 /* poster */
 .poster{background:var(--tone);color:var(--tone-fg)}
+.tzload{margin:0;padding:48px 0;color:var(--tone-soft)}
+.tzprev{background:#FEF3C7;color:#3A2A00;font-size:13px}.tzprev .wrap{padding-block:8px}.tzprev a{color:inherit}
+.tz .wrap{padding-block:40px 0}
+.tzgrid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px 56px}
+.tzid{flex:1 1 460px;min-width:0}
+.tzchip{background:var(--stage);color:#111111}
+.tzeye{margin:26px 0 8px;font-size:14px;letter-spacing:.04em;color:var(--tone-soft)}
+.tzt{margin:0;font-family:'Marcellus','Times New Roman',serif;font-weight:400;font-size:46px;line-height:1.12;letter-spacing:.01em}
+.tzrule{display:block;width:44px;height:3px;margin:20px 0 14px;background:var(--stage)}
+.tznote{margin:0 0 6px;font-size:17px}
+.tzrole{margin:0;font-size:15px;color:var(--tone-soft);max-width:620px}
+.tzcount{display:flex;flex-direction:column;gap:6px;min-width:250px}
+.tzcount small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-soft)}
+.tzn{display:flex;gap:22px}.tzn span{display:flex;flex-direction:column}.tzn b{font-size:44px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}.tzn i{font-style:normal;font-size:12px;color:var(--tone-soft)}
+.tzsoon{margin:0;font-size:22px}
+.tzstrip{display:flex;flex-wrap:wrap;align-items:center;gap:14px 40px;margin-top:36px;padding:18px 0 22px;border-top:1px solid rgba(255,255,255,.25);font-size:14px}
+.tzstrip span{display:flex;flex-direction:column;gap:2px}.tzstrip small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tone-soft)}
+.tzcal{margin-left:auto;min-height:38px;padding:0 16px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.tzslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.tzslot{aspect-ratio:16/10;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;padding:12px;text-align:center}
+.tzslot span{font-size:13px;color:var(--muted)}
+@media (max-width:640px){.tzt{font-size:34px}.tzn b{font-size:34px}.tzcal{margin-left:0}}
 .poster .wrap{padding-block:12px 44px}
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;font-size:14px;color:var(--tone-soft)}
 .crumb .path{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0}
@@ -525,6 +547,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     <div class="row"><input id="inv-link" readonly><button type="button" data-inv="copy">Copy</button></div>
     <div class="qr"><canvas id="inv-qr" width="264" height="264" aria-label="QR code for the invitation link" role="img"></canvas><p id="inv-note"></p></div>
     <div class="btns"><button type="button" class="pri" data-inv="card">Download invitation (PNG)</button><button type="button" data-inv="qr">Download QR code</button></div>
+    <p class="hint"><a id="inv-preview" href="#" hidden data-inv="close">See what invitees see before it opens</a></p>
   </div>
 </dialog>
 
@@ -631,7 +654,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return { key: 's' + w.showroom_id, showroomId: w.showroom_id, db: true, hiddenAt: w.hidden_at || null, offeringId: w.offering_id, link: w.offering_id != null ? 'o:' + w.offering_id : w.program_key ? 'p:' + w.program_key + ':' + (w.program_term || '') : '', name: w.title, ctx: w.subtitle || '', tone: w.tone || '#2F2F2F',
       host: w.host_name || hosts.map(function(e){ return names[e] || e.split('@')[0]; }).join(', '), hostEmails: hosts, audience: w.audience,
       status: showState(w), show: { due: w.prep_due || '', from: w.on_view_from || '', to: w.on_view_to || '' },
-      sessions: ss.length ? ss.map(function(s){ return { id: s.session_id, name: s.name, ap: { method: s.appraisal || 'none', votes: s.appraisal_votes || 3, budget: s.appraisal_budget || 1000, cheers: !!s.cheers, appraisers: s.appraisers || 'visitors', rubric: s.rubric_id == null ? null : +s.rubric_id }, raw: { from: s.stage_from, to: s.stage_to, open: s.opens_on || '', lock: s.locks_on || '' }, when: whenOf(s.stage_from, s.stage_to), open: d(s.opens_on || s.stage_from), from: d(s.stage_from), to: dayAfter(s.stage_to) }; })
+      sessions: ss.length ? ss.map(function(s){ return { id: s.session_id, name: s.name, ap: { method: s.appraisal || 'none', votes: s.appraisal_votes || 3, budget: s.appraisal_budget || 1000, cheers: !!s.cheers, appraisers: s.appraisers || 'visitors', rubric: s.rubric_id == null ? null : +s.rubric_id }, raw: { from: s.stage_from, to: s.stage_to, open: s.opens_on || '', lock: s.locks_on || '', start: s.start_time || '' }, when: whenOf(s.stage_from, s.stage_to), open: d(s.opens_on || s.stage_from), from: d(s.stage_from), to: dayAfter(s.stage_to) }; })
                           : [w.on_view_from ? { name: 'Showcase', when: whenOf(w.on_view_from, w.on_view_to || w.on_view_from), open: d(w.on_view_from), from: d(w.on_view_from), to: dayAfter(w.on_view_to || w.on_view_from) }   // no session yet: the show's own dates
                                            : { name: 'Showcase', when: 'Date to be set', open: d('2999-01-01'), from: d('2999-01-01'), to: d('2999-01-02') }],   // no dates either: Coming soon
       facts: Array.isArray(w.facts) ? w.facts : [],
@@ -1211,7 +1234,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<div class="cap"><span><b>' + esc(it.p.name) + '</b> · ' + esc(it.sub) + '</span><span>' + (k + 1) + ' / ' + s.length + '</span></div>';
   }
   function page(cfg){
-    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? (statusOf(find('s', cfg.invite).room) === 'Live' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') : '') +
+    var h = '<section class="poster gut" style="--tone:' + cfg.tone + '" aria-label="' + esc(cfg.name) + '"><div class="wrap">' + crumb(cfg.path, cfg.sib, cfg.invite && roleIn(find('s', cfg.invite).room) === 'host' ? (statusOf(find('s', cfg.invite).room) !== 'Past' ? '<button type="button" class="ibtn" data-invite="' + cfg.invite + '">Invite</button>' : '') : '') +
       '<div class="pgrid"><div class="id"><div class="state"><span class="chip" style="background:' + (statusBg[cfg.state] || chipBg(cfg.state)) + '">' + cfg.state + '</span><span>' + esc(cfg.when) + '</span></div>' +
       '<div class="ctx">' + esc(cfg.ctx) + (cfg.linkAct || '') + '</div><h1>' + esc(cfg.name) + '</h1>' + (cfg.prog ? '<div class="prog">' + esc(cfg.prog) + '</div>' : '') +
       '<dl class="idl">' + cfg.dl.map(function(x){ return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
@@ -1332,6 +1355,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '<form class="addcard' + (bulk ? ' bulk' : '') + '" data-add-kind="' + kind + '" data-target="' + target + '"' + (was ? ' data-was="' + esc(JSON.stringify(was)) + '"' : '') + ' novalidate>' +
       '<label>Session name<input name="title" type="text" required placeholder="Mid-term Progress Evaluation" value="' + esc(v.title || '') + '"></label>' +
       '<label>Show dates<span class="two">' + date('from', v.from) + date('to', v.to) + '</span></label>' +
+      '<label>Starts at, Korea time (optional)<input name="start" type="time" step="300" value="' + esc(v.start || '') + '"></label>' +
       '<label>Send work (optional)<span class="two">' + date('open', v.open) + date('lock', v.lock) + '</span></label>' +
       '<p class="hint">Left empty, sending opens a week before the show and closes the day before.</p>' + apField(v) +
       '<p class="am" role="status" aria-live="polite"></p>' +
@@ -1340,7 +1364,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function sessEditHTML(r, sc){
     AP_ROOM = r;
     var cards = r.sessions.filter(function(x){ return x.id; }).map(function(x){
-      var was = Object.assign({ title: x.name, from: x.raw.from, to: x.raw.to, open: x.raw.open, lock: x.raw.lock }, apWas(x)), key = 'session:' + x.id;
+      var was = Object.assign({ title: x.name, from: x.raw.from, to: x.raw.to, open: x.raw.open, lock: x.raw.lock, start: x.raw.start || '' }, apWas(x)), key = 'session:' + x.id;
       return '<div class="pedit">' + sessForm('sess-edit', key, editing.drafts[key] || was, was) +
         '<button type="button" class="ex" data-x="' + key + ':1" data-ask="Delete the “' + esc(x.name) + '” session?" aria-label="Delete ' + esc(x.name) + '">×</button></div>';
     });
@@ -1348,7 +1372,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (r.status) cards.unshift(showForm(r));
     return '<div class="sessedit"><div class="sh"><span>Show and sessions</span>' + editBtn(sc) + '</div><div class="sg">' + cards.join('') + '</div></div>';
   }
-  function sessValues(f){ return { title: f.title.value.trim(), from: f.from.value, to: f.to.value, open: f.open.value, lock: f.lock.value,
+  function sessValues(f){ return { title: f.title.value.trim(), from: f.from.value, to: f.to.value, open: f.open.value, lock: f.lock.value, start: f.start ? f.start.value : '',
     method: f.method ? f.method.value || 'none' : 'none', votes: f.votes ? f.votes.value : '3', budget: f.budget ? f.budget.value : '1000', cheers: !!(f.cheers && f.cheers.checked),
     who: f.who ? f.who.value || 'visitors' : 'visitors', rubric: f.rubric ? f.rubric.value : '' }; }
   // Appraisal: how viewers appraise booths while this session is on stage (ergon_appraisal_20261130.sql)
@@ -1381,7 +1405,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '';
   }
   function apArgs(id, v){ return { p_session_id: id, p_method: v.method, p_votes: +v.votes || 3, p_budget: +v.budget || 1000, p_cheers: !!v.cheers, p_appraisers: v.who || 'visitors', p_rubric_id: v.rubric ? +v.rubric : null }; }
-  var core = function(v){ return { title: v.title, from: v.from, to: v.to, open: v.open, lock: v.lock }; };
+  var core = function(v){ return { title: v.title, from: v.from, to: v.to, open: v.open, lock: v.lock, start: v.start || '' }; };
   var apPart = function(v){ return { method: v.method || 'none', votes: String(v.votes || '3'), budget: String(v.budget || '1000'), cheers: !!v.cheers, who: v.who || 'visitors', rubric: String(v.rubric || '') }; };
   function sessProblem(v){
     if (!v.title) return 'Give the session a name.';
@@ -1391,7 +1415,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (v.open && v.open > (v.lock || v.from)) return 'Sending must open before it closes.';
     return '';
   }
-  function sessArgs(v){ return { p_name: v.title, p_from: v.from, p_to: v.to, p_open: v.open || null, p_lock: v.lock || null }; }
+  function sessArgs(v){ return { p_name: v.title, p_from: v.from, p_to: v.to, p_open: v.open || null, p_lock: v.lock || null, p_start: v.start || null }; }
   var XWORD = { room: 'Hide', booth: 'Hide', studio: 'Put away' };
   // in Edit, a card that cannot be changed says why instead of looking like the others
   function lockCard(thumb, why){ return '<div class="pedit lock">' + thumb + '<p class="why">' + esc(why) + '</p></div>'; }
@@ -1632,6 +1656,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       header('', sbUser ? null : f.room); showWall(false);
       app.innerHTML = gateHTML(f.room); document.title = f.room.name; window.scrollTo(0, 0); return;
     }
+    if (kind === 's' && /^s\d+$/.test(key || '') && (!f || parts[2] === 'teaser')) { teaser(key, !!f); return; }
     if (!sbUser && !f) { header(''); app.innerHTML = ''; wallFor(null); showWall(true); document.title = TAB_TITLE; return; }
     showWall(false);
     if (f && kind === 'p') { header('showrooms', f.room); app.innerHTML = leafHTML(f.room, f.booth, f.piece, f.k); document.title = f.room.name; }
@@ -1651,6 +1676,78 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     }
     window.scrollTo(0, 0);
   }
+  // ── COMING SOON (user, 12-03): an invited link before the show opens. The gateway sends the poster only. ──
+  var TZ = (function(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul'; } catch (e) { return 'Asia/Seoul'; } })();
+  function openAt(day, hm){ return day ? new Date(day + 'T' + (hm || '00:00') + ':00+09:00') : null; }
+  function fmtAt(d, tz, withTime){
+    var o = { weekday: 'short', month: 'short', day: 'numeric', timeZone: tz }; if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; o.hourCycle = 'h23'; }
+    return d.toLocaleString('en-US', o).replace(/,/g, '').replace(/ (\d\d:\d\d)$/, ' · $1');
+  }
+  var ZONE = { 'Asia/Seoul': 'KST', 'America/Los_Angeles': 'PT', 'Asia/Shanghai': 'China time', 'Asia/Tokyo': 'JST' };
+  function zoneName(tz){ return ZONE[tz] || tz.split('/').pop().replace(/_/g, ' ') + ' time'; }
+  // "Tue Dec 8 · 10:00 KST" (dates only when there is no start time)
+  function opensLine(day, hm){ var d = openAt(day, hm); return d ? fmtAt(d, 'Asia/Seoul', !!hm) + (hm ? ' KST' : '') : ''; }
+  // KST and the viewer's own zone (or PT when the viewer is in Korea)
+  function opensBoth(day, hm){
+    var d = openAt(day, hm); if (!d) return ''; if (!hm) return fmtAt(d, 'Asia/Seoul', false);
+    var other = TZ === 'Asia/Seoul' ? 'America/Los_Angeles' : TZ;
+    return fmtAt(d, 'Asia/Seoul', true) + ' KST / ' + fmtAt(d, other, true) + ' ' + zoneName(other);
+  }
+  var ROLE = {
+    invest: function(x){ return ['You will be one of the investors, with ' + x.budget.toLocaleString('en-US') + ' coins to place on the teams you believe in.', 'Investor · ' + x.budget.toLocaleString('en-US') + ' coins']; },
+    vote: function(x){ return ['You will be one of the judges, with ' + plural(x.votes, 'vote') + ' to give.', 'Judge · ' + plural(x.votes, 'vote')]; },
+    like: function(){ return ['Like the projects that speak to you, as many as you want.', 'Visitor · likes']; },
+    none: function(x){ return [x.cheers ? 'Come and see the work, and leave the teams a note.' : 'Come and see the work.', 'Visitor']; }
+  };
+  var TZD = null;   // the teaser on screen: { d, at }
+  function teaser(key, preview){
+    header(''); showWall(false); TZD = null;
+    app.innerHTML = '<section class="poster gut" style="--tone:#2F2F2F"><div class="wrap"><p class="tzload">Loading…</p></div></section>';
+    gw('rpc', { fn: 'ergon_teaser', args: { p_showroom_id: +key.slice(1) } }).then(function(d){
+      if (location.hash.slice(1).split('/')[1] !== key) return;
+      if (d.sign_in) { app.innerHTML = ''; wallFor(null); showWall(true); return; }
+      if (d.status !== 'prep') {   // open or past: a signed-in visitor who still cannot see it is not invited
+        if (!sbUser) { app.innerHTML = ''; wallFor(null); showWall(true); return; }
+        if (preview) { location.replace('#s/' + key); return; }
+        app.innerHTML = '<section class="poster gut" style="--tone:#2F2F2F"><div class="wrap"><p class="tzload">This showroom is not open to you. Ask the host to add you.</p></div></section>' + foot(); return;
+      }
+      TZD = { d: d, at: d.session ? openAt(d.session.stage_from, d.session.start_time) : openAt(d.on_view_from, null) };
+      app.innerHTML = teaserHTML(d, preview); document.title = d.title; tzTick();
+    }).catch(function(ex){ app.innerHTML = '<section class="poster gut" style="--tone:#2F2F2F"><div class="wrap"><p class="tzload">' + esc(ex.message) + '</p></div></section>' + foot(); });
+  }
+  function teaserHTML(d, preview){
+    var x = d.session || { method: 'none', budget: 1000, votes: 3, cheers: false, appraisers: 'visitors' }, m = x.appraisers === 'host' ? 'none' : (x.method || 'none'), role = ROLE[m](x);
+    var course = d.course ? d.course.code + ' ' + d.course.title + (d.course.term ? ' · ' + d.course.term : '') : '';
+    var eyebrow = d.session ? d.session.name + ' · ' + whenOf(d.session.stage_from, d.session.stage_to) : (d.on_view_from ? whenOf(d.on_view_from, d.on_view_to || d.on_view_from) : 'Dates to be announced');
+    var when = d.session ? opensBoth(d.session.stage_from, d.session.start_time) : (d.on_view_from ? opensBoth(d.on_view_from, null) : '');
+    var n = Math.min(Math.max(d.booths || 0, 3), 12), slots = '';
+    for (var i = 0; i < n; i++) slots += '<div class="tzslot"><span>Revealed when the show opens</span></div>';
+    return (preview ? '<div class="tzprev gut"><div class="wrap">Preview: this is what invitees see until you open the show. <a href="#s/s' + d.showroom_id + '">Back to the showroom</a></div></div>' : '') +
+      '<section class="poster gut tz" style="--tone:' + (d.tone || '#2F2F2F') + '"><div class="wrap"><div class="tzgrid"><div class="tzid">' +
+      '<div class="state"><span class="chip tzchip">Coming soon</span>' + (course ? '<span>' + esc(course) + '</span>' : '') + '</div>' +
+      '<p class="tzeye">' + esc(eyebrow) + '</p><h1 class="tzt">' + esc(d.title) + '</h1><span class="tzrule"></span>' +
+      (d.note ? '<p class="tznote">' + esc(d.note) + '</p>' : '') + '<p class="tzrole">' + esc(role[0]) + '</p></div>' +
+      '<div class="tzcount" id="tz-count" aria-live="off"></div></div>' +
+      '<div class="tzstrip"><span><small>Opens</small>' + esc(when || 'To be announced') + '</span><span><small>Host</small>' + esc(d.host || '') + '</span>' +
+      '<span><small>You are invited as</small>' + esc(role[1]) + '</span>' + (TZD && TZD.at ? '<button type="button" class="tzcal" data-tzcal="1">Add to calendar</button>' : '') + '</div>' +
+      '</div></section><section class="sec gut"><div class="wrap"><div class="sec-h"><h2>' + plural(d.booths || 0, 'booth') + '</h2></div><div class="tzslots">' + slots + '</div></div></section>' + foot();
+  }
+  function tzTick(){
+    var el = $('tz-count'); if (!el || !TZD || !TZD.at) { if (el) el.innerHTML = ''; return; }
+    var ms = TZD.at - Date.now();
+    if (ms <= 0) { el.innerHTML = '<p class="tzsoon">Opening now</p><button type="button" class="tzcal" onclick="location.reload()">Refresh</button>'; return; }
+    var m = Math.floor(ms / 60000), dd = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60;
+    el.innerHTML = '<small>Opens in</small><div class="tzn">' + [[dd, 'days'], [hh, 'hours'], [mm, 'min']].map(function(p){ return '<span><b>' + p[0] + '</b><i>' + p[1] + '</i></span>'; }).join('') + '</div>';
+  }
+  setInterval(tzTick, 20000);
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-tzcal]'); if (!t || !TZD || !TZD.at) return;
+    var d = TZD.d, z = function(x){ return x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }, end = new Date(TZD.at.getTime() + 2 * 3600000);
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Taejae//Ergon//EN', 'BEGIN:VEVENT', 'UID:ergon-s' + d.showroom_id + '@paideia.web.app', 'DTSTAMP:' + z(new Date()),
+      'DTSTART:' + z(TZD.at), 'DTEND:' + z(end), 'SUMMARY:' + (d.session ? d.session.name + ' · ' : '') + d.title, 'URL:' + location.href.replace(/\/teaser$/, ''), 'DESCRIPTION:' + location.href.replace(/\/teaser$/, ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'ergon-showroom.ics'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
   // The gate a visitor sees on a showroom that is for Taejae members or a class
   function gateHTML(r){
     var a = audienceOf(r), signed = !!sbUser;
@@ -1790,6 +1887,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     // Taejae-only is not stored yet, so a database showroom offers Public and Class
     Array.prototype.forEach.call(document.querySelectorAll('input[name="inv-aud"]'), function(i){ i.checked = i.value === invAud; i.disabled = !!r.db && i.value === 'taejae'; i.closest('label').style.opacity = i.disabled ? '.45' : ''; });
     fillInvite();
+    var pv = $('inv-preview'); if (pv) { pv.hidden = statusOf(r) !== 'Prep'; pv.href = '#s/' + r.key + '/teaser'; }
     $('inv').showModal();
   }
   function invitationCard(r){
@@ -1802,6 +1900,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     ctx.font = '300 104px ' + font; var y = wrapText(ctx, r.name, 96, 450, W - 192, 120);
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '400 40px ' + font; ctx.fillText((r.sessions.length > 1 ? s.name + ' · ' : '') + s.when, 96, Math.max(y + 40, 700));
     ctx.fillText('Host · ' + r.host, 96, Math.max(y + 100, 760));
+    if (statusOf(r) === 'Prep' && s && s.raw) { var op = opensLine(s.raw.from, s.raw.start); if (op) { ctx.fillStyle = '#FFFFFF'; ctx.font = '600 40px ' + font; ctx.fillText('Opens ' + op, 96, Math.max(y + 160, 820)); } }
     if (q) drawQR(ctx, q, 96, 960, 520);
     ctx.fillStyle = '#111111'; ctx.font = '500 44px ' + font; ctx.fillText('Scan to visit', 680, 1060);
     ctx.fillStyle = '#5E6068'; ctx.font = '400 32px ' + font; wrapText(ctx, audLine(r, invAud), 680, 1120, 470, 44);

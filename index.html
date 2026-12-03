@@ -393,6 +393,10 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .awl .awbooth{font-size:14px}.awl .awbooth small{display:block;font-size:12px;color:var(--muted)}
 .awmv{display:flex;gap:2px}.awmv button,.awrm{min-width:32px;min-height:32px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
 .awmv button:disabled{opacity:.3;cursor:default}
+.awv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-width:900px}
+.awv li{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.awv .awvp{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #B45309;color:#B45309;display:flex;align-items:center;justify-content:center;font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:600}
+.awv .awvn{display:flex;flex-direction:column;min-width:0}.awv .awvn b{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:18px}.awv .awvn small{font-size:13px;color:var(--muted)}
 .awacts{display:flex;gap:14px;align-items:center;margin-top:14px}
 .awacts .apmsg:empty{display:none}
 @media (max-width:720px){.awl li{grid-template-columns:52px 1fr;}.awl li>*:nth-child(n+3){grid-column:2}}
@@ -1113,7 +1117,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   var AW = null;   // { r, s, d, list }
   function awardsHTML(r, s){
     if (!r.db || roleIn(r) !== 'host' || !s || !s.id) return '';
-    return '<section class="sec" aria-labelledby="aw-h"><div class="sec-h"><h2 id="aw-h">Spotlight awards · ' + esc(s.name) + '</h2><span class="apnote">Only hosts change this</span></div><div id="apaw" class="apaw">Loading…</div></section>';
+    return '<section class="sec" aria-labelledby="aw-h"><div class="sec-h"><h2 id="aw-h">Spotlight awards · ' + esc(s.name) + '</h2><button type="button" class="hadd edit" data-aw="edit:0" id="awedit" hidden>Edit</button></div><div id="apaw" class="apaw">Loading…</div></section>';
   }
   function loadAwards(r, s){
     if (!$('apaw')) return;
@@ -1125,8 +1129,19 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var d = AW.d, r = AW.r, booths = r.booths.filter(function(b){ return !b.hidden; });
     var title = function(id){ var b = booths.filter(function(x){ return +x.boothId === +id; })[0]; return b ? b.name || b.label : ''; };
     var fav = !d.counted ? 'No audience count in this session' : d.favorite.length ? d.favorite.map(title).join(' · ') + (d.state === 'Past' ? '' : ' (so far)') : 'Decided by the count once votes come in';
+    var eb = $('awedit'); if (eb) { eb.hidden = false; eb.textContent = AW.editing ? 'Cancel' : 'Edit'; eb.setAttribute('aria-pressed', String(!!AW.editing)); }
+    var spot = d.state === 'Past' ? 'In the Spotlight now · <a href="#spotlight/' + AW.s.id + '">See it</a>' : 'Goes into the Spotlight once ' + esc(AW.s.name) + ' is over';
+    if (!AW.editing) {   // the awards as they stand
+      var saved = d.awards.slice().map(function(x, k){ return { x: x, k: k }; }).sort(function(a, b){ return (a.x.place || 1) - (b.x.place || 1) || a.k - b.k; }).map(function(o){ return o.x; });
+      el.innerHTML = !saved.length ? '<p class="apmsg">No awards. This show stays out of the Spotlight. Use Edit to give awards.</p>' :
+        '<p class="apsum">' + spot + '</p><ol class="awv">' + saved.map(function(x){
+          var b = x.auto ? fav : (function(){ var o = booths.filter(function(y){ return +y.boothId === +x.booth_id; })[0]; return o ? o.label + (o.name ? ' · ' + o.name : '') : ''; })();
+          return '<li><span class="awvp" aria-label="Place ' + (x.place || 1) + '">' + (x.place || 1) + '</span><span class="awvn"><b>' + esc(x.auto ? x.name || 'Audience favorite' : x.name) + '</b><small>' + esc(b) + (x.auto ? ' · chosen by the audience' : '') + '</small></span></li>';
+        }).join('') + '</ol>';
+      return;
+    }
     var named = AW.list.filter(function(x){ return !x.auto; }).length;
-    var h = '<p class="apsum">' + (d.state === 'Past' ? 'In the Spotlight now · <a href="#spotlight/' + AW.s.id + '">See it</a>' : 'Goes into the Spotlight once ' + esc(AW.s.name) + ' is over') + ' · <b>Place</b>: 1 stands in the middle; give awards the same number to show them as equals</p><ol class="awl">';
+    var h = '<p class="apsum">' + spot + ' · <b>Place</b>: 1 stands in the middle; give awards the same number to show them as equals</p><ol class="awl">';
     h += AW.list.map(function(x, i){
       var mv = '<span class="awmv"><button type="button" data-aw="up:' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">↑</button><button type="button" data-aw="down:' + i + '"' + (i < AW.list.length - 1 ? '' : ' disabled') + ' aria-label="Move down">↓</button></span>';
       if (x.auto) return '<li class="auto"><input class="awp" type="number" min="1" max="8" inputmode="numeric" value="' + (x.place || 1) + '" data-awplace="' + i + '" aria-label="Place (the same number means equal)"><input class="awname" type="text" maxlength="60" placeholder="Audience favorite" value="' + esc(x.name || '') + '" data-awname="' + i + '" aria-label="Name of the award counted from the votes"><span class="awbooth"><small>Counted from the votes</small>' + esc(fav) + '</span>' + mv + '<button type="button" class="awrm" data-aw="rm:' + i + '" aria-label="Remove the audience favorite">✕</button></li>';
@@ -1146,6 +1161,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   document.addEventListener('click', function(e){
     var b = e.target.closest('[data-aw]'); if (!b || !AW) return;
     var p = b.getAttribute('data-aw').split(':'), i = +p[1], L = AW.list;
+    if (p[0] === 'edit') { AW.editing = !AW.editing; AW.list = AW.d.awards.map(function(x){ return Object.assign({}, x); }); drawAwards(); if (AW.editing) { var f1 = document.querySelector('[data-awname]'); if (f1) f1.focus(); } return; }
     if (p[0] === 'add') { L.push({ name: '', booth_id: null, place: L.reduce(function(m, x){ return Math.max(m, x.place || 1); }, 0) + 1 }); drawAwards(); var ins = document.querySelectorAll('[data-awname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
     if (p[0] === 'rm') { L.splice(i, 1); drawAwards(); return; }
     if (p[0] === 'fav') { L.unshift({ auto: true, place: 1 }); drawAwards(); return; }

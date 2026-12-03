@@ -1025,11 +1025,11 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var h = '<p class="apsum">' + (d.state === 'Past' ? 'In the Spotlight now · <a href="#spotlight/' + AW.s.id + '">See it</a>' : 'Goes into the Spotlight once ' + esc(AW.s.name) + ' is over') + ' · the first award stands in the middle</p><ol class="awl">';
     h += AW.list.map(function(x, i){
       var mv = '<span class="awmv"><button type="button" data-aw="up:' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">↑</button><button type="button" data-aw="down:' + i + '"' + (i < AW.list.length - 1 ? '' : ' disabled') + ' aria-label="Move down">↓</button></span>';
-      if (x.auto) return '<li class="auto"><span class="awn">' + (i + 1) + '</span><span class="awname"><b>Audience favorite</b><small>Counted from the votes</small></span><span class="awbooth">' + esc(fav) + '</span>' + mv + '<span></span></li>';
+      if (x.auto) return '<li class="auto"><span class="awn">' + (i + 1) + '</span><span class="awname"><b>Audience favorite</b><small>Counted from the votes</small></span><span class="awbooth">' + esc(fav) + '</span>' + mv + '<button type="button" class="awrm" data-aw="rm:' + i + '" aria-label="Remove the audience favorite">✕</button></li>';
       return '<li><span class="awn">' + (i + 1) + '</span><input class="awname" type="text" maxlength="60" placeholder="Award name, such as Grand Prize" value="' + esc(x.name || '') + '" data-awname="' + i + '" aria-label="Award name">' +
         '<select data-awbooth="' + i + '" aria-label="Booth"><option value="">Choose a booth</option>' + booths.map(function(b){ return '<option value="' + b.boothId + '"' + (+x.booth_id === +b.boothId ? ' selected' : '') + '>' + esc(b.label + ' · ' + (b.name || '')) + '</option>'; }).join('') + '</select>' +
         mv + '<button type="button" class="awrm" data-aw="rm:' + i + '" aria-label="Remove this award">✕</button></li>';
-    }).join('') + '</ol><div class="awacts">' + (named < 8 ? '<button type="button" class="hadd" data-aw="add">+ Add an award</button>' : '') + '<button type="button" class="hadd awsave" data-aw="save">Save awards</button><span class="apmsg" id="awmsg"></span></div>';
+    }).join('') + '</ol>' + (AW.list.length ? '' : '<p class="apmsg">No awards. This show stays out of the Spotlight.</p>') + '<div class="awacts">' + (d.counted && !AW.list.some(function(x){ return x.auto; }) ? '<button type="button" class="hadd" data-aw="fav">+ Audience favorite</button>' : '') + (named < 8 ? '<button type="button" class="hadd" data-aw="add">+ Add an award</button>' : '') + '<button type="button" class="hadd awsave" data-aw="save">Save awards</button><span class="apmsg" id="awmsg"></span></div>';
     el.innerHTML = h;
   }
   document.addEventListener('input', function(e){
@@ -1043,6 +1043,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var p = b.getAttribute('data-aw').split(':'), i = +p[1], L = AW.list;
     if (p[0] === 'add') { L.push({ name: '', booth_id: null }); drawAwards(); var ins = document.querySelectorAll('[data-awname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
     if (p[0] === 'rm') { L.splice(i, 1); drawAwards(); return; }
+    if (p[0] === 'fav') { L.unshift({ auto: true }); drawAwards(); return; }
     if (p[0] === 'up' && i > 0) { var t = L[i - 1]; L[i - 1] = L[i]; L[i] = t; drawAwards(); return; }
     if (p[0] === 'down' && i < L.length - 1) { var t2 = L[i + 1]; L[i + 1] = L[i]; L[i] = t2; drawAwards(); return; }
     if (p[0] === 'save') {

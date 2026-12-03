@@ -753,14 +753,14 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function startOf(r){ if (r.show && r.show.from) return d(r.show.from); return r.sessions.reduce(function(m, x){ return x.from < m ? x.from : m; }, r.sessions[0].from); }
   function byStatus(a, b){ return STATUS_ORDER[statusOf(a)] - STATUS_ORDER[statusOf(b)] || startOf(b) - startOf(a); }
   function lineOf(r){
-    var sh = r.show || {}, st0 = r.status;
-    if (st0 === 'Prep' && sh.due) return 'Send by ' + whenOf(sh.due) + (sh.from ? ' · shows ' + whenOf(sh.from) : '');
+    var sh = r.show || {}, st0 = r.status, host = roleIn(r) === 'host';
+    if (st0 === 'Prep' && sh.due && host) return 'Work due ' + whenOf(sh.due) + (sh.from ? ' · shows ' + whenOf(sh.from) : '');
     if (st0 === 'Prep' && sh.from) return 'Shows ' + whenOf(sh.from, sh.to || sh.from);
     if (st0 === 'Live' && sh.to) return 'Showing until ' + whenOf(sh.to);
     if (st0 === 'Past' && sh.from) return 'Shown ' + whenOf(sh.from, sh.to || sh.from);
     var s = lead(r), st = stateOf(s), many = r.sessions.length > 1 ? ' · ' + s.name : '';
     if (!s.when || s.when === 'Date to be set') return 'Dates to be set';
-    return (st === 'On stage' ? 'Showing ' : st === 'Open' ? 'Send now · shows ' : st === 'Past' ? 'Shown ' : 'Shows ') + s.when + many;
+    return (st === 'On stage' ? 'Showing ' : st === 'Open' && host ? 'Work due now · shows ' : st === 'Past' ? 'Shown ' : 'Shows ') + s.when + many;
   }
   var statusBg = { Live: '#F2C14E', Prep: 'rgba(255,255,255,.8)', Past: 'rgba(255,255,255,.5)' };
   // the word on a booth: not shown yet → Prep, showing now → Live, shown → Past
@@ -1321,15 +1321,15 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   // the poster: course line, session eyebrow, serif title, note, date rail; then Host · Booths · Appraisal · show controls
   // the poster's eyebrow (session · date) and its date steps; the showroom page and the Home carousel both use them
   function posterBits(r, s){
-    var st = s ? stateOf(s) : null, status = statusOf(r), today = todayISO();
+    var st = s ? stateOf(s) : null, status = statusOf(r), today = todayISO(), hostView = r.db && roleIn(r) === 'host';
     var raw = (s && s.raw) || {}, at = raw.start ? ' · ' + raw.start + ' KST' : '';
     var eye = !s ? '' : st === 'On stage' ? esc(s.name) + ' · <span class="acc">On stage now</span>' : esc(s.name) + ' · ' + esc(s.when) + (raw.from === raw.to ? esc(at) : '');
     var course = courseLine(r), sh = r.show || {}, due = sh.due || raw.open || '';
     var steps = [];
-    if (due) steps.push({ k: 'send', l: 'Send by', v: whenOf(due), past: today > due });
+    if (due && hostView) steps.push({ k: 'send', l: 'Work due', v: whenOf(due), past: today > due });
     if (s && s.when && s.when !== 'Date to be set') steps.push({ k: 'stage', l: 'On stage', v: s.when + (raw.from === raw.to ? at : ''), past: st === 'Past' });
     if (sh.to) steps.push({ k: 'view', l: 'On view to', v: whenOf(sh.to), past: today > sh.to });
-    var cur = st === 'On stage' ? 'stage' : status === 'Prep' && due && today <= due ? 'send' : status === 'Live' ? 'view' : status === 'Prep' ? 'stage' : '';
+    var cur = st === 'On stage' ? 'stage' : status === 'Prep' && hostView && due && today <= due ? 'send' : status === 'Live' ? 'view' : status === 'Prep' ? 'stage' : '';
     var rail = steps.length ? '<ol class="rail" aria-label="Dates">' + steps.map(function(x){ return '<li class="' + (x.k === cur ? 'now' : x.past ? 'past' : '') + '"><small>' + x.l + '</small><span>' + esc(x.v) + '</span></li>'; }).join('') + '</ol>' : '';
     return { eye: eye, course: course, rail: rail };
   }
@@ -1355,7 +1355,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return { poster: r, invite: r.key, tone: r.tone, path: signedIn() ? [['Showrooms', '#showrooms'], [r.name, null]] : [[r.name, null]], state: statusOf(r), when: lineOf(r), ctx: r.ctx || (host ? linkLabel(r) : ''), name: r.name,
       linkAct: host ? '<button type="button" class="ctxbtn" data-linkc="' + r.key + '">' + (r.link ? 'Change' : '+ Link a course') + '</button>' : '',
       dl: [['Host', r.host], ['Booths', plural(r.booths.length, 'booth')]], sessions: r.sessions, lead: lead(r), sel: sel, sessKey: r.key, sessRoom: r.db && roleIn(r) === 'host' ? r : null,
-      stage: allPieces(r).filter(function(x){ return inSess(sel)(x.p); }).map(function(x){ return { p: x.p, sub: x.b.label + ' · ' + x.p.part }; }), empty: r.booths.length ? (sel ? 'Nothing sent for ' + sel.name + ' yet' : 'Nothing sent yet') : 'Booths appear here as teams send work',
+      stage: allPieces(r).filter(function(x){ return inSess(sel)(x.p); }).map(function(x){ return { p: x.p, sub: x.b.label + ' · ' + x.p.part }; }), empty: r.booths.length ? (sel ? 'No work for ' + sel.name + ' yet' : 'No work yet') : 'Booths appear here as teams send work',
       tilesTitle: sel ? 'Booths · ' + sel.name : 'Booths', noTiles: sel && r.booths.length && !host ? 'No booth has sent work for ' + sel.name + ' yet' : host && r.offeringId ? 'No booths yet. Put the class into teams; each team gets a booth and a studio. ' : host && !r.link ? 'Link the course to make teams from its class list. Each team gets a booth and a studio. ' : 'Booths appear here as teams send work',
       emptyAct: host && r.offeringId ? '<button type="button" class="hadd" data-teams="' + r.key + '">Set up teams</button>' : host && !r.link ? '<button type="button" class="hadd" data-linkc="' + r.key + '">Link a course</button>' : '', facts: r.facts, factsTitle: 'About this showroom', factsRoom: host ? r : null,
       tilesAct: host ? '<span class="sec-acts">' + (r.offeringId ? '<button type="button" class="hadd" data-teams="' + r.key + '">Teams and booths</button>' : '') + editBtn('s:' + r.key) + '</span>' : '',
@@ -1364,7 +1364,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         var dim = sel && !n && !editingRoom;   // the host sees every booth; one with nothing for this session is dimmed
         return (my ? '<div class="aptl">' : '') + '<a class="tile' + (dim ? ' dim' : '') + '" href="#b/' + b.key + '">' + mosaic(ps.map(visual)) +
           '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + ' · ' + plural(n, 'piece') + '</span></span><span class="t">' + esc(b.name) + '</span>' +
-          '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : sel ? 'Nothing sent for ' + esc(sel.name) : 'Nothing sent yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
+          '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : sel ? 'No work for ' + esc(sel.name) : 'No work yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
       }), apTop: my ? walletHTML(r, s) : '', apHTML: apResultsHTML(r, s), apLoad: function(){ if (my) loadMine(r, s); if (host) loadResults(r, s); } };
   }
   // the showroom page in Edit: an x on each booth and a + card at the end
@@ -1385,8 +1385,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       state: boothWord(sel ? stateOf(sel) : boothState(r, b)), when: b.when || (sel ? sel.name + ' · ' + sel.when : r.sessions.length > 1 ? s.name + ' · ' + s.when : s.when), ctx: b.label, name: b.name, prog: b.prog,
       dl: b.people.concat([['Pieces', plural(ps.length, 'piece')]]),
       sessions: sel ? r.sessions : null, sel: sel, sessKey: r.key, offSess: function(x){ return !sent(x); },
-      stage: ps.map(function(p){ return { p: p, sub: p.part }; }), empty: 'Nothing sent yet',
-      tilesTitle: sel ? 'Pieces · ' + sel.name : 'Pieces', noTiles: 'Nothing sent yet', tiles: ps.map(pieceTile),
+      stage: ps.map(function(p){ return { p: p, sub: p.part }; }), empty: 'No work yet',
+      tilesTitle: sel ? 'Pieces · ' + sel.name : 'Pieces', noTiles: 'No work yet', tiles: ps.map(pieceTile),
       factsTitle: 'About this booth', facts: [['Showroom', r.name]].concat(b.when ? [['When', b.when]] : []) };
     var aps = sel || (r.sessions.length === 1 && r.sessions[0].id ? r.sessions[0] : null);
     if (aps && r.db && myOn(r, aps)) { cfg.apHTML = walletHTML(r, aps, b.boothId); cfg.apLoad = function(){ loadMine(r, aps, b.boothId); }; }

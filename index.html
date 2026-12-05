@@ -608,7 +608,9 @@ dialog.inv{max-height:calc(100vh - 32px);overflow:auto}
 .sh-ck{display:flex;gap:8px;align-items:center;font-size:14px}
 .inv .sh-ck input{flex:none;min-height:0;width:16px;height:16px}
 .sh textarea{min-height:56px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;resize:vertical}
-.sh-go{display:flex;align-items:center;justify-content:flex-end;gap:12px}.sh-go span{font-size:13px;color:var(--muted);margin-right:auto}
+.sh-go{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.sh-pend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;padding:10px 12px;border:1px solid #E8C48A;background:#FFF7EA;border-radius:8px;font-size:14px}
+.sh-pend[hidden]{display:none}.sh-pend span{margin-right:auto}.sh-go span{font-size:13px;color:var(--muted);margin-right:auto}
 .sh-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .sh-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .sh-list li:last-child{border-bottom:none}
@@ -692,6 +694,8 @@ dialog.tm .tm-load,dialog.tm .tm-done{margin:0;padding:24px;color:var(--muted)}
 header nav a{transition:transform .15s ease,color .15s ease;transform-origin:center bottom;}
 header nav a:hover{transform:scale(1.08);color:#B45309;}
 header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
+.viewas{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:#111;color:#F5F1E8;padding:9px 16px;border-radius:999px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.viewas b{color:#F2C14E;font-weight:500}.viewas a{color:#F2C14E;margin-left:10px}
 .boot-wait{margin:22vh auto 0;text-align:center;color:#6B6B6B;font-size:15px;letter-spacing:.02em;animation:bootfade 1.2s ease-in-out infinite alternate}
 @keyframes bootfade{from{opacity:.35}to{opacity:1}}
 /* Showrooms: a dark gallery wall, each frame lit by its own picture light (the Spotlight's stage, as a gallery) */
@@ -747,6 +751,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       <p class="sh-hint" id="sh-rolehint"></p>
       <label class="sh-ck"><input type="checkbox" id="sh-notify" checked> Notify people by email</label>
       <textarea id="sh-msg" rows="2" maxlength="1000" placeholder="Message (optional)" aria-label="Message for the email"></textarea>
+      <div class="sh-pend" id="sh-pend" role="alert" hidden><span id="sh-pend-t"></span><button type="button" data-inv="pend-drop">Close without inviting</button><button type="button" class="pri" data-inv="pend-send">Invite them</button></div>
       <div class="sh-go"><span id="sh-status" role="status"></span><button type="button" class="pri" data-inv="share" id="sh-send" disabled>Send invites</button></div>
       <h3 class="lbl">People with access</h3>
       <ul class="sh-list" id="sh-list"><li class="sh-load">Loading…</li></ul>
@@ -1180,7 +1185,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var d = SPOT || [], terms = [], by = {}, cur = spCur(), pin = spPinned();
     d.forEach(function(x){ if (!by[x.term]) { by[x.term] = []; terms.push(x.term); } by[x.term].push(x); });
     return terms.map(function(t, i){
-      return '<div class="spwh"><span>' + esc(t.toUpperCase()) + (i === 0 ? ' · ON STAGE NOW' : '') + '</span>' + (i === 0 && pin ? '<a class="spback" href="#spotlight">Back to latest</a>' : '') + '</div>' +
+      return '<div class="spwh"><span>' + esc(t.toUpperCase()) + '</span>' + (i === 0 && pin ? '<a class="spback" href="#spotlight">Back to latest</a>' : '') + '</div>' +
         '<div class="spfrs">' + by[t].map(function(x){
           var on = x === cur, code = courseCode(x.offering_id);
           return '<button type="button" class="spfr' + (on ? ' sel ' + (pin || spRot().length < 2 ? 'pinned' : 'run') : '') + '" data-spfr="' + x.session_id + '" aria-pressed="' + on + '"><span style="background:' + esc(x.tone || SPTONE) + '"><small>' + esc([code, t].filter(Boolean).join(' · ')) + '</small>' + esc(x.title) +
@@ -2605,13 +2610,25 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return rpc('ergon_share_list', { p_showroom_id: r.showroomId }).then(function(d){ if (invRoom !== r) return; SH.list = d; drawShareList(); })
       .catch(function(ex){ if ($('sh-list')) $('sh-list').innerHTML = '<li class="sh-load">' + esc(ex.message) + '</li>'; });
   }
-  var shBusy = false, shChanged = false;
+  var shBusy = false, shChanged = false, shCloseAfter = false;
+  function shPending(){
+    if (!invRoom || $('sh-box').hidden) return [];
+    var v = $('sh-in').value.trim(), extra = v ? v.split(/[\s,;]+/).filter(Boolean) : [];
+    return SH.chips.concat(extra);
+  }
+  // closing the Invite window: if people are typed in but not invited, ask first
+  function tryCloseInvite(){
+    var n = shPending().length;
+    if (!n) { $('sh-pend').hidden = true; $('inv').close(); return; }
+    $('sh-pend-t').textContent = (n === 1 ? '1 person is' : n + ' people are') + ' not invited yet.';
+    $('sh-pend').hidden = false; $('sh-pend').querySelector('.pri').focus();
+  }
   function shCall(args, done){
     if (shBusy || !invRoom) return; shBusy = true; var r = invRoom;
     $('sh-status').textContent = 'Saving…';
     return rpc('ergon_share', Object.assign({ p_showroom_id: r.showroomId }, args))
       .then(function(out){ shBusy = false; shChanged = true; if (done) done(out); return loadShare(r); })
-      .catch(function(ex){ shBusy = false; $('sh-status').textContent = ex.message; drawShareList(); });
+      .catch(function(ex){ shBusy = false; shCloseAfter = false; $('sh-status').textContent = ex.message; drawShareList(); });
   }
   // Anyone with the link is on hold (user, 12-03): shown greyed, unless a showroom already has it
   function shGeneral(r){
@@ -2662,7 +2679,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function openShare(r){
     $('sh-box').hidden = false; $('inv-aud-box').hidden = true;
     SH.chips = []; $('sh-in').value = ''; $('sh-role').value = 'visitor'; $('sh-rolehint').textContent = SHHINT.visitor;
-    $('sh-notify').checked = true; $('sh-msg').value = ''; $('sh-msg').hidden = false; $('sh-send').textContent = 'Send invites'; shChanged = false;
+    $('sh-notify').checked = true; $('sh-msg').value = ''; $('sh-msg').hidden = false; $('sh-send').textContent = 'Send invites'; shChanged = false; shCloseAfter = false; $('sh-pend').hidden = true;
     drawChips(); shGeneral(r);
     shDir().then(function(m){ $('sh-dl').innerHTML = Object.keys(m).sort(function(a, b){ return String(m[a]).localeCompare(String(m[b])); }).map(function(e){ return '<option value="' + esc(e) + '">' + esc(m[e]) + '</option>'; }).join(''); drawChips(); if (SH.list) drawShareList(); });
     loadShare(r);
@@ -2677,6 +2694,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       if (out.mail_error) msg += '. The email could not be sent: ' + out.mail_error;
       else if (out.notified) msg += ' and notified by email';
       $('sh-status').textContent = msg; toast(msg);
+      if (shCloseAfter) { shCloseAfter = false; $('sh-pend').hidden = true; $('inv').close(); }
     });
   }
   function openInvite(key){
@@ -2710,12 +2728,15 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return cv;
   }
   app.addEventListener('click', function(e){ var t = e.target.closest('[data-invite]'); if (t) openInvite(t.getAttribute('data-invite')); });
+  $('inv').addEventListener('cancel', function(e){ if (shPending().length) { e.preventDefault(); tryCloseInvite(); } });
   $('inv').addEventListener('close', function(){ if (shChanged) { shChanged = false; loadDB().then(rerender); } });
   $('inv').addEventListener('click', function(e){
-    if (e.target === $('inv')) { $('inv').close(); return; }
+    if (e.target === $('inv')) { tryCloseInvite(); return; }
     var t = e.target.closest('[data-inv]'); if (!t || !invRoom) return;
     var act = t.getAttribute('data-inv'), slug = invRoom.key;
-    if (act === 'close') $('inv').close();
+    if (act === 'close') { if (t.tagName === 'A') $('inv').close(); else tryCloseInvite(); }
+    if (act === 'pend-send') { $('sh-pend').hidden = true; shCloseAfter = true; sendShare(); if (!shBusy) shCloseAfter = false; }
+    if (act === 'pend-drop') { SH.chips = []; $('sh-in').value = ''; drawChips(); $('sh-pend').hidden = true; $('inv').close(); }
     if (act === 'share') sendShare();
     if (act === 'copy') {
       var done = function(){ toast('Link copied'); };
@@ -2845,9 +2866,20 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   // Reads are tried twice: under load Apps Script now and then drops an answer. Writes are sent once,
   // so a lost answer never saves the same thing twice.
   var READ_OPS = ['me', 'get', 'batch'];
+  // View as (owner only, read-only): ?as=name@taejae.ac.kr opens Ergon as that person sees it, for this tab.
+  // The gateway checks that the signed-in person is its owner and refuses every save. ?as= alone stops it.
+  var VIEW_AS = (function(){
+    var q = new URLSearchParams(location.search), v = q.has('as') ? String(q.get('as') || '').trim().toLowerCase() : null;
+    try { if (v === '') sessionStorage.removeItem('ergon_view_as'); else if (v) sessionStorage.setItem('ergon_view_as', v); return sessionStorage.getItem('ergon_view_as') || ''; } catch (e) { return v || ''; }
+  })();
+  if (VIEW_AS) {
+    var vb = document.createElement('div'); vb.className = 'viewas';
+    vb.innerHTML = 'Viewing Ergon as <b>' + esc(VIEW_AS) + '</b> · read-only <a href="' + location.pathname + '?as=' + location.hash + '">Stop</a>';
+    document.body.appendChild(vb);
+  }
   function gw(op, body){
     var send = function(idToken, tries){
-      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken;
+      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken; if (VIEW_AS && idToken) req.viewAs = VIEW_AS;
       return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
         .then(function(r){ if (!r.ok) throw new Error('The Ergon server did not answer. Check your connection and try again.'); return r.json(); })
         .catch(function(ex){

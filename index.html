@@ -2927,7 +2927,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
 
   // Start: load Firebase, then either the kept sign-in or whatever needs no sign-in (public showrooms)
   Promise.all([import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app.js'), import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth.js')])
-    .then(function(m){ fb = m[1]; auth = fb.getAuth(m[0].initializeApp(FIREBASE_CONFIG)); return fb.setPersistence(auth, fb.browserLocalPersistence); })
+    .then(function(m){ fb = m[1]; auth = fb.initializeAuth(m[0].initializeApp(FIREBASE_CONFIG), { persistence: fb.browserLocalPersistence, popupRedirectResolver: fb.browserPopupRedirectResolver }); })  /* localStorage only: getAuth() + setPersistence() moved the kept sign-in to IndexedDB and back on each page load, which signed the other open suite tabs out */
     .then(function(){ return new Promise(function(res){ var first = true; fb.onAuthStateChanged(auth, function(u){
       if (first) { first = false; res(u); return; }
       // later changes come from other suite tabs: signed out there → signed out here

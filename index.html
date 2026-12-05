@@ -365,6 +365,20 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apx{max-width:560px;display:flex;flex-direction:column;gap:12px}
 .spot{position:relative;background:#121212;color:#F5F1E8;overflow:hidden;padding-bottom:0}
 /* the beams grow with the window, as the cards do, so the pool of light stays under the award names on wide screens */
+/* the lights come on one after another, then the side lights sweep slowly and the centre light breathes */
+.spbm .bm{transform-box:fill-box;transform-origin:50% 0;opacity:0;animation:spOn .9s ease-out forwards}
+.spbm .bm.l{animation:spOn .9s ease-out .15s forwards,spSweepL 5.5s ease-in-out 1.1s infinite alternate}
+.spbm .bm.r{animation:spOn .9s ease-out .3s forwards,spSweepR 6.5s ease-in-out 1.2s infinite alternate}
+.spbm .bm.c{animation:spOn 1.1s ease-out .55s forwards,spSwayC 8s ease-in-out 1.7s infinite alternate}
+.spbm .bm.pool{transform-origin:50% 50%;animation:spOn 1.1s ease-out .75s forwards,spDrift 8s ease-in-out 1.9s infinite alternate}
+@keyframes spOn{0%{opacity:0}30%{opacity:.6}40%{opacity:.25}100%{opacity:1}}
+@keyframes spSweepL{from{transform:rotate(-20deg);opacity:1}to{transform:rotate(22deg);opacity:1}}
+@keyframes spSweepR{from{transform:rotate(20deg);opacity:1}to{transform:rotate(-22deg);opacity:1}}
+@keyframes spSwayC{0%{transform:rotate(-4deg);opacity:1}50%{opacity:.55}100%{transform:rotate(4deg);opacity:1}}
+@keyframes spDrift{0%{transform:translateX(-14%);opacity:1}50%{opacity:.55}100%{transform:translateX(14%);opacity:1}}
+/* off screen (scrolled past), the lights stop */
+.spot.still .spbm .bm{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.spbm .bm,.spbm .bm.l,.spbm .bm.r,.spbm .bm.c,.spbm .bm.pool{animation:none;opacity:1}}
 .spbm{position:absolute;left:0;top:0;width:100%;height:max(470px,calc(190px + 27.2vw));z-index:0;pointer-events:none}
 .sptt{position:relative;z-index:1;text-align:center;padding-top:34px;padding-bottom:8px}
 .sptt h1{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:clamp(40px,5vw,60px);color:#F5F1E8;margin:0;line-height:1.05;letter-spacing:0}
@@ -1163,7 +1177,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         }).join('') + '</div>';
     }).join('');
   }
-  var SPBEAMS = '<svg class="spbm" viewBox="0 0 660 400" preserveAspectRatio="none" aria-hidden="true"><polygon points="300,0 360,0 480,355 180,355" fill="#FFF6DC" opacity="0.10"/><polygon points="316,0 344,0 425,355 235,355" fill="#FFF6DC" opacity="0.07"/><polygon points="70,0 105,0 225,355 20,355" fill="#FFF6DC" opacity="0.05"/><polygon points="555,0 590,0 640,355 435,355" fill="#FFF6DC" opacity="0.05"/><ellipse cx="330" cy="355" rx="160" ry="13" fill="#FFF6DC" opacity="0.08"/></svg>';
+  var SPBEAMS = '<svg class="spbm" viewBox="0 0 660 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".6" stop-color="#FFF6DC" stop-opacity=".85"/><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"/></linearGradient><linearGradient id="spFadeC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".75" stop-color="#FFF6DC" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6DC" stop-opacity=".25"/></linearGradient></defs><g class="bm c"><polygon points="300,0 360,0 480,355 180,355" fill="url(#spFadeC)" opacity="0.10"/><polygon points="316,0 344,0 425,355 235,355" fill="url(#spFadeC)" opacity="0.07"/></g><g class="bm l"><polygon points="70,0 105,0 250,420 -5,420" fill="url(#spFade)" opacity="0.06"/></g><g class="bm r"><polygon points="555,0 590,0 665,420 410,420" fill="url(#spFade)" opacity="0.06"/></g><g class="bm pool"><ellipse cx="330" cy="355" rx="160" ry="13" fill="#FFF6DC" opacity="0.08"/></g></svg>';
   function spotHTML(){
     var top = '<div class="spot" id="spot">' + SPBEAMS + '<div class="gut sptt"><div class="wrap"><h1>Spotlight</h1>';
     if (!SPOT) {
@@ -1181,7 +1195,12 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     setTimeout(function(){ st.innerHTML = spStage(spCur()); st.classList.remove('fd'); }, reduce ? 0 : 280);
     if (wl) wl.innerHTML = spWall();
   }
+  function spotLights(){
+    var el = $('spot'); if (!el || el.dataset.lights || !window.IntersectionObserver) return; el.dataset.lights = '1';
+    new IntersectionObserver(function(es){ el.classList.toggle('still', !es[0].isIntersecting); }).observe(el.querySelector('.spbm'));
+  }
   function spotStart(){
+    spotLights();
     clearTimeout(SPT); SPLEFT = 6000;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || spPinned() || spRot().length < 2 || !$('spot')) return;

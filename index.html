@@ -2899,7 +2899,16 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function enterApp(user){
     sbUser = user; PROFESSOR = null;
     return loadDB(user).then(function(){ showWall(false); try { render(); } catch (ex) { console.error('Ergon: page did not draw -', ex); } })
-      .catch(function(ex){ console.error('Ergon: sign-in stopped -', ex); sbUser = null; PROFESSOR = null; if (fb && auth) fb.signOut(auth); showWall(true); $('wall-error').textContent = ex.message || String(ex); });
+      .catch(function(ex){
+        console.error('Ergon: sign-in stopped -', ex);
+        sbUser = null; PROFESSOR = null;
+        // The sign-in is kept in localStorage and shared with every open tab of the suite, so signing out
+        // is this page's to do only when the sign-in itself was refused (401) or this account was (403).
+        // A gateway that could not answer is its own trouble: on 2026-12-05 a blocked API key made it
+        // answer 401 to everything, and opening one app signed every other suite tab out.
+        if (fb && auth && ex && (ex.status === 401 || ex.status === 403)) fb.signOut(auth);
+        showWall(true); $('wall-error').textContent = ex.message || String(ex);
+      });
   }
   $('wall-google').addEventListener('click', function(){
     var btn = $('wall-google'), err = $('wall-error');

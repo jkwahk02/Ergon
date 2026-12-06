@@ -1217,9 +1217,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       : 'ranked by ' + (by === 'visitors' ? unit : by === 'vv' ? 'verified visitors' : crit ? short(gOf(by).name) : 'the committee');
     (function(){
       var keyOf = function(id){ var b = r.booths.filter(function(x){ return +x.boothId === +id; })[0]; return b ? b.key : null; };
+      var cw0 = function(s){ return Math.max(64, Math.ceil(String(s).length * 8.2) + 14) + 'px '; };   // wide enough for its header, uppercase and spaced (user, 12-06)
       var PJ = d.pass_fail ? (d.judges || []) : [];   // pass/fail: a column per judge, then the outcome (user, 12-06)
-      var pjcols = PJ.map(function(){ return '64px '; }).join('');
-      var jcols = jur ? G.map(function(){ return J.map(function(){ return '64px '; }).join('') + '64px '; }).join('') : '';
+      var pjcols = PJ.map(function(j){ return cw0(first(j.name)); }).join('');
+      var jcols = jur ? G.map(function(){ return J.map(function(j){ return cw0(first(j.name)); }).join('') + cw0(crit ? 'Total' : 'Committee'); }).join('') : '';
       var lead = (ranked ? 1 : 0) + 1 + (ranked ? 1 : 0) + (vis ? 1 : 0) + (vv ? 1 : 0);
       var cols = 'grid-template-columns:' + (ranked ? '24px ' : '') + 'minmax(160px,280px) ' + (ranked ? 'minmax(200px,1fr) ' : '') + (vis ? '84px ' : '') + (vv ? '72px ' : '') + jcols + pjcols + (d.pass_fail ? '110px ' : '') + (rb ? '120px ' : '') + (likes ? '56px ' : '') + (notes ? '56px' : '');   // the bar takes the room left over (user, 12-04)
       var grp = crit ? '<li class="hd grp" style="' + cols + '">' + new Array(lead + 1).join('<span></span>') + G.map(function(g, k){ return '<span class="g' + (k ? '' : '') + ' gs" style="grid-column:span ' + (J.length + 1) + '" title="' + esc(g.name) + '">' + esc(short(g.name)) + '</span>'; }).join('') + '</li>' : '';
@@ -2001,6 +2002,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var el = $('apx'); if (!el || !AP) return;
     var d = AP.d, s = AP.s, open = d.state === 'On stage', h = '';
     if (d.host && !d.committee) h += '<p class="apmsg">You host this showroom, so you see the results instead of appraising.' + (d.method !== 'none' ? ' This booth has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far.' : '') + '</p>';
+    else if (d.own && document.querySelector('.apone #apx')) {}   // the band above already says it, full width (user, 12-06)
     else if (d.own) h += '<p class="apmsg">This is your team’s booth, so you cannot appraise it.' + (d.method !== 'none' ? ' It has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far. Only your team and the host see this.' : '') + (d.cheers_on ? ' Notes from visitors appear below, without names.' : '') + '</p>';
     else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !(d.host && !d.committee) ? ' You can still leave a note.' : '') : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     else if (d.method === 'vote') {
@@ -2653,7 +2655,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<button type="button" class="ex" data-x="' + what + ':1" data-ask="' + w + ' “' + esc(name) + '”?" aria-label="' + w + ' ' + esc(name) + '">×</button></div>';
   }
   function pieceValues(p){ return { title: p.name, url: p.url, note: p.noteText || '' }; }
-  function canEditBooth(r, b){ return r.db && !!b.studioId && signedIn() && roleIn(r) === 'host'; }
+  // the host, or the booth's own team while it has not withdrawn (user, 12-06): they add their pieces here
+  function canEditBooth(r, b){ var me = PROFESSOR && String(PROFESSOR.email || '').toLowerCase(); return r.db && !!b.studioId && signedIn() && (roleIn(r) === 'host' || (!b.withdrawn && !!me && (b.exhibitorEmails || []).indexOf(me) >= 0)); }
   function editBtn(scope){ var on = editing.scope === scope; return '<button type="button" class="hadd edit" data-edit="' + scope + '" aria-pressed="' + on + '">' + (on ? 'Done' : 'Edit') + '</button>'; }
   var ADDTEXT = { piece: 'Add a piece by link', booth: 'Add a booth', showroom: 'Open a showroom', studio: 'Open a studio' };
   function plusTile(kind, target){

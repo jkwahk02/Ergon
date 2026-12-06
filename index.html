@@ -378,7 +378,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .amc:has(input:checked){background:var(--c);border-color:var(--c)}.amc:has(input:checked) i{border-color:#FFFFFF;background:#FFFFFF;box-shadow:inset 0 0 0 3px var(--c)}
 .amc:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .amc.na{background:none;border-style:dashed;color:var(--muted);cursor:default;font-size:12px}
-.amk{display:flex;align-items:center;min-width:0}.addcard .amn{display:none;flex-direction:row;align-items:center;gap:5px;font-size:12px;color:var(--c);min-width:0}.addcard .amn input{width:100%;min-width:0;max-width:64px;min-height:34px;padding:0 6px;font-size:13px}
+.amk{display:flex;align-items:center;min-width:0}.addcard .amn{display:none;flex-direction:row;align-items:center;gap:5px;font-size:12px;color:var(--c);min-width:0}.addcard .amn input{flex:none;width:52px;min-height:34px;padding:0 6px;font-size:13px}.amn span{line-height:1.2}
 .amdash{color:var(--muted)}
 .addcard .amr:has(input[value=vote]:checked) .amn.v,.addcard .amr:has(input[value=invest]:checked) .amn.i{display:flex}
 .amr:has(input[value=vote]:checked) .amdash,.amr:has(input[value=invest]:checked) .amdash{display:none}
@@ -2540,9 +2540,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   // (the committee using the class's method) open here as the same thing and are stored the new way when saved.
   var MCOLS = [['off', 'Off'], ['passfail', 'Pass/fail'], ['vote', 'Vote'], ['invest', 'Invest']];
   function uiOf(v){
-    if (v.cm) return { cm: v.cm, km: v.km || 'off', cv: v.cv || '3', cb: v.cb || '1000', kv: v.kv || '2', kp: v.kp || '10', criteria: v.kc === false ? '' : v.criteria || '', vm: v.vm || 'off', vn: v.vn || '1' };   // a draft, as typed
+    if (v.cm) return { cm: v.cm, km: v.km || 'off', cv: v.cv || '3', cb: v.cb || '10', kv: v.kv || '2', kp: v.kp || '10', criteria: v.kc === false ? '' : v.criteria || '', vm: v.vm || 'off', vn: v.vn || '1' };   // a draft, as typed
     var who = v.who || 'visitors', m = v.method, pts = +v.points || 0, act = m === 'vote' || m === 'invest';
-    var u = { cm: 'off', km: 'off', cv: v.votes || '3', cb: v.budget || '1000', kv: '2', kp: '10', criteria: v.criteria || '', vm: +v.vv ? 'vote' : 'off', vn: +v.vv ? String(v.vv) : '1' };
+    var u = { cm: 'off', km: 'off', cv: v.votes || '3', cb: String(Math.max(1, Math.round((+v.budget || 1000) / 100))),   // the class's coins as ERGON 100 bills (user, 12-07)
+      kv: '2', kp: '10', criteria: v.criteria || '', vm: +v.vv ? 'vote' : 'off', vn: +v.vv ? String(v.vv) : '1' };
     if (who === 'host' && !pts && !v.pf) { u.km = act ? m : 'off'; if (m === 'vote') u.kv = v.votes; if (m === 'invest') u.kp = v.budget; return u; }
     if (who === 'both' && !pts && !v.pf && act) { u.cm = m; u.km = m; u.kv = v.votes; u.kp = v.budget; return u; }
     if (act) u.cm = m;
@@ -2553,12 +2554,12 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function fromUi(f){
     var g = function(n, d){ return f[n] ? (f[n].value || d) : d; }, pick = function(n){ var x = f.querySelector('input[name="' + n + '"]:checked'); return x ? x.value : 'off'; };
     var cm = pick('cm'), km = pick('km'), vm = pick('vm');
-    var v = { method: cm === 'off' ? 'none' : cm, votes: g('cv', '3').trim(), budget: g('cb', '1000').trim(), who: 'visitors', points: '', criteria: '', pf: km === 'passfail', kmethod: '', vv: vm === 'vote' ? g('vn', '').trim() : '', jury: f.jury ? f.jury.value : '', _bad: '' };
+    var v = { method: cm === 'off' ? 'none' : cm, votes: g('cv', '3').trim(), budget: String(Math.round(+g('cb', '10') || 0) * 100), who: 'visitors', points: '', criteria: '', pf: km === 'passfail', kmethod: '', vv: vm === 'vote' ? g('vn', '').trim() : '', jury: f.jury ? f.jury.value : '', _bad: '' };
     if (vm === 'vote' && !v.vv) v._bad = 'Give each verified visitor a number of votes.';
     if (km !== 'off' && !v.jury) v._bad = 'Add at least one judge to the committee, or switch its row off.';
     if (km === 'vote' || km === 'invest') {
       v.points = (km === 'vote' ? g('kv', '') : g('kp', '')).trim(); v.kmethod = km === 'vote' ? 'vote' : '';
-      if (!v.points) v._bad = km === 'vote' ? 'Give each judge a number of votes.' : 'Give each judge a number of points.';
+      if (!v.points) v._bad = km === 'vote' ? 'Give each judge a number of votes.' : 'Give each judge a number of 100 Ergon Dollar bills.';
       if (f.kc && f.kc.checked) { v.criteria = critLines(f.criteria.value).join('\n'); if (!v.criteria) v._bad = v._bad || 'Add a criterion, or untick Appraise by criteria.'; }
     }
     return v;
@@ -2575,9 +2576,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '<fieldset class="apm"><legend>Appraisal</legend><div class="amx">' +
       '<div class="amh"><span></span>' + MCOLS.map(function(c){ return '<span>' + c[1] + '</span>'; }).join('') + '<span>Each gets</span></div>' +
       row('cls', 'cm', 'Exhibitors & class', AP_ROOM && AP_ROOM.offeringId != null ? 'The teams and the course roster' : 'The teams', u.cm,
-        num('v', 'cv', u.cv, 'votes', 'min="1" max="20"') + num('i', 'cb', u.cb, 'coins', 'min="10" step="10"')) +
+        num('v', 'cv', u.cv, 'votes', 'min="1" max="20"') + num('i', 'cb', u.cb, '× 100 Ergon Dollars', 'min="1" max="100" step="1"')) +
       row('kom', 'km', 'The committee', 'The judges you name', u.km,
-        num('v', 'kv', u.kv, 'votes', 'min="1" max="20"') + num('i', 'kp', u.kp, 'points', 'min="1" max="1000"'),
+        num('v', 'kv', u.kv, 'votes', 'min="1" max="20"') + num('i', 'kp', u.kp, '× 100 Ergon Dollars', 'min="1" max="100"'),
         juryLine(v) + '<div class="amcr"><label class="apc"><input name="kc" type="checkbox"' + (u.criteria ? ' checked' : '') + '> Appraise by criteria</label>' +
           '<label class="amct">One per line, up to 6. Each judge gets the number above in each criterion.<textarea name="criteria" rows="3" placeholder="Innovative Research Award">' + esc(u.criteria) + '</textarea></label></div>') +
       row('vis', 'vm', 'Verified visitors', 'Anyone signed in', u.vm, num('v', 'vn', u.vn, 'votes', 'min="1" max="20"')) +
@@ -2624,7 +2625,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (v._bad) return v._bad;
     if (v.vv && !(/^\d+$/.test(v.vv) && +v.vv >= 1 && +v.vv <= 20)) return 'Votes per verified visitor must be 1 to 20.';
     if (v.method === 'vote' && !(+v.votes >= 1 && +v.votes <= 20)) return 'Votes per person must be 1 to 20.';
-    if (v.method === 'invest' && !(+v.budget >= 10)) return 'The budget must be at least 10 coins.';
+    if (v.method === 'invest' && !(+v.budget >= 100)) return 'Give each at least one 100 Ergon Dollar bill.';
     if (v.points && v.kmethod === 'vote' && !(/^\d+$/.test(v.points) && +v.points >= 1 && +v.points <= 20)) return 'Votes per judge must be 1 to 20.';
     if (v.points && !(/^\d+$/.test(v.points) && +v.points >= 1 && +v.points <= 1000)) return 'Points per judge must be a whole number from 1 to 1,000.';
     var cl = critLines(v.criteria);

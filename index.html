@@ -280,6 +280,7 @@ h2{margin:0;font-weight:500;font-size:15px}
 .tile .one img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
 .tile .one .play{width:44px;height:44px;margin:-22px 0 0 -22px}
 .tile .row{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}
+.tile .tlk{display:flex;gap:10px;flex:none;white-space:nowrap}.tile .tlk:empty{display:none}.tile .tlk span{display:inline-flex;align-items:center;gap:3px}.tile .tlk svg{vertical-align:-2px}.tile .tlk .on{color:#C2410C}
 .tile .t{display:block;margin-top:4px;font-size:17px;font-weight:500;line-height:1.3}
 .tile .s{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 .seal{flex:none;display:block}
@@ -1284,6 +1285,20 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       });
     }).catch(function(){});
   }
+  // likes and notes on the booth thumbnails (user, 12-06): the counts when the gateway shows them (the host always;
+  // others at once where no votes or coins are in play, else once the session is over); until then only my own
+  var NOTE_ICO = '<svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+  function loadCounts(s){
+    if (!s || !s.id || !s.ap || !s.ap.cheers || !signedIn() || !document.querySelector('[data-tlk]')) return;
+    rpc('ergon_booth_counts', { p_session_id: s.id }).then(function(d){
+      document.querySelectorAll('[data-tlk]').forEach(function(el){
+        var x = d.booths[el.getAttribute('data-tlk')]; if (!x) { el.innerHTML = ''; return; }
+        var lk = d.shown ? '<span class="' + (x.liked ? 'on' : '') + '" title="' + plural(x.likes, 'like') + (x.liked ? ', yours among them' : '') + '">♥ ' + x.likes + '</span>' : x.liked ? '<span class="on" title="You liked this booth; counts show when ' + esc(s.name) + ' is over">♥</span>' : '';
+        var nt = d.shown ? '<span title="' + plural(x.notes, 'note') + '">' + NOTE_ICO + ' ' + x.notes + '</span>' : x.mine ? '<span title="Your notes; counts show when ' + esc(s.name) + ' is over">' + NOTE_ICO + ' ' + x.mine + '</span>' : '';
+        el.innerHTML = lk + nt;
+      });
+    }).catch(function(){});
+  }
   function fillBoothAwards(){
     fillCerts();
     if (!document.querySelector('[data-taw]') || !signedIn()) return;
@@ -1582,7 +1597,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function drawMine(){
     if (!MY || !$('apw')) return;
     var d = MY.d, s = MY.s, open = d.state === 'On stage', h = '', left = d.method === 'invest' ? d.budget - d.used : d.votes - d.used;
-    if (d.state === 'Past') h += '<p>Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !d.host ? ' You can still leave a note.' : '') + '</p>';
+    if (d.state === 'Past') h += '<p>Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !(d.host && !d.committee) ? ' You can still leave a note.' : '') + '</p>';
     DOCK.cur = { s: s, d: d, one: MY.one }; dockDraw();
     // before the stage nothing is said here (user, 12-06): the wallet shows the pocket, closed, and a button pressed asks to come back
     if (!open) {}
@@ -1750,7 +1765,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var scoring = (d.method === 'vote' || d.method === 'invest') && !d.points, lock = scoring && d.can_score === false && !d.host;
     var liked = (d.liked || []).some(function(x){ return +x === +id; });
     // likes are open to every visitor (12-06), beside the ballots and coins
-    var likeBtn = !d.host && d.cheers_on && d.method !== 'like' ? '<button type="button" class="apsm heart' + (liked ? ' on' : '') + '" data-apl="' + id + ':' + (liked ? 0 : 1) + '" aria-pressed="' + liked + '"' + (open ? '' : ' disabled') + '>' + heartSvg(liked) + (liked ? 'Liked' : 'Like') + '</button>' : '';
+    var likeBtn = !(d.host && !d.committee) && d.cheers_on && d.method !== 'like' ? '<button type="button" class="apsm heart' + (liked ? ' on' : '') + '" data-apl="' + id + ':' + (liked ? 0 : 1) + '" aria-pressed="' + liked + '"' + (open ? '' : ' disabled') + '>' + heartSvg(liked) + (liked ? 'Liked' : 'Like') + '</button>' : '';
     if (d.method === 'none' && likeBtn) h += '<div class="aprow">' + likeBtn + '</div>';
     else if (lock) h += '<p class="aplock">' + (d.method === 'vote' ? 'Votes' : 'Coins') + ' here are for the class and the invited committee.' + (d.cheers_on ? ' You can like and cheer.' : '') + '</p>' + (likeBtn ? '<div class="aprow">' + likeBtn + '</div>' : '');
     else if (d.method === 'vote' && d.awards) h += d.awards.map(function(a, k){
@@ -1854,7 +1869,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var ses = current && current.board ? current.board.s : null;
     if (!x) return '<div class="bbwait"><small>Cheer board</small><b>' + (ses && stateOf(ses) !== 'On stage' && stateOf(ses) !== 'Past' ? 'Notes open on ' + esc(ses.name) + ', ' + esc(ses.when) : '…') + '</b></div>';
     var d = x.d, open = d.state === 'On stage', team = !!(d.own === true || (MY && MY.one && myOwn && MY.d.own && MY.d.own.some(function(o){ return +o.booth_id === +id; }))), host = !!d.host;
-    var notes = x.notes.slice().reverse(), canAdd = (open || d.state === 'Past') && d.cheers_on && !team && !host;
+    var notes = x.notes.slice().reverse(), canAdd = (open || d.state === 'Past') && d.cheers_on && !team && !(host && !d.committee);   // a host on the committee leaves notes too (12-06)
     if (!open && !canAdd && !notes.length) return '<div class="bbwait"><small>Cheer board</small><b>' + (d.state === 'Past' ? 'No notes were left' : 'Notes open on ' + esc(ses ? ses.name : 'Demo Day') + (ses ? ', ' + esc(ses.when) : '')) + '</b></div>';
     var shown = BBALL === +id ? notes : notes.slice(0, canAdd ? 5 : 6), more = notes.length - shown.length;
     var stamp = MY && +MY.one === +id && MY.d.method === 'vote' && myGift(id) ? '<span class="bbstamp' + (JUST === +id ? ' fresh' : '') + '" aria-label="You voted for this booth">VOTED</span>' : '';
@@ -1891,7 +1906,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var d = AP.d, s = AP.s, open = d.state === 'On stage', h = '';
     if (d.host && !d.committee) h += '<p class="apmsg">You host this showroom, so you see the results instead of appraising.' + (d.method !== 'none' ? ' This booth has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far.' : '') + '</p>';
     else if (d.own) h += '<p class="apmsg">This is your team’s booth, so you cannot appraise it.' + (d.method !== 'none' ? ' It has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far. Only your team and the host see this.' : '') + (d.cheers_on ? ' Notes from visitors appear below, without names.' : '') + '</p>';
-    else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !d.host ? ' You can still leave a note.' : '') : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
+    else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !(d.host && !d.committee) ? ' You can still leave a note.' : '') : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     else if (d.method === 'vote') {
       var left = d.votes - d.used;
       h += '<button type="button" class="apbtn' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '"' + (!d.mine && left <= 0 ? ' disabled' : '') + '>' + (d.mine ? 'Your stamp · take it back' : 'Stamp this booth') + '</button>' +
@@ -1906,7 +1921,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       h += '<button type="button" class="apbtn heart' + (d.mine ? ' on' : '') + '" data-ap="' + (d.mine ? 0 : 1) + '" aria-pressed="' + !!d.mine + '"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="' + (d.mine ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>' + (d.mine ? 'Liked' : 'Like') + '</button>';
     }
     if (d.cheers_on) {
-      if ((open || d.state === 'Past') && !d.own && !d.host) h += '<form class="apcheer"><label>Leave a cheer for ' + esc(AP.b.label) + '<textarea name="body" rows="2" maxlength="300" placeholder="What did you like? A short note for the team."></textarea></label><span class="ab"><button type="submit" class="go">Send cheer</button></span><p class="am" role="status" aria-live="polite"></p></form>';
+      if ((open || d.state === 'Past') && !d.own && !(d.host && !d.committee)) h += '<form class="apcheer"><label>Leave a cheer for ' + esc(AP.b.label) + '<textarea name="body" rows="2" maxlength="300" placeholder="What did you like? A short note for the team."></textarea></label><span class="ab"><button type="submit" class="go">Send cheer</button></span><p class="am" role="status" aria-live="polite"></p></form>';
       h += '<p class="aplbl">' + plural(d.cheers.length, 'note') + (d.host ? ' · names show only to you' : ' · from visitors, without names') + '</p><ul class="apnotes plain">' + d.cheers.map(function(c){
         return '<li' + (c.hidden ? ' class="gone"' : '') + ' style="border-left-color:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small><span>' + esc(c.mine ? 'You' : c.who || 'A visitor') + (noteDay(c.at) ? ' · ' + noteDay(c.at) : '') + (c.late ? ' · after the show' : '') + (c.hidden ? ' · hidden' : '') + '</span>' +
           (d.host ? '<button type="button" class="hadd" data-aphide="' + c.id + ':' + (c.hidden ? 0 : 1) + '">' + (c.hidden ? 'Show' : 'Hide') + '</button>' : '') + '</small></li>';
@@ -2319,9 +2334,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         var ps = editingRoom ? b.pieces : piecesIn(b, sel), n = ps.length, bs = b.from ? boothState(r, b) : null;
         var dim = sel && !n && !editingRoom;   // the host sees every booth; one with nothing for this session is dimmed
         return (my ? '<div class="aptl">' : '') + '<a class="tile' + (dim ? ' dim' : '') + (b.withdrawn ? ' wd' : '') + '" href="#b/' + b.key + '">' + mosaic(ps.map(visual)) +
-          '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + ' · ' + plural(n, 'piece') + (b.withdrawn ? '<i class="wdtag">Withdrawn</i>' : '') + '</span></span><span class="t">' + esc(b.name) + '</span><span class="taw" data-taw="' + b.boothId + '"></span><span class="tcert" data-tcert="' + b.boothId + '"></span>' +
+          '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + ' · ' + plural(n, 'piece') + (b.withdrawn ? '<i class="wdtag">Withdrawn</i>' : '') + '</span><span class="tlk" data-tlk="' + b.boothId + '"></span></span><span class="t">' + esc(b.name) + '</span><span class="taw" data-taw="' + b.boothId + '"></span><span class="tcert" data-tcert="' + b.boothId + '"></span>' +
           '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : sel ? 'No work for ' + esc(sel.name) : 'No work yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
-      }), sessPanel: sessPanelHTML(r, s), apTop: my ? walletHTML(r, s) : '', apHTML: apResultsHTML(r, s) + awardsHTML(r, s), apLoad: function(){ if (my) loadMine(r, s); if (host) { loadResults(r, s); loadAwards(r, s); } } };
+      }), sessPanel: sessPanelHTML(r, s), apTop: my ? walletHTML(r, s) : '', apHTML: apResultsHTML(r, s) + awardsHTML(r, s), apLoad: function(){ loadCounts(s); if (my) loadMine(r, s); if (host) { loadResults(r, s); loadAwards(r, s); } } };
   }
   // the showroom page in Edit: an x on each booth and a + card at the end
   function editShowroomTiles(r, cfg){

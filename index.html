@@ -536,7 +536,10 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apctl{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .apctl:empty{display:none}
 .appf .apsm.pf-pass.on{background:#1F5F4A;border-color:#1F5F4A;color:#FFFFFF}.appf .apsm.pf-fail.on{background:#9F1D1D;border-color:#9F1D1D;color:#FFFFFF}
-.pfc{display:flex;align-items:baseline;gap:6px}.pfc b{font-weight:600}.pfc b.pf-pass{color:#1F5F4A}.pfc b.pf-fail{color:#9F1D1D}.pfc b.pf-tie{color:var(--muted)}.pfc small{color:var(--muted)}
+.pfc{display:flex;align-items:baseline;gap:6px}.pfc b{font-weight:600}.pfc b.pf-pass{color:#1F5F4A}.pfc b.pf-fail{color:#9F1D1D}.pfc b.pf-tie,.pfc b.pf-wd{color:var(--muted)}
+.wdtag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid currentColor;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);vertical-align:1px}
+.tile.wd{opacity:.6}
+.wdb{margin-top:6px;min-height:30px;padding:0 10px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:12px;cursor:pointer}.pfc small{color:var(--muted)}
 .apslot{min-height:32px;border:1px dashed var(--line);display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--muted);font-size:12px}
 .apslot{min-height:58px}
 .apjar{position:relative;height:18px;background:var(--tile);border:1px solid var(--line)}
@@ -973,7 +976,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       .sort(function(a, b){ return a.sort_order - b.sort_order; }).map(function(b){
         var ex = (b.ergon_booth_exhibitors || []).map(function(x){ return x.email; });
         var ps = (b.ergon_booth_entries || []).filter(function(e){ return !e.withdrawn_at && e.ergon_pieces; }).map(function(e){ var x = pieceOf(e.ergon_pieces); x.entryId = e.entry_id; x.sessionId = e.session_id == null ? null : String(e.session_id); return x; });
-        return { key: 'b' + b.booth_id, boothId: b.booth_id, studioId: b.studio_id, hidden: !!b.hidden, label: b.label, name: b.title, prog: b.summary || '', exhibitorEmails: ex,
+        return { key: 'b' + b.booth_id, boothId: b.booth_id, studioId: b.studio_id, hidden: !!b.hidden, withdrawn: b.status === 'withdrawn', label: b.label, name: b.title, prog: b.summary || '', exhibitorEmails: ex,
           people: [['Exhibitors', (PEOPLE[String(b.booth_id)] || []).length ? PEOPLE[String(b.booth_id)].join(', ') : ex.length ? plural(ex.length, 'person') : 'Not assigned yet']], pieces: ps,
           when: b.from_on ? whenOf(b.from_on, b.to_on) : '', from: b.from_on ? d(b.from_on) : null, to: b.from_on ? dayAfter(b.to_on || b.from_on) : null };
       });
@@ -1206,6 +1209,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   // the committee's pass/fail for one booth: the outcome, the count, and who marked what (on hover)
   function pfCell(pf, judges){
+    if (pf && pf.result === 'withdrawn') return '<span class="pfc" data-l="Pass / fail"><b class="pf-wd">Withdrawn</b></span>';
     if (!pf || !pf.result) return '<span class="pfc" data-l="Pass / fail"><small>No marks yet</small></span>';
     var nm = {}; (judges || []).forEach(function(j){ nm[j.email] = j.name; });
     var who = Object.keys(pf.by || {}).map(function(e){ return (nm[e] || e.split('@')[0]) + ': ' + pf.by[e]; }).join(', ');
@@ -1376,7 +1380,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   function drawAwards(){
     var el = $('apaw'); if (!el || !AW) return;
-    var d = AW.d, r = AW.r, booths = r.booths.filter(function(b){ return !b.hidden; });
+    var d = AW.d, r = AW.r, booths = r.booths.filter(function(b){ return !b.hidden && !b.withdrawn; });
     var title = function(id){ var b = booths.filter(function(x){ return +x.boothId === +id; })[0]; return b ? b.name || b.label : ''; };
     var fav = !d.counted ? 'No audience count in this session' : d.favorite.length ? d.favorite.map(title).join(' · ') + (d.state === 'Past' ? '' : ' (so far)') : 'Decided by the count once votes come in';
     var eb = $('awedit'); if (eb) { eb.hidden = false; eb.textContent = AW.editing ? 'Cancel' : 'Edit'; eb.setAttribute('aria-pressed', String(!!AW.editing)); }
@@ -1419,7 +1423,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   document.addEventListener('change', function(e){
     var t = e.target; if (!AW || !t.hasAttribute) return;
     var back = function(sel){ drawAwards(); var x = document.querySelector(sel); if (x) x.focus(); };
-    if (t.hasAttribute('data-awcall')) { AW.comp = t.checked ? AW.r.booths.filter(function(b){ return !b.hidden; }).map(function(b){ return +b.boothId; }) : []; back('[data-awcall]'); return; }
+    if (t.hasAttribute('data-awcall')) { AW.comp = t.checked ? AW.r.booths.filter(function(b){ return !b.hidden && !b.withdrawn; }).map(function(b){ return +b.boothId; }) : []; back('[data-awcall]'); return; }
     if (t.hasAttribute('data-awc')) { var id = +t.getAttribute('data-awc'); AW.comp = AW.comp.filter(function(x){ return x !== id; }); if (t.checked) AW.comp.push(id); back('[data-awc="' + id + '"]'); }
   });
   document.addEventListener('click', function(e){
@@ -1680,6 +1684,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function heartSvg(on){ return '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'; }
   // before the stage (user, 12-06): the buttons show as they will be; pressing one asks you to come back once it is on stage
   function ctlHTML(id, open, left){
+    var wb = MY && MY.r && MY.r.booths.filter(function(x){ return +x.boothId === +id; })[0];
+    if (wb && wb.withdrawn) return MY.one ? '<span class="apown">This team has withdrawn</span>' : '';
     if (!MY.one && !myOwn(id)) return tileMarks(id);   // on the showroom page a tile shows only what you gave it (user, 12-06)
     var st = MY.d.state;
     if (open || st === 'Past' || st === 'Draft') return ctlNow(id, open, left);
@@ -2278,8 +2284,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       tiles: r.booths.filter(function(b){ return editingRoom || (!b.hidden && (!sel || host || piecesIn(b, sel).length)); }) /* the host sees every booth; others see the booths that sent work for this session */.map(function(b){
         var ps = editingRoom ? b.pieces : piecesIn(b, sel), n = ps.length, bs = b.from ? boothState(r, b) : null;
         var dim = sel && !n && !editingRoom;   // the host sees every booth; one with nothing for this session is dimmed
-        return (my ? '<div class="aptl">' : '') + '<a class="tile' + (dim ? ' dim' : '') + '" href="#b/' + b.key + '">' + mosaic(ps.map(visual)) +
-          '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + ' · ' + plural(n, 'piece') + '</span></span><span class="t">' + esc(b.name) + '</span><span class="taw" data-taw="' + b.boothId + '"></span><span class="tcert" data-tcert="' + b.boothId + '"></span>' +
+        return (my ? '<div class="aptl">' : '') + '<a class="tile' + (dim ? ' dim' : '') + (b.withdrawn ? ' wd' : '') + '" href="#b/' + b.key + '">' + mosaic(ps.map(visual)) +
+          '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + ' · ' + plural(n, 'piece') + (b.withdrawn ? '<i class="wdtag">Withdrawn</i>' : '') + '</span></span><span class="t">' + esc(b.name) + '</span><span class="taw" data-taw="' + b.boothId + '"></span><span class="tcert" data-tcert="' + b.boothId + '"></span>' +
           '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : sel ? 'No work for ' + esc(sel.name) : 'No work yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
       }), sessPanel: sessPanelHTML(r, s), apTop: my ? walletHTML(r, s) : '', apHTML: apResultsHTML(r, s) + awardsHTML(r, s), apLoad: function(){ if (my) loadMine(r, s); if (host) { loadResults(r, s); loadAwards(r, s); } } };
   }
@@ -2287,7 +2293,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function editShowroomTiles(r, cfg){
     if (editing.scope !== 's:' + r.key) return cfg;
     cfg.tiles = r.booths.map(function(b){
-      return itemCard('<div class="tile">' + mosaic(b.pieces.map(visual)) + '</div>', 'booth:' + b.boothId, { title: b.name, note: b.prog }, boothTitle(b), b.hidden);
+      var wdb = b.hidden ? '' : '<button type="button" class="wdb" data-wd="' + b.boothId + ':' + (b.withdrawn ? '0' : '1') + '"' + (b.withdrawn ? '' : ' data-ask="Mark ' + esc(b.label) + ' as withdrawn? Its pass/fail marks and completions are removed, and nobody can appraise it."') + '>' + (b.withdrawn ? 'Withdrawn · take back' : 'Mark as withdrawn') + '</button>';
+      return itemCard('<div class="tile' + (b.withdrawn ? ' wd' : '') + '">' + mosaic(b.pieces.map(visual)) + '</div>', 'booth:' + b.boothId, { title: b.name, note: b.prog }, boothTitle(b), b.hidden).replace(/<\/div>$/, wdb + '</div>');
     }).concat([plusTile('booth', r.key)]);
     cfg.emptyAct = ''; return cfg;
   }
@@ -2642,6 +2649,14 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       .then(function(){ done(); toast(calls.length === 1 ? 'Saved' : calls.length + ' changes saved'); return loadDB(); }).then(rerender)
       .catch(function(ex){ toast(ex.message); btn.disabled = false; btn.textContent = 'Done'; });
   }
+  document.addEventListener('click', function(e){   // a team that has withdrawn (user, 12-06)
+    var w = e.target.closest ? e.target.closest('[data-wd]') : null; if (!w) return;
+    if (w.hasAttribute('data-ask') && !confirm(w.getAttribute('data-ask'))) return;
+    var v = w.getAttribute('data-wd').split(':'); w.disabled = true;
+    rpc('ergon_set_booth_status', { p_booth_id: +v[0], p_status: v[1] === '1' ? 'withdrawn' : null })
+      .then(afterEdit(v[1] === '1' ? 'Marked as withdrawn' : 'No longer withdrawn')).then(rerender)
+      .catch(function(ex){ w.disabled = false; toast(ex.message); });
+  });
   document.addEventListener('click', function(e){
     var t = e.target.closest ? e.target.closest('[data-edit],[data-x],[data-add-open],[data-add-cancel]') : null; if (!t) return;
     if (t.hasAttribute('data-edit')) { var k = t.getAttribute('data-edit');

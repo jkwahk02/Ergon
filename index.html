@@ -3346,7 +3346,11 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   function loadShare(r){
     SH.list = null; drawShareList();
-    return rpc('ergon_share_list', { p_showroom_id: r.showroomId }).then(function(d){ if (invRoom !== r) return; SH.list = d;
+    return rpc('ergon_share_list', { p_showroom_id: r.showroomId }).then(function(d){ if (invRoom !== r) return;
+        // a student on a team already has access as an exhibitor (user, 12-07): they are counted in the Teams row, not listed to invite
+        var ex = {}; (r.booths || []).forEach(function(b){ (b.exhibitorEmails || []).forEach(function(e){ ex[String(e).toLowerCase()] = 1; }); });
+        d.people = d.people.filter(function(p){ return p.me || p.role === 'host' || p.role === 'committee' || !ex[String(p.email).toLowerCase()]; });
+        SH.list = d;
         if (!SH.picked) { SH.picked = true; SH.sel = d.people.filter(function(p){ return !p.me && !p.invited_at; }).map(function(p){ return p.email; }); }
         SH.sel = SH.sel.filter(function(e){ return d.people.some(function(p){ return p.email === e; }); }); drawShareList(); })
       .catch(function(ex){ if ($('sh-list')) $('sh-list').innerHTML = '<li class="sh-load">' + esc(ex.message) + '</li>'; });

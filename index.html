@@ -718,6 +718,10 @@ dialog.inv{max-height:calc(100vh - 32px);overflow:auto}
 .sh-fixed{font-size:13px;color:var(--muted);padding-right:44px}
 .sh-load{color:var(--muted);font-size:14px}
 .sh-gen{display:flex;flex-direction:column;gap:6px}
+.sugg{position:absolute;z-index:30;margin:2px 0 0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:280px;overflow-y:auto;min-width:260px}
+.sugg li{display:flex;align-items:baseline;gap:8px;padding:7px 12px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.sugg li b{font-weight:500;flex:none}.sugg li small{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.sugg li.on,.sugg li:hover{background:color-mix(in srgb,var(--fg) 7%,var(--bg))}
 .sh-gen label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);cursor:pointer}
 .sh-gen label:has(input:checked){border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
 .sh-gen label:has(input:disabled){opacity:.45;cursor:default}
@@ -868,7 +872,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       <h3 class="lbl">Send invitation</h3>
       <p class="sh-hint">People with access. Adding someone sends nothing; send the invitation when everything is ready. Each session’s committee is set in its Appraisal.</p>
       <ul class="sh-list" id="sh-list"><li class="sh-load">Loading…</li></ul>
-      <div class="sh-add"><div class="sh-chips" id="sh-chips"><input id="sh-in" list="sh-dl" autocomplete="off" placeholder="Add people by name, @taejae.ac.kr or @gmail.com" aria-describedby="sh-rolehint"></div>
+      <div class="sh-add"><div class="sh-chips" id="sh-chips"><input id="sh-in" data-sugg="1" autocomplete="off" placeholder="Add people by name, @taejae.ac.kr or @gmail.com" aria-describedby="sh-rolehint"></div>
         <select id="sh-role" aria-label="Role for the people you add"><option value="visitor">Visitor</option><option value="host">Co-host</option></select>
         <button type="button" data-inv="share" id="sh-addb" disabled>Add</button></div>
       <datalist id="sh-dl"></datalist>
@@ -2447,7 +2451,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var me = PROFESSOR && PROFESSOR.email, nm = r.juryNames || {}, j = String(v.jury || '').split(',').filter(Boolean);
     var chips = j.map(function(e){ var n = e === me ? 'You' : nm[e] || shName(e) || e; return '<span class="amjc" title="' + esc(e) + '">' + esc(n) + '<button type="button" data-jdel="' + esc(e) + '" aria-label="Take ' + esc(n) + ' off this committee">×</button></span>'; }).join('');
     return '<div class="amjury" data-jury-line="1"><input type="hidden" name="jury" value="' + esc(j.join(',')) + '"><b>Committee</b>' + (chips || '<span class="amjn">Nobody yet</span>') +
-      '<input class="amji" data-jin="1" list="sh-dl" autocomplete="off" placeholder="Add a judge by name or e-mail" aria-label="Add a judge by name or e-mail">' +
+      '<input class="amji" data-jin="1" data-sugg="1" autocomplete="off" placeholder="Add a judge by name or e-mail" aria-label="Add a judge by name or e-mail">' +
       (me && j.indexOf(me) < 0 ? '<button type="button" class="amjb" data-jme="1">Add yourself</button>' : '') +
       '<small class="amjs">Judges this session only · invitations go out from Invite</small></div>';
   }
@@ -2978,6 +2982,51 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function shName(e){ return (SH.dir && SH.dir[e]) || ''; }
   // the name suggestions under Invite and Teams and booths: faculty and students, typed name → e-mail
   function fillDir(m){ $('sh-dl').innerHTML = Object.keys(m).sort(function(a, b){ return String(m[a]).localeCompare(String(m[b])); }).map(function(e){ return '<option value="' + esc(e) + '">' + esc(m[e]) + '</option>'; }).join(''); }
+  // suggestions (user, 12-06): our own list, one line per person ("Name  email"), shown only once something is typed;
+  // arrows move, Enter or a click picks. Used by Invite, the committee and Teams and booths.
+  var SUGG = { el: null, inp: null, hits: [], k: -1 };
+  function suggClose(){ if (SUGG.el) SUGG.el.remove(); SUGG = { el: null, inp: null, hits: [], k: -1 }; }
+  function suggFind(q){
+    q = q.trim().toLowerCase(); if (q.length < 2 || !SH.dir) return [];
+    var all = Object.keys(SH.dir), score = function(e){ var n = String(SH.dir[e] || '').toLowerCase();
+      return n.indexOf(q) === 0 || e.indexOf(q) === 0 ? 0 : n.split(/\s+/).some(function(w){ return w.indexOf(q) === 0; }) ? 1 : n.indexOf(q) >= 0 || e.indexOf(q) >= 0 ? 2 : 9; };
+    return all.map(function(e){ return { e: e, s: score(e) }; }).filter(function(x){ return x.s < 9; })
+      .sort(function(a, b){ return a.s - b.s || String(SH.dir[a.e]).localeCompare(String(SH.dir[b.e])); }).slice(0, 8).map(function(x){ return x.e; });
+  }
+  function suggDraw(inp){
+    var hits = suggFind(inp.value); if (!hits.length) { suggClose(); return; }
+    var host = inp.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    if (!SUGG.el || SUGG.inp !== inp) { suggClose(); SUGG.el = document.createElement('ul'); SUGG.el.className = 'sugg'; SUGG.el.setAttribute('role', 'listbox'); host.appendChild(SUGG.el); SUGG.inp = inp; }
+    SUGG.hits = hits; SUGG.k = -1;
+    SUGG.el.style.left = inp.offsetLeft + 'px'; SUGG.el.style.top = (inp.offsetTop + inp.offsetHeight) + 'px'; SUGG.el.style.width = Math.max(inp.offsetWidth, 280) + 'px';
+    SUGG.el.innerHTML = hits.map(function(e, i){ return '<li role="option" data-sg="' + i + '"><b>' + esc(SH.dir[e] || e) + '</b><small>' + esc(e) + '</small></li>'; }).join('');
+  }
+  function suggPick(i){
+    var inp = SUGG.inp, e = SUGG.hits[i]; suggClose(); if (!inp || !e) return;
+    if (inp.id === 'sh-in') { inp.value = ''; shAdd(e); }
+    else if (inp.hasAttribute('data-jin')) { inp.value = ''; addJudge(inp.closest('[data-jury-line]'), e); }
+    else { inp.value = e; var f = inp.form; if (f && f.requestSubmit) f.requestSubmit(); }
+    if (document.body.contains(inp)) inp.focus();
+  }
+  document.addEventListener('input', function(e){
+    var t = e.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-sugg')) return;
+    if (t.id === 'sh-in') drawChips();
+    if (SH.dir) suggDraw(t); else shDir().then(function(){ if (document.activeElement === t) suggDraw(t); });
+  });
+  document.addEventListener('keydown', function(e){
+    if (!SUGG.el || e.target !== SUGG.inp) return;
+    var n = SUGG.hits.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); SUGG.k = (SUGG.k + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      Array.prototype.forEach.call(SUGG.el.children, function(li, i){ li.classList.toggle('on', i === SUGG.k); if (i === SUGG.k) li.scrollIntoView({ block: 'nearest' }); }); return; }
+    if (e.key === 'Enter' && SUGG.k >= 0) { e.preventDefault(); e.stopImmediatePropagation(); suggPick(SUGG.k); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); suggClose(); }
+  }, true);
+  document.addEventListener('mousedown', function(e){
+    var li = e.target.closest && e.target.closest('[data-sg]');
+    if (li && SUGG.el && SUGG.el.contains(li)) { e.preventDefault(); suggPick(+li.getAttribute('data-sg')); return; }
+    if (SUGG.el && e.target !== SUGG.inp) suggClose();
+  }, true);
+  document.addEventListener('focusout', function(e){ if (SUGG.el && e.target === SUGG.inp) setTimeout(function(){ if (document.activeElement !== SUGG.inp) suggClose(); }, 0); });
   // a typed word becomes a person: an address as it is, a name when exactly one person has it
   function shResolve(t){
     t = String(t || '').trim().replace(/^[<"']+|[>"',;]+$/g, ''); if (!t) return null;
@@ -3001,7 +3050,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       box.insertBefore(c, inp);
     });
     var bad = SH.chips.filter(function(e){ return !SHRE.test(e); }).length;
-    $('sh-addb').disabled = !SH.chips.length || !!bad;
+    $('sh-addb').disabled = (!SH.chips.length && !inp.value.trim()) || !!bad;
     $('sh-status').textContent = bad ? (bad === 1 ? 'One entry is not a Taejae or Gmail address, or a known name' : bad + ' entries are not Taejae or Gmail addresses, or known names') : SH.chips.length ? (SH.chips.length === 1 ? '1 person' : SH.chips.length + ' people') + ' as ' + SHROLE[$('sh-role').value] : '';
   }
   function drawShareList(){
@@ -3035,7 +3084,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     shBusy = true; drawSendBtn(); $('sh-status').textContent = 'Sending…';
     rpc('ergon_send_invites', { p_showroom_id: r.showroomId, p_emails: SH.sel.slice(), p_message: $('sh-msg').value || null })
       .then(function(out){ shBusy = false; var msg = out.mail_error ? (out.sent ? out.sent + ' sent; then: ' : 'Not sent: ') + out.mail_error : (out.sent === 1 ? 'Invitation sent' : out.sent + ' invitations sent');
-        $('sh-status').textContent = msg; toast(msg); SH.sel = []; SH.picked = true; return loadShare(r); })
+        $('sh-status').textContent = msg; toast(msg); SH.sel = []; SH.picked = true; if (out.sent) $('sh-msg').value = ''; return loadShare(r); })   // the next group starts with an empty message
       .catch(function(ex){ shBusy = false; $('sh-status').textContent = ex.message; drawSendBtn(); });
   }
   function loadShare(r){
@@ -3125,7 +3174,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     loadShare(r);
   }
   function sendShare(){
-    var v = $('sh-in').value; if (v.trim()) { shAdd(v); $('sh-in').value = ''; }
+    var v = $('sh-in').value; if (v.trim()) { $('sh-in').value = ''; shAdd(v); }
     if ($('sh-addb').disabled || !SH.chips.length) return;
     var role = $('sh-role').value, emails = SH.chips.slice();
     shCall({ p_emails: emails, p_role: role }, function(out){   // added, not mailed: the new people come ticked for Send invitation
@@ -3239,7 +3288,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var left = tm.roster.filter(function(s){ return !placed[s.email]; });
     // without a linked course, or for someone outside its class list, people are added by name or e-mail (user, 12-06)
     var h = '<div class="tm-left"><div class="tm-h"><b>' + (tm.room.offeringId ? 'Class' : 'People') + '</b><span>' + left.length + ' not on a team</span></div>' +
-      '<form class="tm-add" data-tmadd="1"><input id="tm-in" list="sh-dl" autocomplete="off" placeholder="Add by name or e-mail" aria-label="Add a person by name, @taejae.ac.kr or @gmail.com address"><button type="submit">Add</button></form><p class="tm-addmsg" id="tm-addmsg" role="status"></p>' +
+      '<form class="tm-add" data-tmadd="1"><input id="tm-in" data-sugg="1" autocomplete="off" placeholder="Add by name or e-mail" aria-label="Add a person by name, @taejae.ac.kr or @gmail.com address"><button type="submit">Add</button></form><p class="tm-addmsg" id="tm-addmsg" role="status"></p>' +
       '<div class="tm-zone" data-zone="left">' +
       left.map(function(s){ return card(s.email); }).join('') + (left.length ? '' : '<p class="tm-done">' + (tm.roster.length ? 'Everyone is on a team' : tm.room.offeringId ? 'No one in the class list yet. Add people above.' : 'Add people above, then drag them into teams.') + '</p>') + '</div></div><div class="tm-right"><div class="tm-grid">';
     tm.teams.forEach(function(t, i){

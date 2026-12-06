@@ -367,6 +367,10 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .amjury{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink)}.amjury b{font-weight:600;color:var(--c);margin-right:4px}
 .addcard .amjb{min-height:28px;padding:0 10px;border:1px solid var(--c);background:var(--bg);color:var(--c);font:inherit;font-size:12px;cursor:pointer}.addcard .amjb:hover{background:var(--c);color:#FFFFFF}
 .amr.kom:has(input[value=off]:checked) .amjury{display:none}
+.amjc{display:inline-flex;align-items:center;gap:2px;padding:2px 2px 2px 9px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--bg));color:var(--ink);font-size:12px}
+.addcard .amjc button{min-height:20px;width:20px;padding:0;border:none;background:transparent;color:var(--muted);font-size:14px;line-height:1;cursor:pointer}
+.amjn{color:var(--muted)}.addcard .amji{flex:1 1 180px;min-width:160px;min-height:28px;padding:0 8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:12px}
+.amjs{flex-basis:100%;color:var(--muted);font-size:11px}
 .amw{display:flex;flex-direction:column;justify-content:center;gap:2px;color:var(--c)}.amw b{font-weight:600;font-size:14px}.amw small{font-size:11px}.amw .offw{display:none}
 .addcard .amc{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
 .amc input{position:absolute;opacity:0;pointer-events:none}.amc i{width:12px;height:12px;border:1px solid var(--muted);border-radius:50%}
@@ -680,7 +684,11 @@ dialog.inv::backdrop{background:rgba(10,12,18,.55)}
 .inv .x{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border:none;background:transparent;color:#FFFFFF;font-size:20px}
 /* share: people by role, like a Drive file's Share dialog (user, 12-03) */
 dialog.inv{max-height:calc(100vh - 32px);overflow:auto}
-.sh{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sh{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.sh-genbox{display:flex;flex-direction:column;gap:8px}.sh-genbox[hidden]{display:none}
+.inv .sh-list input[type=checkbox]{flex:none;min-height:0;width:16px;height:16px;margin:0}
+.sh-st{font-size:12px;color:var(--muted);white-space:nowrap}.sh-st.new{color:#B45309;font-weight:500}
+.sh-sel{display:flex;gap:12px;font-size:12px}.inv .sh-sel button{min-height:0;padding:0;border:none;background:none;text-decoration:underline;color:var(--muted);font-size:12px}
 .sh h3{margin:10px 0 0}
 .sh-add{display:flex;gap:8px;align-items:stretch}
 .sh-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 8px;border:1px solid var(--line);background:var(--bg);min-height:42px;box-sizing:border-box}
@@ -834,19 +842,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
 <dialog class="inv" id="inv" aria-labelledby="inv-title">
   <div class="ih" id="inv-head"><button type="button" class="x" data-inv="close" aria-label="Close">×</button><span class="lbl" style="color:rgba(255,255,255,.8)">Invite to</span><h2 id="inv-title"></h2></div>
   <div class="ib">
-    <div class="sh" id="sh-box" hidden>
-      <label for="sh-in" class="lbl">Add people by name or email</label>
-      <div class="sh-add"><div class="sh-chips" id="sh-chips"><input id="sh-in" list="sh-dl" autocomplete="off" placeholder="Name, @taejae.ac.kr or @gmail.com address" aria-describedby="sh-rolehint"></div>
-        <select id="sh-role" aria-label="Role for the people you add"><option value="visitor">Visitor</option><option value="committee">Committee</option><option value="host">Host</option></select></div>
-      <datalist id="sh-dl"></datalist>
-      <p class="sh-hint" id="sh-rolehint"></p>
-      <label class="sh-ck"><input type="checkbox" id="sh-notify" checked> Notify people by email</label>
-      <textarea id="sh-msg" rows="2" maxlength="1000" placeholder="Message (optional)" aria-label="Message for the email"></textarea>
-      <div class="sh-pend" id="sh-pend" role="alert" hidden><span id="sh-pend-t"></span><button type="button" data-inv="pend-drop">Close without inviting</button><button type="button" class="pri" data-inv="pend-send">Invite them</button></div>
-      <div class="sh-go"><span id="sh-status" role="status"></span><button type="button" class="pri" data-inv="share" id="sh-send" disabled>Send invites</button></div>
-      <h3 class="lbl">People with access</h3>
-      <ul class="sh-list" id="sh-list"><li class="sh-load">Loading…</li></ul>
-      <h3 class="lbl">General access</h3>
+    <div class="sh-genbox" id="sh-genbox" hidden>
+      <h3 class="lbl">Who can open the link</h3>
       <div class="sh-gen" role="radiogroup" aria-label="General access">
         <label><input type="radio" name="sh-aud" value="restricted"><span class="g"><b>Restricted</b><small>Only people with access</small></span><span class="mk"><i>View ✓</i><i>Like · notes ✓</i><i class="mkv">Vote: class · committee</i></span></label>
         <label><input type="radio" name="sh-aud" value="taejae"><span class="g"><b>Taejae</b><small>Anyone at Taejae with the link</small></span><span class="mk"><i>View ✓</i><i>Like · notes ✓</i><i class="mkv">Vote: class · committee</i></span></label>
@@ -864,6 +861,19 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     <div class="qr"><canvas id="inv-qr" width="264" height="264" aria-label="QR code for the invitation link" role="img"></canvas><p id="inv-note"></p></div>
     <div class="btns"><button type="button" class="pri" data-inv="card">Download invitation (PNG)</button><button type="button" data-inv="qr">Download QR code</button></div>
     <p class="hint"><a id="inv-preview" href="#" hidden data-inv="close">See what invitees see before it opens</a></p>
+    <div class="sh" id="sh-box" hidden>
+      <h3 class="lbl">Send invitation</h3>
+      <p class="sh-hint">People with access. Adding someone sends nothing; send the invitation when everything is ready. Each session’s committee is set in its Appraisal.</p>
+      <ul class="sh-list" id="sh-list"><li class="sh-load">Loading…</li></ul>
+      <div class="sh-add"><div class="sh-chips" id="sh-chips"><input id="sh-in" list="sh-dl" autocomplete="off" placeholder="Add people by name, @taejae.ac.kr or @gmail.com" aria-describedby="sh-rolehint"></div>
+        <select id="sh-role" aria-label="Role for the people you add"><option value="visitor">Visitor</option><option value="host">Co-host</option></select>
+        <button type="button" data-inv="share" id="sh-addb" disabled>Add</button></div>
+      <datalist id="sh-dl"></datalist>
+      <p class="sh-hint" id="sh-rolehint"></p>
+      <div class="sh-pend" id="sh-pend" role="alert" hidden><span id="sh-pend-t"></span><button type="button" data-inv="pend-drop">Close without adding</button><button type="button" class="pri" data-inv="pend-send">Add them</button></div>
+      <textarea id="sh-msg" rows="2" maxlength="1000" placeholder="Message with the invitation (optional)" aria-label="Message with the invitation"></textarea>
+      <div class="sh-go"><span id="sh-status" role="status"></span><button type="button" class="pri" data-inv="send" id="sh-send" disabled>Send invitation</button></div>
+    </div>
   </div>
 </dialog>
 
@@ -971,7 +981,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return { key: 's' + w.showroom_id, showroomId: w.showroom_id, db: true, hiddenAt: w.hidden_at || null, offeringId: w.offering_id, link: w.offering_id != null ? 'o:' + w.offering_id : w.program_key ? 'p:' + w.program_key + ':' + (w.program_term || '') : '', name: w.title, ctx: w.subtitle || '', tone: w.tone || '#2F2F2F',
       host: w.host_name || hosts.map(function(e){ return names[e] || e.split('@')[0]; }).join(', '), hostEmails: hosts, audience: w.audience,
       status: showState(w), show: { due: w.prep_due || '', from: w.on_view_from || '', to: w.on_view_to || '' },
-      sessions: ss.length ? ss.map(function(s){ return { id: s.session_id, name: s.name, ap: { method: s.appraisal || 'none', votes: s.appraisal_votes || 3, budget: s.appraisal_budget || 1000, cheers: !!s.cheers, appraisers: s.appraisers || 'visitors', rubric: s.rubric_id == null ? null : +s.rubric_id, points: +s.committee_points || null, criteria: critOf(s.committee_awards), pf: !!s.pass_fail, kmethod: s.committee_method || '', vv: +s.visitor_votes || 0 }, raw: { from: s.stage_from, to: s.stage_to, open: s.opens_on || '', lock: s.locks_on || '', start: s.start_time || '' }, when: whenOf(s.stage_from, s.stage_to), open: d(s.opens_on || s.stage_from), from: d(s.stage_from), to: dayAfter(s.stage_to) }; })
+      sessions: ss.length ? ss.map(function(s){ return { id: s.session_id, name: s.name, ap: { method: s.appraisal || 'none', votes: s.appraisal_votes || 3, budget: s.appraisal_budget || 1000, cheers: !!s.cheers, appraisers: s.appraisers || 'visitors', rubric: s.rubric_id == null ? null : +s.rubric_id, points: +s.committee_points || null, criteria: critOf(s.committee_awards), pf: !!s.pass_fail, kmethod: s.committee_method || '', vv: +s.visitor_votes || 0, jury: juryOf(s.committee_emails) }, raw: { from: s.stage_from, to: s.stage_to, open: s.opens_on || '', lock: s.locks_on || '', start: s.start_time || '' }, when: whenOf(s.stage_from, s.stage_to), open: d(s.opens_on || s.stage_from), from: d(s.stage_from), to: dayAfter(s.stage_to) }; })
                           : [w.on_view_from ? { name: 'Showcase', when: whenOf(w.on_view_from, w.on_view_to || w.on_view_from), open: d(w.on_view_from), from: d(w.on_view_from), to: dayAfter(w.on_view_to || w.on_view_from) }   // no session yet: the show's own dates
                                            : { name: 'Showcase', when: 'Date to be set', open: d('2999-01-01'), from: d('2999-01-01'), to: d('2999-01-02') }],   // no dates either: Coming soon
       facts: Array.isArray(w.facts) ? w.facts : [],
@@ -1140,7 +1150,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       : [{ key: 'committee', name: null, by: function(x){ return x.by || {}; } }];
     var crit = G[0].name != null;
     var tot = function(x, g){ g = g || G[0]; var m = g.by(x); return J.reduce(function(n, j){ return n + (m[j.email] || 0); }, 0); };
-    var opts = (vis ? [{ key: 'visitors', name: 'Class' }] : []).concat(vv ? [{ key: 'vv', name: 'Verified visitors' }] : []).concat(jur ? G.map(function(g){ return { key: g.key, name: g.name || 'Committee' }; }) : []);
+    var opts = (vis ? [{ key: 'visitors', name: 'Exhibitors & class' }] : []).concat(vv ? [{ key: 'vv', name: 'Verified visitors' }] : []).concat(jur ? G.map(function(g){ return { key: g.key, name: g.name || 'Committee' }; }) : []);
     var by = RANKBY[s.id]; if (!opts.some(function(o){ return o.key === by; })) by = vis && (who === 'visitors' || !jur) ? 'visitors' : opts.length ? opts[vis ? 1 : 0].key : 'visitors';
     if (!opts.some(function(o){ return o.key === by; })) by = opts.length ? opts[0].key : 'visitors';
     var gOf = function(k){ return G.filter(function(g){ return g.key === k; })[0]; };
@@ -1154,7 +1164,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     // each measure its own hue; within a criterion, a shade per judge (user, 12-04)
     var HUES = [['#1D3557', '#3D5F8C', '#7F9CC4', '#B9CBE3'], ['#1F5F4A', '#378567', '#7DB79D', '#B8DBCB'], ['#5B2A86', '#8053A9', '#AE8FCC', '#D6C6E6'], ['#7A5C0F', '#A88520', '#D4B65C', '#EBDCA6']];
     var VCOL = '#C2410C';
-    var groups = (vis ? [{ key: 'visitors', name: 'Class', col: VCOL, parts: function(x){ return [{ v: x.score, c: VCOL, t: 'Class: ' + x.score }]; } }] : [])
+    var groups = (vis ? [{ key: 'visitors', name: 'Exhibitors & class', col: VCOL, parts: function(x){ return [{ v: x.score, c: VCOL, t: 'Exhibitors & class: ' + x.score }]; } }] : [])
       .concat(vv ? [{ key: 'vv', name: 'Verified visitors', col: VVCOL, parts: function(x){ return [{ v: x.visitors || 0, c: VVCOL, t: 'Verified visitors: ' + (x.visitors || 0) }]; } }] : [])
       .concat(jur ? G.map(function(g, gi){ var hue = HUES[gi % HUES.length];
         return { key: g.key, name: g.name || 'Committee', col: hue[1], parts: function(x){ var m = g.by(x); return J.map(function(j, ji){ var v = m[j.email] || 0; return { v: v, c: hue[Math.min(ji, hue.length - 1)], t: (g.name ? short(g.name) + ' · ' : '') + j.name + ': ' + v }; }); } }; }) : []);
@@ -1172,10 +1182,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       var keyOf = function(id){ var b = r.booths.filter(function(x){ return +x.boothId === +id; })[0]; return b ? b.key : null; };
       var jcols = jur ? G.map(function(){ return J.map(function(){ return '64px '; }).join('') + '64px '; }).join('') : '';
       var lead = (ranked ? 1 : 0) + 1 + (ranked ? 1 : 0) + (vis ? 1 : 0) + (vv ? 1 : 0);
-      var cols = 'grid-template-columns:' + (ranked ? '24px ' : '') + 'minmax(160px,280px) ' + (ranked ? 'minmax(200px,1fr) ' : '') + (vis ? '64px ' : '') + (vv ? '72px ' : '') + jcols + (d.pass_fail ? '110px ' : '') + (rb ? '120px ' : '') + (notes ? '56px' : '');   // the bar takes the room left over (user, 12-04)
+      var cols = 'grid-template-columns:' + (ranked ? '24px ' : '') + 'minmax(160px,280px) ' + (ranked ? 'minmax(200px,1fr) ' : '') + (vis ? '84px ' : '') + (vv ? '72px ' : '') + jcols + (d.pass_fail ? '110px ' : '') + (rb ? '120px ' : '') + (notes ? '56px' : '');   // the bar takes the room left over (user, 12-04)
       var grp = crit ? '<li class="hd grp" style="' + cols + '">' + new Array(lead + 1).join('<span></span>') + G.map(function(g, k){ return '<span class="g' + (k ? '' : '') + ' gs" style="grid-column:span ' + (J.length + 1) + '" title="' + esc(g.name) + '">' + esc(short(g.name)) + '</span>'; }).join('') + '</li>' : '';
-      var head = grp + '<li class="hd" style="' + cols + '">' + (ranked ? '<span></span>' : '') + '<span>Booth</span>' + (ranked ? '<span></span>' : '') + (vis ? '<span class="n">Class</span>' : '') + (vv ? '<span class="n" title="Verified visitors">Verified</span>' : '') +
-        (jur ? G.map(function(g){ return J.map(function(j, i){ return '<span class="n jn' + (crit && !i ? ' gs' : '') + '" title="' + esc(j.name + (j.role === 'host' ? ' · host' : ' · committee') + (j.voted ? '' : ' · has not voted yet')) + '">' + esc(first(j.name)) + '</span>'; }).join('') + '<span class="n">' + (crit ? 'Total' : 'Committee') + '</span>'; }).join('') : '') +
+      var head = grp + '<li class="hd" style="' + cols + '">' + (ranked ? '<span></span>' : '') + '<span>Booth</span>' + (ranked ? '<span></span>' : '') + (vis ? '<span class="n" title="Exhibitors & class">Exhibitors</span>' : '') + (vv ? '<span class="n" title="Verified visitors">Verified</span>' : '') +
+        (jur ? G.map(function(g){ return J.map(function(j, i){ return '<span class="n jn' + (crit && !i ? ' gs' : '') + '" title="' + esc(j.name + (j.role === 'host' ? ' · committee, host' : ' · committee') + (j.voted ? '' : ' · has not voted yet')) + '">' + esc(first(j.name)) + '</span>'; }).join('') + '<span class="n">' + (crit ? 'Total' : 'Committee') + '</span>'; }).join('') : '') +
         (d.pass_fail ? '<span>Pass / fail</span>' : '') + (rb ? '<span>Rubric</span>' : '') + (notes ? '<span class="n">Notes</span>' : '') + '</li>';
       $('apres').innerHTML = '<p class="apsum">' + [vis ? plural(d.viewers, 'student') + ' voted so far' : '', vv ? plural(d.visitor_voters || 0, 'verified visitor') + ' voted' : '', jur ? voted + ' of ' + J.length + ' committee voted' + (d.committee_points ? ' (' + plural(d.committee_points, d.committee_method === 'vote' ? 'vote' : 'point') + ' ' + (crit ? 'per criterion' : 'each') + ')' : '') : '', rankTxt + key, rb ? 'Rubric: ' + esc(rb.name) + ' (' + rb.scope + ')' : '', esc(s.when)].filter(Boolean).join(' · ') + '</p>' +
         '<ol class="aprank">' + head + rows.map(function(x, i){
@@ -1506,14 +1516,16 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   var cw = function(d){ return d && d.points ? 'points' : 'coins'; };
   var STEP = function(d){ return d && d.points ? [1, 2, 5] : [50, 100, 250]; };   // points come in ones (user, 12-04)
   function critOf(x){ try { var a = typeof x === 'string' ? JSON.parse(x) : x; return Array.isArray(a) && a.length ? a.map(String) : null; } catch (e) { return null; } }
+  function juryOf(x){ if (x == null || x === '') return null; try { var a = typeof x === 'string' ? JSON.parse(x) : x; return Array.isArray(a) ? a.map(function(e){ return String(e).toLowerCase(); }) : null; } catch (e) { return null; } }   // a session's own committee (12-06)
   function critLines(t){ return String(t || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean); }   // the committee's points (user, 12-03)
   // the wallet: for visitors, and for the host when the session lets the host appraise too
   function myOn(r, s){
     if (!(r.db && signedIn() && s && s.id && s.ap)) return false;
-    if (roleIn(r) === 'host' || r.committee) return !!s.ap.pf || ((apVis(s) || !!s.ap.points) && (!!s.ap.points || (s.ap.appraisers || 'visitors') !== 'visitors'));   // pass/fail is the judges' (12-06)
+    if (r.committee) return !!s.ap.pf || ((apVis(s) || !!s.ap.points) && (!!s.ap.points || (s.ap.appraisers || 'visitors') !== 'visitors'));   // pass/fail is the judges' (12-06): the committee, a host only on it
+    if (roleIn(r) === 'host') return false;   // a host off the committee runs the show and sees the results
     return apVis(s);
   }
-  function judgePts(r, s){ return (roleIn(r) === 'host' || r.committee) && s.ap.points ? s.ap.points : 0; }
+  function judgePts(r, s){ return r.committee && s.ap.points ? s.ap.points : 0; }
   function walletHTML(r, s, one){   // the wallet itself is the dock (12-06); this is only the page's anchor and, on a booth, its controls
     if (!one) return '<div id="apw" class="apw" hidden></div>';
     return '<section class="sec" aria-labelledby="apw-h"><div class="sec-h"><h2 id="apw-h">' + esc(judgePts(r, s) ? (s.ap.kmethod === 'vote' ? 'Committee votes' : 'Committee points') + (s.ap.cheers ? ' and cheer' : '') : apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2><span class="apnote">' + (judgePts(r, s) ? (r.committee ? 'You are on the committee: ' : '') + plural(judgePts(r, s), 'point') + (s.ap.criteria ? ' per criterion' : ' each') + '; the host sees them by name' : r.committee && s.ap.method !== 'none' ? 'You are on the committee: your ' + UNIT[s.ap.method] + ' are shown to the host by name' : s.ap.vv && s.ap.method === 'none' ? 'Signed-in visitors get ' + plural(s.ap.vv, 'vote') + ' each; only you see yours' : s.ap.method !== 'none' ? 'Only you see your ' + UNIT[s.ap.method] + (s.ap.cheers ? '; everyone sees the notes, without names' : '') : 'Everyone sees the notes, without names') + '</span></div>' +
@@ -1690,7 +1702,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function ctlNow(id, open, left){
     var d = MY.d, own = myOwn(id), g = myGift(id), h = '';
     if (own) return MY.one ? '' : '<span class="apown">Your team’s booth' + (d.method !== 'none' ? ' · <b>' + own.total.toLocaleString('en-US') + '</b> ' + UNIT[d.method] + ' so far' : '') + '</span>';
-    var judge = d.host || d.committee;
+    var judge = d.committee;   // the committee only (12-06)
     var pfRow = d.pass_fail && judge ? '<div class="aprow appf" role="group" aria-label="Pass or fail">' + ['pass', 'fail'].map(function(k){ var on = myVerdict(id) === k;
       return '<button type="button" class="apsm pf-' + k + (on ? ' on' : '') + '" data-apv="' + id + ':' + (on ? '' : k) + '" aria-pressed="' + on + '"' + (open ? '' : ' disabled') + '>' + (k === 'pass' ? 'Pass' : 'Fail') + '</button>'; }).join('') + '</div>' : '';
     if (judge && d.can_score === false && !d.points) return pfRow;   // a judge here only for pass/fail
@@ -2212,7 +2224,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function apSummary(s, host){
     var ap = s && s.ap; if (!ap) return '';
     var parts = [];
-    if (ap.method === 'vote' || ap.method === 'invest') parts.push((ap.appraisers === 'host' ? 'Committee: ' : 'Class: ') + (ap.method === 'vote' ? 'vote · ' + ap.votes + ' each' : 'invest · ' + Number(ap.budget).toLocaleString('en-US') + ' coins'));
+    if (ap.method === 'vote' || ap.method === 'invest') parts.push((ap.appraisers === 'host' ? 'Committee: ' : 'Exhibitors & class: ') + (ap.method === 'vote' ? 'vote · ' + ap.votes + ' each' : 'invest · ' + Number(ap.budget).toLocaleString('en-US') + ' coins'));
     if (ap.appraisers === 'both' && !ap.points && !ap.pf && (ap.method === 'vote' || ap.method === 'invest')) parts.push('Committee: ' + (ap.method === 'vote' ? 'vote · ' + ap.votes + ' each' : 'invest · ' + Number(ap.budget).toLocaleString('en-US') + ' coins'));
     if (ap.pf) parts.push('Committee: pass/fail');
     else if (ap.points) parts.push('Committee: ' + (ap.kmethod === 'vote' ? 'vote · ' + ap.points + ' each' : ap.points + ' points each') + (ap.criteria && ap.criteria.length ? ' × ' + plural(ap.criteria.length, 'criterion').replace('criterions', 'criteria') : ''));
@@ -2366,7 +2378,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   // Appraisal: how viewers appraise booths while this session is on stage (ergon_appraisal_20261130.sql)
   var APNAME = { none: 'None', passfail: 'Pass/fail', vote: 'Vote', invest: 'Invest', like: 'Like' }, APSUB = { none: 'No votes or coins', passfail: 'The committee decides', vote: 'Pick favourites', invest: 'Spread a budget', like: 'A heart per booth' };
   var AP_ROOM = null, WHO = { visitors: ['Visitors', 'The host sees results'], host: ['Host and committee', 'Visitors only look'], both: ['Visitors, host and committee', 'Counted apart'] };
-  function apWas(x){ var a = x.ap || {}; return { method: a.method || 'none', votes: String(a.votes || 3), budget: String(a.budget || 1000), cheers: !!a.cheers, who: a.appraisers || 'visitors', rubric: a.rubric == null ? '' : String(a.rubric), points: a.points ? String(a.points) : '', criteria: (a.criteria || []).join('\n'), pf: !!a.pf, kmethod: a.points ? (a.kmethod || '') : '', vv: a.vv ? String(a.vv) : '' }; }
+  function apWas(x){ var a = x.ap || {}; return { method: a.method || 'none', votes: String(a.votes || 3), budget: String(a.budget || 1000), cheers: !!a.cheers, who: a.appraisers || 'visitors', rubric: a.rubric == null ? '' : String(a.rubric), points: a.points ? String(a.points) : '', criteria: (a.criteria || []).join('\n'), pf: !!a.pf, kmethod: a.points ? (a.kmethod || '') : '', vv: a.vv ? String(a.vv) : '', jury: (a.jury || (AP_ROOM && AP_ROOM.jury) || []).join(',') }; }
   // The appraisal form (user, 12-06): a matrix, one row per group - the class, the committee - and one column per
   // method, with each row's own count; criteria belong to the committee. A row that is Off is greyed out.
   // Stored as before: method, votes and budget are the class's; committee_points with committee_method ('vote' or
@@ -2387,8 +2399,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function fromUi(f){
     var g = function(n, d){ return f[n] ? (f[n].value || d) : d; }, pick = function(n){ var x = f.querySelector('input[name="' + n + '"]:checked'); return x ? x.value : 'off'; };
     var cm = pick('cm'), km = pick('km'), vm = pick('vm');
-    var v = { method: cm === 'off' ? 'none' : cm, votes: g('cv', '3').trim(), budget: g('cb', '1000').trim(), who: 'visitors', points: '', criteria: '', pf: km === 'passfail', kmethod: '', vv: vm === 'vote' ? g('vn', '').trim() : '', _bad: '' };
+    var v = { method: cm === 'off' ? 'none' : cm, votes: g('cv', '3').trim(), budget: g('cb', '1000').trim(), who: 'visitors', points: '', criteria: '', pf: km === 'passfail', kmethod: '', vv: vm === 'vote' ? g('vn', '').trim() : '', jury: f.jury ? f.jury.value : '', _bad: '' };
     if (vm === 'vote' && !v.vv) v._bad = 'Give each verified visitor a number of votes.';
+    if (km !== 'off' && !v.jury) v._bad = 'Add at least one judge to the committee, or switch its row off.';
     if (km === 'vote' || km === 'invest') {
       v.points = (km === 'vote' ? g('kv', '') : g('kp', '')).trim(); v.kmethod = km === 'vote' ? 'vote' : '';
       if (!v.points) v._bad = km === 'vote' ? 'Give each judge a number of votes.' : 'Give each judge a number of points.';
@@ -2398,7 +2411,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   function apField(v){
     var u = uiOf(v);
-    var RN = { cm: 'The class', km: 'The committee', vm: 'Verified visitors' };
+    var RN = { cm: 'Exhibitors & class', km: 'The committee', vm: 'Verified visitors' };
     var cell = function(name, k, cur){ return (k === 'passfail' && name === 'cm') || (name === 'vm' && (k === 'passfail' || k === 'invest')) ? '<span class="amc na" aria-hidden="true">—</span>'
       : '<label class="amc"><input type="radio" name="' + name + '" value="' + k + '"' + (cur === k ? ' checked' : '') + ' aria-label="' + RN[name] + ': ' + MCOLS.filter(function(c){ return c[0] === k; })[0][1] + '"><i aria-hidden="true"></i></label>'; };
     var num = function(cls, name, val, unit, attrs){ return '<label class="amn ' + cls + '"><input name="' + name + '" type="number" ' + attrs + ' value="' + esc(val) + '"><span>' + unit + '</span></label>'; };
@@ -2407,25 +2420,43 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         MCOLS.map(function(c){ return cell(name, c[0], cur); }).join('') + '<span class="amk">' + nums + '<span class="amdash">—</span></span>' + (extra || '') + '</div>'; };
     return '<fieldset class="apm"><legend>Appraisal</legend><div class="amx">' +
       '<div class="amh"><span></span>' + MCOLS.map(function(c){ return '<span>' + c[1] + '</span>'; }).join('') + '<span>Each gets</span></div>' +
-      row('cls', 'cm', 'The class', 'Students and the teams', u.cm,
+      row('cls', 'cm', 'Exhibitors & class', AP_ROOM && AP_ROOM.offeringId != null ? 'The teams and the course roster' : 'The teams', u.cm,
         num('v', 'cv', u.cv, 'votes', 'min="1" max="20"') + num('i', 'cb', u.cb, 'coins', 'min="10" step="10"')) +
-      row('kom', 'km', 'The committee', 'Host and invited judges', u.km,
+      row('kom', 'km', 'The committee', 'The judges you name', u.km,
         num('v', 'kv', u.kv, 'votes', 'min="1" max="20"') + num('i', 'kp', u.kp, 'points', 'min="1" max="1000"'),
-        juryLine() + '<div class="amcr"><label class="apc"><input name="kc" type="checkbox"' + (u.criteria ? ' checked' : '') + '> Appraise by criteria</label>' +
+        juryLine(v) + '<div class="amcr"><label class="apc"><input name="kc" type="checkbox"' + (u.criteria ? ' checked' : '') + '> Appraise by criteria</label>' +
           '<label class="amct">One per line, up to 6. Each judge gets the number above in each criterion.<textarea name="criteria" rows="3" placeholder="Innovative Research Award">' + esc(u.criteria) + '</textarea></label></div>') +
       row('vis', 'vm', 'Verified visitors', 'Anyone signed in', u.vm, num('v', 'vn', u.vn, 'votes', 'min="1" max="20"')) +
-      '</div><p class="hint">Pass/fail: each judge marks every booth; the majority decides, and on a tie the host’s mark does. Rows are counted apart. Nobody appraises their own team. Committee members are added with Invite. Verified visitors are everyone signed in who can open the show (Taejae members and invited Gmail guests); students vote with the class when the class appraises. Visitors who are not signed in can look, not vote.</p>' +
+      '</div><p class="hint">Pass/fail: each judge marks every booth; the majority decides, and on a tie a host’s mark does. Rows are counted apart. Nobody appraises their own team. Only the committee judges: a host who judges adds themselves. Each session has its own committee; invitations go out from Invite when you are ready. Verified visitors are everyone signed in who can open the show (Taejae members and invited Gmail guests); exhibitors and the class vote in their own row when it is on. Visitors who are not signed in can look, not vote.</p>' +
       '<label class="apc"><input name="cheers" type="checkbox"' + (v.cheers ? ' checked' : '') + '> Visitors can like and cheer</label>' +
       rubricField(v) +
       '<p class="hint">Appraisal opens while the session is on stage.</p></fieldset>';
   }
-  // the committee as Invite lists it (user, 12-06); with none yet, Invite as committee opens when the row is switched on
+  // the committee of this session (user, 12-06), like its criteria: saved with the session; a host who judges adds
+  // themselves. Nobody is e-mailed until the host sends the invitations from Invite.
   function juryNames(r){ var nm = r.juryNames || {}; return (r.jury || []).map(function(e){ return nm[e] || shName(e) || e.split('@')[0]; }); }
-  function juryLine(){
+  function juryLine(v){
     var r = AP_ROOM; if (!r || !r.db) return '';
-    var n = juryNames(r);
-    return '<div class="amjury" data-jury-line="1">' + (n.length ? '<span><b>Committee</b> ' + esc(n.join(', ')) + ' · with you as host</span><button type="button" class="amjb" data-jury="' + esc(r.key) + '">Add judges</button>'
-      : '<span>No committee yet: you judge alone as host.</span><button type="button" class="amjb" data-jury="' + esc(r.key) + '">Invite as committee</button>') + '</div>';
+    var me = PROFESSOR && PROFESSOR.email, nm = r.juryNames || {}, j = String(v.jury || '').split(',').filter(Boolean);
+    var chips = j.map(function(e){ var n = e === me ? 'You' : nm[e] || shName(e) || e; return '<span class="amjc" title="' + esc(e) + '">' + esc(n) + '<button type="button" data-jdel="' + esc(e) + '" aria-label="Take ' + esc(n) + ' off this committee">×</button></span>'; }).join('');
+    return '<div class="amjury" data-jury-line="1"><input type="hidden" name="jury" value="' + esc(j.join(',')) + '"><b>Committee</b>' + (chips || '<span class="amjn">Nobody yet</span>') +
+      '<input class="amji" data-jin="1" list="sh-dl" autocomplete="off" placeholder="Add a judge by name or e-mail" aria-label="Add a judge by name or e-mail">' +
+      (me && j.indexOf(me) < 0 ? '<button type="button" class="amjb" data-jme="1">Add yourself</button>' : '') +
+      '<small class="amjs">Judges this session only · invitations go out from Invite</small></div>';
+  }
+  function setJury(line, list, said){
+    var f = line.closest('form'), h = line.querySelector('input[name="jury"]'); h.value = list.join(',');
+    h.dispatchEvent(new Event('input', { bubbles: true }));   // keeps the draft
+    var fresh = document.createElement('div'); fresh.innerHTML = juryLine({ jury: h.value }); line.replaceWith(fresh.firstChild);
+    var i = f && f.querySelector('[data-jin]'); if (i && said !== false) i.focus();
+    if (said) toast(said);
+  }
+  function addJudge(line, v){
+    var e = shResolve(v), list = String(line.querySelector('input[name="jury"]').value || '').split(',').filter(Boolean);
+    if (!e || !SHRE.test(e)) { toast(e && e.indexOf('@') < 0 ? 'No one by that name: type the e-mail address' : 'Use a @taejae.ac.kr or @gmail.com address'); return; }
+    if (list.indexOf(e) >= 0) return;
+    if (SH.dir && SH.dir[e]) (AP_ROOM.juryNames = AP_ROOM.juryNames || {})[e] = SH.dir[e];
+    setJury(line, list.concat([e]));
   }
   // rubric rating: the host rates each booth on one of the linked course's rubrics (SSR four levels)
   function rubricField(v){
@@ -2449,9 +2480,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (cl.some(function(x, i){ return cl.indexOf(x) !== i; })) return 'Each criterion needs its own name.';
     return '';
   }
-  function apArgs(id, v){ return { p_session_id: id, p_method: v.method, p_votes: +v.votes || 3, p_budget: +v.budget || 1000, p_cheers: !!v.cheers, p_appraisers: v.who || 'visitors', p_rubric_id: v.rubric ? +v.rubric : null, p_committee_points: v.points ? +v.points : null, p_committee_awards: critLines(v.criteria), p_pass_fail: !!v.pf, p_committee_method: v.points ? (v.kmethod === 'vote' ? 'vote' : 'points') : null, p_visitor_votes: v.vv ? +v.vv : null }; }
+  function apArgs(id, v){ return { p_session_id: id, p_method: v.method, p_votes: +v.votes || 3, p_budget: +v.budget || 1000, p_cheers: !!v.cheers, p_appraisers: v.who || 'visitors', p_rubric_id: v.rubric ? +v.rubric : null, p_committee_points: v.points ? +v.points : null, p_committee_awards: critLines(v.criteria), p_pass_fail: !!v.pf, p_committee_method: v.points ? (v.kmethod === 'vote' ? 'vote' : 'points') : null, p_visitor_votes: v.vv ? +v.vv : null, p_committee: String(v.jury || '').split(',').filter(Boolean) }; }
   var core = function(v){ return { title: v.title, from: v.from, to: v.to, open: v.open, lock: v.lock, start: v.start || '' }; };
-  var apPart = function(v){ return { method: v.method || 'none', votes: String(v.votes || '3'), budget: String(v.budget || '1000'), cheers: !!v.cheers, who: v.who || 'visitors', rubric: String(v.rubric || ''), points: String(v.points || ''), criteria: critLines(v.criteria).join('\n'), pf: !!v.pf, kmethod: v.points ? (v.kmethod || '') : '', vv: v.vv ? String(v.vv) : '' }; };
+  var apPart = function(v){ return { method: v.method || 'none', votes: String(v.votes || '3'), budget: String(v.budget || '1000'), cheers: !!v.cheers, who: v.who || 'visitors', rubric: String(v.rubric || ''), points: String(v.points || ''), criteria: critLines(v.criteria).join('\n'), pf: !!v.pf, kmethod: v.points ? (v.kmethod || '') : '', vv: v.vv ? String(v.vv) : '', jury: v.jury || '' }; };
   function sessProblem(v){
     if (!v.title) return 'Give the session a name.';
     if (!v.from || !v.to) return 'Pick the first and the last show day.';
@@ -2639,7 +2670,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       if (nwhy) { nm.textContent = nwhy; return; }
       var na = sessArgs(nv); na.p_showroom_id = find('s', target).room.showroomId;
       nb.disabled = true; nb.textContent = 'Saving…'; nm.textContent = '';
-      rpc('ergon_add_session', na).then(function(id){ return nv.method !== 'none' || nv.cheers || nv.rubric || nv.points || nv.pf || nv.vv || (nv.who && nv.who !== 'visitors') ? rpc('ergon_set_appraisal', apArgs(id, nv)) : null; }).then(afterEdit('Session added')).then(rerender).catch(function(ex){ nm.textContent = ex.message; nb.disabled = false; nb.textContent = 'Save'; });
+      rpc('ergon_add_session', na).then(function(id){ return nv.method !== 'none' || nv.cheers || nv.rubric || nv.points || nv.pf || nv.vv || nv.jury || (nv.who && nv.who !== 'visitors') ? rpc('ergon_set_appraisal', apArgs(id, nv)) : null; }).then(afterEdit('Session added')).then(rerender).catch(function(ex){ nm.textContent = ex.message; nb.disabled = false; nb.textContent = 'Save'; });
       return;
     }
     var msg = f.querySelector('.am'), btn = f.querySelector('.go'), title = f.title.value.trim(), note = f.note.value.trim() || null, call;
@@ -2919,10 +2950,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png');
   }
   // ── SHARE (user, 12-03): people by role (Host / Committee / Visitor), like a Drive file's Share dialog ──
-  var SH = { chips: [], dir: null, list: null };
+  var SH = { chips: [], dir: null, list: null, sel: [], picked: false };
   var SHRE = /^[^@\s,;<>()]+@(taejae\.ac\.kr|gmail\.com)$/i, SHROLE = { host: 'Host', committee: 'Committee', visitor: 'Visitor' };
   // what each role may do follows the sessions' appraisal (user, 12-06): verified visitors vote where a session gives them votes
-  var SHHINT = { visitor: 'Visitors open the showroom, like and leave notes. Votes and coins are for the class and the committee. A Gmail address signs in from outside Taejae.', committee: 'The committee judges each session as its appraisal says: pass/fail, votes or points, by criterion where set. The host sees each member’s marks by name. A Gmail address signs in from outside Taejae.', host: 'Hosts run the showroom with you: sessions, booths, awards and sharing. Faculty only.' };
+  var SHHINT = { visitor: 'Visitors open the showroom, like and leave notes. Votes and coins are for exhibitors, the class and the committee. A Gmail address signs in from outside Taejae.', host: 'Co-hosts run the showroom with you: sessions, booths, awards and sharing. They judge only if they are on the committee. Faculty only.' };
   function shDir(){   // names for suggestions: faculty and (when the host may read them) students
     if (SH.dir) return Promise.resolve(SH.dir);
     return gw('batch', { reqs: [{ op: 'get', table: 'faculty_profiles', params: 'select=email,name_en' }, { op: 'get', table: 'students', params: 'select=email,name_en' }] })
@@ -2955,23 +2986,48 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       box.insertBefore(c, inp);
     });
     var bad = SH.chips.filter(function(e){ return !SHRE.test(e); }).length;
-    $('sh-send').disabled = !SH.chips.length || !!bad;
+    $('sh-addb').disabled = !SH.chips.length || !!bad;
     $('sh-status').textContent = bad ? (bad === 1 ? 'One entry is not a Taejae or Gmail address, or a known name' : bad + ' entries are not Taejae or Gmail addresses, or known names') : SH.chips.length ? (SH.chips.length === 1 ? '1 person' : SH.chips.length + ' people') + ' as ' + SHROLE[$('sh-role').value] : '';
   }
   function drawShareList(){
     var d = SH.list, el = $('sh-list'); if (!el) return;
     if (!d) { el.innerHTML = '<li class="sh-load">Loading…</li>'; return; }
-    var opt = function(e, role){ return '<select data-shrole="' + esc(e) + '" aria-label="Role of ' + esc(shName(e) || e) + '">' + ['host', 'committee', 'visitor'].map(function(k){ return '<option value="' + k + '"' + (k === role ? ' selected' : '') + '>' + SHROLE[k] + '</option>'; }).join('') + '<option value="">Remove access</option></select>'; };
-    el.innerHTML = d.people.map(function(p){
-      var nm = p.name || shName(p.email);
-      return '<li><span class="sh-who"><b>' + esc(nm || p.email) + (p.me ? ' (you)' : '') + '</b><small>' + esc(p.email) + '</small></span>' + opt(p.email, p.role) +
-        '<button type="button" class="sh-rm" data-shrm="' + esc(p.email) + '" aria-label="Remove ' + esc(nm || p.email) + '">×</button></li>';
+    var opt = function(e, role){ return '<select data-shrole="' + esc(e) + '" aria-label="Role of ' + esc(shName(e) || e) + '">' + ['host', 'visitor'].map(function(k){ return '<option value="' + k + '"' + (k === role ? ' selected' : '') + '>' + (k === 'host' ? 'Co-host' : SHROLE[k]) + '</option>'; }).join('') + '<option value="">Remove access</option></select>'; };
+    var mmdd = function(at){ var x = new Date(at); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+    var others = d.people.filter(function(p){ return !p.me; });
+    el.innerHTML = (others.length ? '<li class="sh-sel"><span>' + SH.sel.length + ' of ' + others.length + ' selected</span><button type="button" data-shsel="new">Not invited yet</button><button type="button" data-shsel="all">All</button><button type="button" data-shsel="none">None</button></li>' : '') +
+      d.people.map(function(p){
+      var nm = p.name || shName(p.email), on = SH.sel.indexOf(p.email) >= 0;
+      var st = p.me ? '' : p.invited_at ? '<span class="sh-st">Invited ' + esc(mmdd(p.invited_at)) + '</span>' : '<span class="sh-st new">Not invited yet</span>';
+      var jw = p.judges && p.judges.length ? p.judges.join(', ') : '';
+      var role = p.role === 'committee' ? '<span class="sh-fixed" title="Set in each session’s Appraisal">Committee' + (jw ? ' · ' + esc(jw) : '') + '</span>' : p.me ? '<span class="sh-fixed">Host' + (jw ? ' · judges ' + esc(jw) : '') + '</span>' : opt(p.email, p.role);
+      return '<li>' + (p.me ? '<span style="width:16px"></span>' : '<input type="checkbox" data-shpick="' + esc(p.email) + '"' + (on ? ' checked' : '') + ' aria-label="Send the invitation to ' + esc(nm || p.email) + '">') +
+        '<span class="sh-who"><b>' + esc(nm || p.email) + (p.me ? ' (you)' : '') + (p.role === 'host' && jw && !p.me ? ' · judges ' + esc(jw) : '') + '</b><small>' + esc(p.email) + '</small></span>' + st + role +
+        (p.role === 'committee' || p.me ? '<span style="width:34px"></span>' : '<button type="button" class="sh-rm" data-shrm="' + esc(p.email) + '" aria-label="Remove ' + esc(nm || p.email) + '">×</button>') + '</li>';
     }).join('') +
-      '<li><span class="sh-who"><b>Teams</b><small>' + plural(d.teams.booths, 'booth') + ' · ' + plural(d.teams.students, 'student') + ' · from team setup</small></span><span class="sh-fixed">Exhibitor</span></li>';
+      '<li><span style="width:16px"></span><span class="sh-who"><b>Teams</b><small>' + plural(d.teams.booths, 'booth') + ' · ' + plural(d.teams.students, 'student') + ' · from team setup</small></span><span class="sh-fixed">Exhibitor</span></li>';
+    drawSendBtn();
+  }
+  function drawSendBtn(){
+    var n = SH.sel.length, b = $('sh-send'); if (!b) return;
+    b.disabled = !n || shBusy; b.textContent = n ? 'Send invitation (' + n + ')' : 'Send invitation';
+    var c = document.querySelector('.sh-sel span'); if (c && SH.list) c.textContent = n + ' of ' + SH.list.people.filter(function(p){ return !p.me; }).length + ' selected';
+  }
+  // the invitation goes out when the host is ready (user, 12-06): to the people ticked, each in their role
+  function sendInvites(){
+    if (shBusy || !invRoom || !SH.sel.length) return; var r = invRoom, n = SH.sel.length;
+    if (!confirm('Send the invitation e-mail to ' + (n === 1 ? (shName(SH.sel[0]) || SH.sel[0]) : n + ' people') + '?')) return;
+    shBusy = true; drawSendBtn(); $('sh-status').textContent = 'Sending…';
+    rpc('ergon_send_invites', { p_showroom_id: r.showroomId, p_emails: SH.sel.slice(), p_message: $('sh-msg').value || null })
+      .then(function(out){ shBusy = false; var msg = out.mail_error ? (out.sent ? out.sent + ' sent; then: ' : 'Not sent: ') + out.mail_error : (out.sent === 1 ? 'Invitation sent' : out.sent + ' invitations sent');
+        $('sh-status').textContent = msg; toast(msg); SH.sel = []; SH.picked = true; return loadShare(r); })
+      .catch(function(ex){ shBusy = false; $('sh-status').textContent = ex.message; drawSendBtn(); });
   }
   function loadShare(r){
     SH.list = null; drawShareList();
-    return rpc('ergon_share_list', { p_showroom_id: r.showroomId }).then(function(d){ if (invRoom !== r) return; SH.list = d; drawShareList(); })
+    return rpc('ergon_share_list', { p_showroom_id: r.showroomId }).then(function(d){ if (invRoom !== r) return; SH.list = d;
+        if (!SH.picked) { SH.picked = true; SH.sel = d.people.filter(function(p){ return !p.me && !p.invited_at; }).map(function(p){ return p.email; }); }
+        SH.sel = SH.sel.filter(function(e){ return d.people.some(function(p){ return p.email === e; }); }); drawShareList(); })
       .catch(function(ex){ if ($('sh-list')) $('sh-list').innerHTML = '<li class="sh-load">' + esc(ex.message) + '</li>'; });
   }
   var shBusy = false, shChanged = false, shCloseAfter = false;
@@ -2984,7 +3040,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function tryCloseInvite(){
     var n = shPending().length;
     if (!n) { $('sh-pend').hidden = true; $('inv').close(); return; }
-    $('sh-pend-t').textContent = (n === 1 ? '1 person is' : n + ' people are') + ' not invited yet.';
+    $('sh-pend-t').textContent = (n === 1 ? '1 person is' : n + ' people are') + ' typed in but not added.';
     $('sh-pend').hidden = false; $('sh-pend').querySelector('.pri').focus();
   }
   function shCall(args, done){
@@ -2998,7 +3054,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function shVV(r){ return (r.sessions || []).filter(function(s){ return s.id && s.ap && s.ap.vv; }); }
   function shGeneral(r){
     var a = audKey(r), vv = shVV(r);
-    SHHINT.visitor = 'Visitors open the showroom, like and leave notes' + (vv.length ? ', and vote as verified visitors in ' + vv.map(function(s){ return s.name; }).join(', ') + ' once signed in. Other votes and coins are' : '. Votes and coins are') + ' for the class and the committee. A Gmail address signs in from outside Taejae.';
+    SHHINT.visitor = 'Visitors open the showroom, like and leave notes' + (vv.length ? ', and vote as verified visitors in ' + vv.map(function(s){ return s.name; }).join(', ') + ' once signed in. Other votes and coins are' : '. Votes and coins are') + ' for exhibitors, the class and the committee. A Gmail address signs in from outside Taejae.';
     if ($('sh-role') && $('sh-role').value === 'visitor') $('sh-rolehint').textContent = SHHINT.visitor;
     Array.prototype.forEach.call(document.querySelectorAll('.sh-gen .mkv'), function(i){ i.textContent = vv.length ? 'Vote: class · committee · signed-in' : 'Vote: class · committee'; i.title = vv.length ? 'Signed-in visitors vote in ' + vv.map(function(s){ return s.name; }).join(', ') : ''; });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="sh-aud"]'), function(i){ i.checked = i.value === a; i.disabled = false; });
@@ -3007,7 +3063,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (!e.target || e.target.id !== 'sh-in') return;
     var v = e.target.value;
     if ((e.key === 'Enter' || e.key === ',' || e.key === ';' || (e.key === 'Tab' && v.trim())) && v.trim()) { e.preventDefault(); shAdd(v); e.target.value = ''; }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!$('sh-send').disabled) $('sh-send').click(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!$('sh-addb').disabled) $('sh-addb').click(); }
     else if (e.key === 'Backspace' && !v && SH.chips.length) { SH.chips.pop(); drawChips(); }
   });
   document.addEventListener('paste', function(e){
@@ -3023,7 +3079,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   document.addEventListener('change', function(e){
     var t = e.target; if (!t || !invRoom) return;
     if (t.id === 'sh-role') { $('sh-rolehint').textContent = SHHINT[t.value]; drawChips(); }
-    if (t.id === 'sh-notify') { $('sh-msg').hidden = !t.checked; $('sh-send').textContent = t.checked ? 'Send invites' : 'Add'; }
+    if (t.hasAttribute && t.hasAttribute('data-shpick')) { var pe = t.getAttribute('data-shpick'), k0 = SH.sel.indexOf(pe); if (t.checked && k0 < 0) SH.sel.push(pe); if (!t.checked && k0 >= 0) SH.sel.splice(k0, 1); drawSendBtn(); }
     if (t.hasAttribute && t.hasAttribute('data-shrole')) {
       var em = t.getAttribute('data-shrole'), role = t.value, mine = PROFESSOR && em === PROFESSOR.email;
       if (!role) { if (!confirm('Remove ' + (shName(em) || em) + ' from this showroom?')) { drawShareList(); return; } shCall({ p_emails: [em], p_remove: true }); return; }
@@ -3040,34 +3096,35 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   document.addEventListener('click', function(e){
     var x = e.target.closest && e.target.closest('[data-shx]');
     if (x) { var k = SH.chips.indexOf(x.getAttribute('data-shx')); if (k >= 0) SH.chips.splice(k, 1); drawChips(); $('sh-in').focus(); return; }
+    var sl = e.target.closest && e.target.closest('[data-shsel]');
+    if (sl && SH.list) { var how = sl.getAttribute('data-shsel'); SH.sel = how === 'none' ? [] : SH.list.people.filter(function(p){ return !p.me && (how === 'all' || !p.invited_at); }).map(function(p){ return p.email; }); drawShareList(); return; }
     var rm = e.target.closest && e.target.closest('[data-shrm]');
     if (rm && invRoom) { var em = rm.getAttribute('data-shrm'); if (confirm('Remove ' + (shName(em) || em) + ' from this showroom?')) shCall({ p_emails: [em], p_remove: true }); }
   });
   function openShare(r){
-    $('sh-box').hidden = false; $('inv-aud-box').hidden = true;
-    SH.chips = []; $('sh-in').value = ''; $('sh-role').value = 'visitor'; $('sh-rolehint').textContent = SHHINT.visitor;
-    $('sh-notify').checked = true; $('sh-msg').value = ''; $('sh-msg').hidden = false; $('sh-send').textContent = 'Send invites'; shChanged = false; shCloseAfter = false; $('sh-pend').hidden = true;
+    $('sh-box').hidden = false; $('sh-genbox').hidden = false; $('inv-aud-box').hidden = true;
+    SH.chips = []; SH.sel = []; SH.picked = false; $('sh-in').value = ''; $('sh-role').value = 'visitor'; $('sh-rolehint').textContent = SHHINT.visitor;
+    $('sh-msg').value = ''; $('sh-status').textContent = ''; shChanged = false; shCloseAfter = false; $('sh-pend').hidden = true; drawSendBtn();
     drawChips(); shGeneral(r);
     shDir().then(function(m){ fillDir(m); drawChips(); if (SH.list) drawShareList(); });
     loadShare(r);
   }
   function sendShare(){
     var v = $('sh-in').value; if (v.trim()) { shAdd(v); $('sh-in').value = ''; }
-    if ($('sh-send').disabled || !SH.chips.length) return;
-    var role = $('sh-role').value, notify = $('sh-notify').checked, emails = SH.chips.slice();
-    shCall({ p_emails: emails, p_role: role, p_notify: notify, p_message: notify ? $('sh-msg').value : null }, function(out){
+    if ($('sh-addb').disabled || !SH.chips.length) return;
+    var role = $('sh-role').value, emails = SH.chips.slice();
+    shCall({ p_emails: emails, p_role: role }, function(out){   // added, not mailed: the new people come ticked for Send invitation
       SH.chips = []; drawChips();
-      var msg = out.added ? (out.added === 1 ? '1 person' : out.added + ' people') + ' added as ' + SHROLE[role] : 'Roles updated';
-      if (out.mail_error) msg += '. The email could not be sent: ' + out.mail_error;
-      else if (out.notified) msg += ' and notified by email';
+      emails.forEach(function(e){ e = e.toLowerCase(); if (SH.sel.indexOf(e) < 0) SH.sel.push(e); });
+      var msg = out.added ? (out.added === 1 ? '1 person' : out.added + ' people') + ' added as ' + (role === 'host' ? 'co-host' : 'visitor') + '. Nothing sent yet' : 'Roles updated';
       $('sh-status').textContent = msg; toast(msg);
       if (shCloseAfter) { shCloseAfter = false; $('sh-pend').hidden = true; $('inv').close(); }
     });
   }
-  function openInvite(key, role){
+  function openInvite(key){
     var f = find('s', key); if (!f) return; var r = invRoom = f.room;
     invAud = r.db ? audKey(r) : r.audience || 'taejae';
-    if (r.db && roleIn(r) === 'host') openShare(r); else { $('sh-box').hidden = true; $('inv-aud-box').hidden = false; }
+    if (r.db && roleIn(r) === 'host') openShare(r); else { $('sh-box').hidden = true; $('sh-genbox').hidden = true; $('inv-aud-box').hidden = false; }
     $('inv-head').style.background = r.tone; $('inv-title').textContent = r.name;
     $('inv-class-sub').textContent = r.course ? r.course + ' members, after sign-in' : 'Class members, after sign-in';
     // Taejae-only is not stored yet, so a database showroom offers Public and Class
@@ -3075,7 +3132,6 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     fillInvite();
     var pv = $('inv-preview'); if (pv) { pv.hidden = statusOf(r) !== 'Prep'; pv.href = '#s/' + r.key + '/teaser'; }
     $('inv').showModal();
-    if (role && r.db && roleIn(r) === 'host') { $('sh-role').value = role; $('sh-rolehint').textContent = SHHINT[role]; drawChips(); $('sh-in').focus(); }
   }
   function invitationCard(r){
     var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -3096,21 +3152,32 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return cv;
   }
   app.addEventListener('click', function(e){ var t = e.target.closest('[data-invite]'); if (t) openInvite(t.getAttribute('data-invite')); });
-  app.addEventListener('click', function(e){ var t = e.target.closest('[data-jury]'); if (t) { e.preventDefault(); openInvite(t.getAttribute('data-jury'), 'committee'); } });
-  // switching the committee row on with nobody on the committee opens Invite as committee (user, 12-06)
+  // the committee editor in the appraisal matrix (user, 12-06)
+  app.addEventListener('click', function(e){
+    var d = e.target.closest('[data-jdel]'), m = e.target.closest('[data-jme]'); if (!AP_ROOM || !(d || m)) return; e.preventDefault();
+    var line = (d || m).closest('[data-jury-line]'), list = String(line.querySelector('input[name="jury"]').value || '').split(',').filter(Boolean);
+    if (m) { setJury(line, list.concat([PROFESSOR.email]), 'You judge this session'); return; }
+    var em = d.getAttribute('data-jdel'); setJury(line, list.filter(function(x){ return x !== em; }));
+  });
+  app.addEventListener('focusin', function(e){ if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-jin')) shDir().then(fillDir); });
+  app.addEventListener('keydown', function(e){
+    var t = e.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-jin')) return;
+    if ((e.key === 'Enter' || e.key === ',') && t.value.trim()) { e.preventDefault(); var v = t.value; t.value = ''; addJudge(t.closest('[data-jury-line]'), v); }
+    else if (e.key === 'Enter') e.preventDefault();   // never submits the session form
+  });
+  app.addEventListener('input', function(e){   // a pick from the suggestions is added at once
+    var t = e.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-jin')) return;
+    var v = t.value.trim().toLowerCase(); if (SH.dir && SH.dir[v] != null && (!e.inputType || e.inputType === 'insertReplacementText')) { t.value = ''; addJudge(t.closest('[data-jury-line]'), v); }
+  });
+  // switching the committee row on with nobody on it: the cursor goes to Add a judge
   app.addEventListener('change', function(e){
-    var t = e.target; if (!t || t.name !== 'km' || t.value === 'off' || !AP_ROOM || !AP_ROOM.db || (AP_ROOM.jury || []).length) return;
-    openInvite(AP_ROOM.key, 'committee');
+    var t = e.target; if (!t || t.name !== 'km' || t.value === 'off' || !AP_ROOM || !AP_ROOM.db || !t.form || (t.form.jury && t.form.jury.value)) return;
+    var i = t.form.querySelector('[data-jin]'); if (i) setTimeout(function(){ i.focus(); }, 0);
   });
   $('inv').addEventListener('cancel', function(e){ if (shPending().length) { e.preventDefault(); tryCloseInvite(); } });
   $('inv').addEventListener('close', function(){
     if (!shChanged) return; shChanged = false;
-    if (document.querySelector('.amx') && AP_ROOM && SH.list) {   // editing sessions: keep what is typed, update the committee line
-      AP_ROOM.jury = SH.list.people.filter(function(p){ return p.role === 'committee'; }).map(function(p){ return p.email; });
-      SH.list.people.forEach(function(p){ if (p.name) (AP_ROOM.juryNames = AP_ROOM.juryNames || {})[p.email] = p.name; });
-      document.querySelectorAll('[data-jury-line]').forEach(function(el){ el.outerHTML = juryLine(); });
-      loadDB(); return;
-    }
+    if (document.querySelector('.amx')) { loadDB(); return; }   // editing sessions: keep what is typed
     loadDB().then(rerender);
   });
   $('inv').addEventListener('click', function(e){
@@ -3121,6 +3188,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (act === 'pend-send') { $('sh-pend').hidden = true; shCloseAfter = true; sendShare(); if (!shBusy) shCloseAfter = false; }
     if (act === 'pend-drop') { SH.chips = []; $('sh-in').value = ''; drawChips(); $('sh-pend').hidden = true; $('inv').close(); }
     if (act === 'share') sendShare();
+    if (act === 'send') sendInvites();
     if (act === 'copy') {
       var done = function(){ toast('Link copied'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText($('inv-link').value).then(done, function(){ $('inv-link').select(); });

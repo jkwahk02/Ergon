@@ -972,7 +972,24 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function whenOf(a, b){ var x = d(a), y = d(b || a), f = MON[x.getMonth()] + ' ' + x.getDate(); if (!b || a === b) return f; return f + ' – ' + (x.getMonth() === y.getMonth() ? '' : MON[y.getMonth()] + ' ') + y.getDate(); }
   function dayAfter(s){ var x = d(s); x.setDate(x.getDate() + 1); return x; }
   // the same ergon_* functions as before, now answered by the gateway (32_rpc_ergon.js)
-  function rpc(name, body){ return gw('rpc', { fn: name, args: body || {} }); }
+  // reads asked within a moment of each other go to the gateway as one batch (user, 12-07): a page that opens
+  // with five reads makes one call, not five, so a class opening it together stays under Apps Script's limit on runs at once
+  var READ_RPCS = ['ergon_my_offerings', 'ergon_my_programs', 'ergon_class_roster', 'ergon_booth_appraisal', 'ergon_session_results', 'ergon_my_appraisal', 'ergon_my_wallet', 'ergon_rubric_options', 'ergon_my_rubrics', 'ergon_rubric_sheet', 'ergon_spotlight', 'ergon_session_awards', 'ergon_booth_people', 'ergon_share_list', 'ergon_completions', 'ergon_booth_counts'];
+  var RQ = null;
+  function rpc(name, body){
+    if (READ_RPCS.indexOf(name) < 0) return gw('rpc', { fn: name, args: body || {} });
+    return new Promise(function(res, rej){
+      if (!RQ) { RQ = []; setTimeout(rqFlush, 30); }
+      RQ.push({ fn: name, args: body || {}, res: res, rej: rej });
+      if (RQ.length >= 30) rqFlush();
+    });
+  }
+  function rqFlush(){
+    var q = RQ; RQ = null; if (!q || !q.length) return;
+    gw('batch', { reqs: q.map(function(x){ return { op: 'rpc', fn: x.fn, args: x.args }; }) }).then(function(out){
+      q.forEach(function(x, i){ var r = out[i]; if (r && r.ok) x.res(r.data); else { var e = new Error((r && r.message) || 'Request failed'); e.status = r && r.status; x.rej(e); } });
+    }, function(ex){ q.forEach(function(x){ x.rej(ex); }); });
+  }
   // several reads in one round trip: [{ op: 'get', table, params } | { op: 'rpc', fn, args }] → their data, in order
   function readMany(reqs){
     return gw('batch', { reqs: reqs }).then(function(res){
@@ -3652,19 +3669,29 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     vb.innerHTML = 'Viewing Ergon as <b>' + esc(VIEW_AS) + '</b> · read-only <a href="' + location.pathname + '?as=' + location.hash + '">Stop</a>';
     document.body.appendChild(vb);
   }
+  function later(ms, fn){ return new Promise(function(res){ setTimeout(res, ms); }).then(fn); }
+  function busyWait(left){ return [4500, 2200, 1000][left - 1] + Math.round(Math.random() * 600); }   // 1s, 2s, 4.5s, spread so a class does not all come back at once
   function gw(op, body){
-    var send = function(idToken, tries){
+    var send = function(idToken, tries, busy){
       var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken; if (VIEW_AS && idToken) req.viewAs = VIEW_AS;
       return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
-        .then(function(r){ if (!r.ok) throw new Error('The Ergon server did not answer. Check your connection and try again.'); return r.json(); })
-        .catch(function(ex){
-          if (tries > 1) return new Promise(function(res){ setTimeout(res, 800); }).then(function(){ return send(idToken, tries - 1); });
-          throw new Error(/did not answer/.test(ex && ex.message) ? ex.message : 'The Ergon server could not be reached. Please try again in a moment.');
-        })
-        .then(function(res){ if (res && res.ok === undefined) return res; if (res.ok) return res.data; var e = new Error(res.message || 'Request failed'); e.status = res.status; throw e; });
+        .then(function(r){
+          // busy (user, 12-07): the gateway's one-writer-at-a-time queue, or too many runs at once, answers 503 or 429
+          // before anything is saved, so waiting and sending again is safe for writes too; a student sees a pause, not an error
+          if (r.status === 429 || r.status === 503) { if (busy > 0) return later(busyWait(busy), function(){ return send(idToken, tries, busy - 1); }); throw new Error('The Ergon server is busy. Please try again in a moment.'); }
+          if (!r.ok) return lost('The Ergon server did not answer. Check your connection and try again.');
+          return r.json().then(function(res){
+            if (res && res.ok === undefined) return res;
+            if (res.ok) return res.data;
+            if (res.status === 503 && busy > 0) return later(busyWait(busy), function(){ return send(idToken, tries, busy - 1); });
+            var e = new Error(res.message || 'Request failed'); e.status = res.status; throw e;
+          }, function(){ return lost('The Ergon server did not answer. Check your connection and try again.'); });   // a page of HTML, not an answer
+        }, function(){ return lost('The Ergon server could not be reached. Please try again in a moment.'); });
+      // a read whose answer was lost is asked again once; a write is not, so a lost answer never saves the same thing twice
+      function lost(msg){ if (tries > 1) return later(800, function(){ return send(idToken, tries - 1, busy); }); throw new Error(msg); }
     };
     var tries = READ_OPS.indexOf(op) >= 0 ? 2 : 1;
-    return auth && auth.currentUser ? auth.currentUser.getIdToken().then(function(t){ return send(t, tries); }) : send(null, tries);
+    return auth && auth.currentUser ? auth.currentUser.getIdToken().then(function(t){ return send(t, tries, 3); }) : send(null, tries, 3);
   }
   function showWall(on){ $('login-wall').hidden = !on; $('wall-cancel').hidden = !(on && /^#?s\//.test(location.hash)); $('wall-error').textContent = ''; if (on) setTimeout(function(){ $('wall-google').focus(); }, 0); }
   $('wall-cancel').addEventListener('click', function(){ showWall(false); });

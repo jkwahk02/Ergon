@@ -606,7 +606,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .aptk.slot:hover svg,.aptk.slot:focus-visible svg{transform:translateY(-2px)}.aptk.on:not(:disabled):hover svg{transform:translateY(-2px) rotate(-3deg);opacity:.8}
 .aptk.more{line-height:1;font-size:13px;color:var(--muted);cursor:default}
 body.ewdrag .aptk.slot svg{animation:ewpulse 1s ease-in-out infinite}@keyframes ewpulse{50%{transform:scale(1.06)}}
-body.ewdrag .aptl{outline:2px dashed #E8C48A;outline-offset:4px}body.ewdrag .aptl.ewhot,body.ewdrag main.ewhot{outline:3px solid #B45309;outline-offset:4px}body.ewdrag main.ewhot{outline-offset:-6px}.ewtk{display:flex;flex-direction:column;align-items:center;gap:3px}.ewtk small{font-size:11px;color:#6B6B6B}
+body.ewdrag .aptl{outline:2px dashed #E8C48A;outline-offset:4px}body.ewdrag .aptl.ewhot,body.ewdrag main.ewhot{outline:3px solid #B45309;outline-offset:4px}body.ewdrag main.ewhot{outline-offset:-6px}.ewtk{display:flex;flex-direction:column;align-items:center;gap:3px}.ewtk small{font-size:11px;color:#6B6B6B}.ewpl{position:relative;display:block;width:82px;height:56px;line-height:0}.ewpl>i{position:absolute;font-style:normal}.ewpn{position:absolute;top:-7px;right:-4px;z-index:1;min-width:22px;padding:3px 6px;border-radius:11px;background:#111111;color:#FFFFFF;font-size:11px;font-weight:700;line-height:1;text-align:center;font-style:normal}.ewdown{animation:ewdown .5s cubic-bezier(.3,.7,.3,1)}@keyframes ewdown{0%{transform:translate(86px,-4px) rotate(4deg);opacity:.4}100%{transform:none;opacity:1}}.ewbump .ewpn{animation:ewbump .35s ease}@keyframes ewbump{50%{transform:scale(1.3)}}@media (prefers-reduced-motion:reduce){.ewdown,.ewbump .ewpn{animation:none}}
 .ewcoins{display:flex;padding-left:6px}.ewcoins svg{margin-left:-6px}
 .ewcap{font-size:11px;letter-spacing:.06em;color:#6B6B6B}
 .ewall{margin:0;font-size:13px;line-height:1.5;color:#4A4A4A}.ewall b{color:#8A3F06;margin-right:4px}
@@ -1696,6 +1696,22 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function ewRole(p){ return p.role === 'visitor' ? 'Verified visitor' : p.role === 'committee' ? 'Invited committee' : p.role === 'host' ? 'Host' : p.course ? p.course + ' class member' : 'Exhibitor'; }
   function ewMethod(p){ return p.method === 'vote' ? 'Vote' : p.method === 'points' ? 'Committee invest' : 'Invest'; }
   function ewNum(n){ return Number(n).toLocaleString('en-US'); }
+  // a wallet's tickets or bills (user, 12-07): up to 8 lie side by side; past 8, seven lie out and the rest wait in a pile
+  // in the eighth place. Use one and the next comes down off the pile; once the pile is gone its place turns to a dashed outline.
+  var EWPILE = {};
+  function ewStack(sid, total, left, piece, spentAt, drag, word){
+    var h = '', big = total > 8, out = big ? 7 : total, unused = Math.min(left, out), pile = big ? Math.max(0, left - 7) : 0;
+    var was = EWPILE[sid], down = big && was != null && pile < was && unused === 7, up = big && was != null && pile > was; EWPILE[sid] = pile;
+    var one = function(used, sp, extra){ return '<span class="ewtk' + (!used && drag ? ' drag' : '') + (extra || '') + '"' + (!used && drag ? drag : '') + '>' + piece(used, sp ? sp.team : '') + '<small>' + (used ? esc(sp ? sp.label : word) : 'unused') + '</small></span>'; };
+    for (var j = 0; j < out; j++) h += one(j >= unused, j >= unused ? spentAt(j - unused) : null, down && j === 6 ? ' ewdown' : '');
+    if (!big) return h;
+    if (pile) {
+      var ly = ''; for (var q = Math.min(pile, 3) - 1; q >= 0; q--) ly += '<i style="left:' + q * 3 + 'px;top:' + q * 3 + 'px">' + piece(false, '') + '</i>';
+      return h + '<span class="ewtk ewpile' + (drag ? ' drag' : '') + (up ? ' ewbump' : '') + '"' + (drag || '') + ' aria-label="' + pile + ' more in the pile"><span class="ewpl">' + ly + '<b class="ewpn">×' + pile + '</b></span><small>' + pile + ' more</small></span>';
+    }
+    var rest = (total - left) - (7 - unused);   // spent from the pile
+    return h + '<span class="ewtk ewpile gone">' + piece(true, rest > 0 ? '+' + rest : '') + '<small>' + (rest > 0 ? rest + ' ' + word : 'pile used') + '</small></span>';
+  }
   function ewPocket(p, k){
     var exp = DOCK.exp === p.session_id, cur = DOCK.cur && +DOCK.cur.s.id === +p.session_id, left = ewLeft(p), h = '', shut = p.open === false;
     h += '<li class="ewp' + (exp ? ' on' : '') + (shut ? ' off' : '') + '"><h3><button type="button" data-ewx="' + p.session_id + '" aria-expanded="' + exp + '">' +
@@ -1708,9 +1724,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       if (shut) h += '<span class="ewchip">OPENS ' + (p.from ? ewDay(p.from).toUpperCase() : 'SOON') + '</span>';
       else if (cur) h += '<span class="ewchip">' + (DOCK.cur.one ? 'THIS BOOTH' : 'THIS SHOWROOM') + (p.until ? ' · UNTIL ' + ewDay(p.until).toUpperCase() : '') + '</span>';
       if (p.method === 'vote') {
-        var tk = ''; for (var i = 0; i < p.total; i++) { var u = p.uses[p.total - 1 - i] || null, used = i >= left; u = used ? p.uses[i - left] : null;
-          var dr = !used && cur && !shut;   // an unused ticket on the page of its appraisal: drag it onto a booth to vote
-          tk += '<span class="ewtk' + (dr ? ' drag' : '') + '"' + (dr ? ' draggable="true" data-ewdrag="' + p.session_id + '" title="Drag onto a booth to vote"' : '') + '>' + ewTicket(used, u ? u.team || ('#' + u.booth_id) : '') + '<small>' + (used && u ? esc(u.team || u.title) : 'unused') + '</small></span>'; }
+        // an unused ticket on the page of its appraisal: drag it onto a booth to vote
+        var tk = ewStack(p.session_id, p.total, left, function(used, team){ return ewTicket(used, team); },
+          function(k){ var u = p.uses[k]; return u ? { team: u.team || ('#' + u.booth_id), label: u.team || u.title } : null; },
+          cur && !shut ? ' draggable="true" data-ewdrag="' + p.session_id + '" title="Drag onto a booth to vote"' : '', 'cast');
         h += '<div class="ewrow" id="' + (cur ? 'ewfly' : '') + '" role="group" aria-label="' + left + ' of ' + p.total + ' votes left">' + tk + '</div>' +
           (cur && !shut && left ? '<small class="ewcap">DRAG A TICKET ONTO ' + (DOCK.cur.one ? 'THIS BOOTH' : 'A BOOTH') + ' TO VOTE</small>' : '');
       } else {
@@ -1719,8 +1736,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         if (bills) {   // ERGON 100 bills; the spent ones carry the team they went to (user, 12-06)
           var spent = []; p.uses.forEach(function(u){ for (var q = 0; q < Math.floor(Number(u.amount || 0) / per); q++) spent.push(u); });
           var nb = p.total / per, nl = Math.ceil(left / per);
-          var bs = ''; for (var j = 0; j < nb; j++) { var bu = j >= nl, bw = bu ? spent[j - nl] : null, bd = !bu && cur && !shut;
-            bs += '<span class="ewtk' + (bd ? ' drag' : '') + '"' + (bd ? ' draggable="true" data-ewdrag="' + p.session_id + '" title="Drag onto a booth to invest 100"' : '') + '>' + ewBill(bu, bw ? bw.team || ('#' + bw.booth_id) : '') + '<small>' + (bu ? esc(bw ? bw.team || bw.title : 'invested') : 'unused') + '</small></span>'; }
+          var bs = ewStack(p.session_id, nb, nl, ewBill,
+            function(k){ var u = spent[k]; return u ? { team: u.team || ('#' + u.booth_id), label: u.team || u.title } : null; },
+            cur && !shut ? ' draggable="true" data-ewdrag="' + p.session_id + '" title="Drag onto a booth to invest 100"' : '', 'invested');
           h += '<div class="ewrow" id="' + (cur ? 'ewfly' : '') + '" role="group" aria-label="' + ewNum(left * 100 / per) + ' of ' + ewNum(p.total * 100 / per) + ' ' + unit + ' left">' + bs + '</div>' +
             '<small class="ewcap">EACH BILL = 100' + (cur && !shut && left ? ' · DRAG ONE ONTO ' + (DOCK.cur.one ? 'THIS BOOTH' : 'A BOOTH') : '') + ' · ' + ewNum(p.used * 100 / per) + ' INVESTED</small>';
         } else h += '<div class="ewbig" id="' + (cur ? 'ewfly' : '') + '">' + ewCoin(76) + '<span><b>' + ewNum(left) + '</b><small>of ' + ewNum(p.total) + ' ' + unit + ' left</small></span></div>';

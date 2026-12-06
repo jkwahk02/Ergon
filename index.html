@@ -1557,11 +1557,13 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   // the wallet: for visitors, and for the host when the session lets the host appraise too
   function myOn(r, s){
     if (!(r.db && signedIn() && s && s.id && s.ap)) return false;
-    if (r.committee) return !!s.ap.pf || ((apVis(s) || !!s.ap.points) && (!!s.ap.points || (s.ap.appraisers || 'visitors') !== 'visitors'));   // pass/fail is the judges' (12-06): the committee, a host only on it
+    if (onJury(r, s)) return !!s.ap.pf || apVis(s) || !!s.ap.points;   // the committee judges whoever else appraises (12-06); a host only when on it
     if (roleIn(r) === 'host') return false;   // a host off the committee runs the show and sees the results
     return apVis(s);
   }
-  function judgePts(r, s){ return r.committee && s.ap.points ? s.ap.points : 0; }
+  function judgePts(r, s){ return onJury(r, s) && s.ap.points ? s.ap.points : 0; }
+  // am I on this session's committee? Its own list when it names one, else the showroom's (hosts are on a session's list, never the showroom's)
+  function onJury(r, s){ var j = s && s.ap && s.ap.jury, me = PROFESSOR && String(PROFESSOR.email || '').toLowerCase(); return j ? !!me && j.indexOf(me) >= 0 : !!r.committee; }
   function walletHTML(r, s, one){   // the wallet itself is the dock (12-06); this is only the page's anchor and, on a booth, its controls
     if (!one) return '<div id="apw" class="apw" hidden></div>';
     return '<section class="sec" aria-labelledby="apw-h"><div class="sec-h"><h2 id="apw-h">' + esc(judgePts(r, s) ? (s.ap.kmethod === 'vote' ? 'Committee votes' : 'Committee points') + (s.ap.cheers ? ' and cheer' : '') : apTitle(s.ap)) + ' · ' + esc(s.name) + '</h2><span class="apnote">' + (judgePts(r, s) ? (r.committee ? 'You are on the committee: ' : '') + plural(judgePts(r, s), 'point') + (s.ap.criteria ? ' per criterion' : ' each') + '; the host sees them by name' : r.committee && s.ap.method !== 'none' ? 'You are on the committee: your ' + UNIT[s.ap.method] + ' are shown to the host by name' : s.ap.vv && s.ap.method === 'none' ? 'Signed-in visitors get ' + plural(s.ap.vv, 'vote') + ' each; only you see yours' : s.ap.method !== 'none' ? 'Only you see your ' + UNIT[s.ap.method] + (s.ap.cheers ? '; everyone sees the notes, without names' : '') : 'Everyone sees the notes, without names') + '</span></div>' +
@@ -1887,7 +1889,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function drawPanel(){
     var el = $('apx'); if (!el || !AP) return;
     var d = AP.d, s = AP.s, open = d.state === 'On stage', h = '';
-    if (d.host) h += '<p class="apmsg">You host this showroom, so you see the results instead of appraising.' + (d.method !== 'none' ? ' This booth has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far.' : '') + '</p>';
+    if (d.host && !d.committee) h += '<p class="apmsg">You host this showroom, so you see the results instead of appraising.' + (d.method !== 'none' ? ' This booth has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far.' : '') + '</p>';
     else if (d.own) h += '<p class="apmsg">This is your team’s booth, so you cannot appraise it.' + (d.method !== 'none' ? ' It has <b>' + (d.total || 0).toLocaleString('en-US') + '</b> ' + { vote: 'votes', invest: 'coins', like: 'likes' }[d.method] + ' so far. Only your team and the host see this.' : '') + (d.cheers_on ? ' Notes from visitors appear below, without names.' : '') + '</p>';
     else if (!open) h += '<p class="apmsg">' + (d.state === 'Past' ? 'Appraisal for ' + esc(s.name) + ' has closed.' + (d.cheers_on && !d.host ? ' You can still leave a note.' : '') : 'Appraisal opens when ' + esc(s.name) + ' is on stage, ' + esc(s.when) + '.') + '</p>';
     else if (d.method === 'vote') {

@@ -205,6 +205,8 @@ h2{margin:0;font-weight:500;font-size:15px}
 .bbn:nth-child(2n){transform:rotate(2deg)}.bbn:nth-child(3n){transform:rotate(-1deg)}
 .bbn span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
 .bbn small{margin-top:auto;font-size:11px;opacity:.65}
+.bbpad{grid-column:span 2;align-self:start}.bbpad .appad{transform:rotate(-1deg);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@media (max-width:640px){.bbpad{grid-column:1 / -1}}
 .bbadd{background:transparent;border:1px dashed rgba(255,255,255,.55);color:#FFFFFF;box-shadow:none;align-items:center;justify-content:center;text-align:center;cursor:pointer}
 .bbpile{background:#FDE68A;cursor:pointer;align-items:center;justify-content:center;text-align:center;box-shadow:4px 4px 0 #BAE6FD,8px 8px 0 #BBF7D0}
 .bbpile u{font-size:12px}
@@ -529,6 +531,18 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 @keyframes stampin{0%{transform:rotate(-14deg) scale(1.9);opacity:0}60%{transform:rotate(-14deg) scale(.92);opacity:1}100%{transform:rotate(-14deg) scale(1)}}
 .apcd.stamped.fresh,.bbstamp.fresh{animation:stampin .38s ease-out}
 .bboard{position:relative}
+.lkseal{position:absolute;right:22px;bottom:22px;z-index:3;width:88px;height:88px;border-radius:50%;padding:0;border:1.5px solid rgba(255,255,255,.7);background:var(--tone,#173A3A);color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit;box-shadow:0 0 0 5px var(--tone,#173A3A),0 0 0 6px rgba(255,255,255,.28),0 8px 18px rgba(0,0,0,.25);transition:transform .18s cubic-bezier(.3,.7,.3,1.4),background .2s}
+.lkseal b{font-size:10px;font-weight:700;letter-spacing:.22em;margin-right:-.22em}
+.lkseal i{position:absolute;right:-6px;bottom:2px;min-width:26px;padding:4px 7px;border-radius:13px;background:#111111;color:#FFFFFF;font-style:normal;font-size:12px;font-weight:700;line-height:1;text-align:center;box-shadow:0 0 0 2px var(--tone,#173A3A)}
+.lkseal:not(:disabled):hover{transform:rotate(-8deg) scale(1.06)}.lkseal:focus-visible{outline:2px solid #F2C14E;outline-offset:8px}
+.lkseal.on{background:#F2C14E;border-color:#F2C14E;color:#3A2A00;box-shadow:0 0 0 5px var(--tone,#173A3A),0 0 0 6px rgba(242,193,78,.6),0 8px 18px rgba(0,0,0,.25)}
+.lkseal:disabled{cursor:default;opacity:.6}
+.lkring{position:absolute;inset:-2px;border-radius:50%;border:2px solid #F2C14E;opacity:0;pointer-events:none}
+.lkseal.pop{animation:lkpop .55s cubic-bezier(.3,.7,.3,1.4)}.lkseal.pop .lkring{animation:lkring .7s ease-out}
+@keyframes lkpop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-6deg)}100%{transform:scale(1)}}@keyframes lkring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@media (prefers-reduced-motion:reduce){.lkseal.pop,.lkseal.pop .lkring{animation:none}}
+@media (max-width:900px){.lkseal{right:14px;bottom:14px;width:76px;height:76px}}
+.bboard:has(.lkseal){padding-bottom:40px}
 .bbstamp{position:absolute;right:18px;top:-18px;z-index:2;width:84px;height:84px;border-radius:50%;border:4px solid #E86A3A;color:#E86A3A;font-size:15px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);background:rgba(23,58,58,.35);box-shadow:inset 0 0 0 3px rgba(232,106,58,.35)}
 .apgold{position:relative;height:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)}
 .apgold i{position:absolute;left:0;top:0;bottom:0;background:#F2C14E;transition:width .6s ease}
@@ -1602,7 +1616,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
   function loadMine(r, s, one){
     if (!$('apw')) return;
-    if (one) rpc('ergon_booth_appraisal', { p_session_id: s.id, p_booth_id: one }).then(function(d){ BOARD = { id: +one, d: d }; drawBoard(); }).catch(function(){});
+    if (one) { rpc('ergon_booth_appraisal', { p_session_id: s.id, p_booth_id: one }).then(function(d){ BOARD = { id: +one, d: d }; drawBoard(); }).catch(function(){}); loadLikes(s, +one); }
     return rpc('ergon_my_appraisal', { p_session_id: s.id }).then(function(d){ MY = { r: r, s: s, d: d, one: one }; drawMine(); })
       .catch(function(ex){ if ($('apw')) $('apw').innerHTML = '<p>' + esc(ex.message) + '</p>'; });
   }
@@ -1843,7 +1857,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var scoring = (d.method === 'vote' || d.method === 'invest') && !d.points, lock = scoring && d.can_score === false && !d.host;
     var liked = (d.liked || []).some(function(x){ return +x === +id; });
     // likes are open to every visitor (12-06), beside the ballots and coins
-    var likeBtn = !(d.host && !d.committee) && d.cheers_on && d.method !== 'like' ? '<button type="button" class="apsm heart' + (liked ? ' on' : '') + '" data-apl="' + id + ':' + (liked ? 0 : 1) + '" aria-pressed="' + liked + '"' + (open ? '' : ' disabled') + '>' + heartSvg(liked) + (liked ? 'Liked' : 'Like') + '</button>' : '';
+    var likeBtn = !(MY.one && $('bboard')) && !(d.host && !d.committee) && d.cheers_on && d.method !== 'like' ? '<button type="button" class="apsm heart' + (liked ? ' on' : '') + '" data-apl="' + id + ':' + (liked ? 0 : 1) + '" aria-pressed="' + liked + '"' + (open ? '' : ' disabled') + '>' + heartSvg(liked) + (liked ? 'Liked' : 'Like') + '</button>' : '';
     if (d.method === 'none' && likeBtn) h += '<div class="aprow">' + likeBtn + '</div>';
     else if (lock) h += '<p class="aplock">' + (d.method === 'vote' ? 'Votes' : 'Coins') + ' here are for the class and the invited committee.' + (d.cheers_on ? ' You can like and cheer.' : '') + '</p>' + (likeBtn ? '<div class="aprow">' + likeBtn + '</div>' : '');
     else if (d.method === 'vote' && d.awards) h += d.awards.map(function(a, k){
@@ -1868,9 +1882,11 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     else if (d.method === 'like') h += '<div class="aprow"><button type="button" class="apsm heart' + (g ? ' on' : '') + '" data-apg="' + id + ':' + (g ? 0 : 1) + '" aria-pressed="' + !!g + '"' + (open ? '' : ' disabled') + '>' + heartSvg(g) + (g ? 'Liked' : 'Like') + '</button></div>';
     if (d.cheers_on) {
       var notes = d.cheers.filter(function(c){ return +c.booth_id === id; }), nopen = open || d.state === 'Past';   // late notes are welcome (user, 12-03)
-      if (nopen && PAD && PAD.id === id) h += padHTML(id);
+      var onBoard = MY.one && $('bboard');   // on a booth page you write on the cheer board itself (user, 12-07)
+      if (nopen && PAD && PAD.id === id && !onBoard) h += padHTML(id);
       else if (nopen) { var nb = '<button type="button" class="apsm' + (notes.length ? ' lit' : '') + '" data-appad="' + id + '">' + (notes.length ? plural(notes.length, 'note') + ' left · add' : 'Leave a note') + '</button>'; h = d.method === 'like' && /<\/div>$/.test(h) ? h.replace(/<\/div>$/, nb + '</div>') : h + '<div class="aprow">' + nb + '</div>'; }
-      if (MY.one && notes.length) h += '<ul class="apnotes mine">' + notes.map(function(c){ return '<li style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small>You</small></li>'; }).join('') + '</ul>';
+      // your notes here are a plain list; the sticky notes are on the board above (user, 12-07)
+      if (MY.one && notes.length) h += '<ul class="apnotes plain">' + notes.map(function(c){ return '<li style="border-left-color:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small>You' + (c.at ? ' · ' + noteDay(c.at) : '') + '</small></li>'; }).join('') + '</ul>';
     }
     return h;
   }
@@ -1974,6 +1990,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   document.addEventListener('click', function(e){   // a like, open to every visitor and outside the wallet (12-06)
     var t = e.target.closest && e.target.closest('[data-apl]'); if (!t || !MY || t.disabled) return;
     var p = t.getAttribute('data-apl').split(':'); t.disabled = true;
+    if (+p[1] && t.classList.contains('lkseal')) { LIKEPOP = +p[0]; t.classList.add('on', 'pop'); setTimeout(function(){ LIKEPOP = null; }, 900); }
     rpc('ergon_appraise', { p_session_id: MY.s.id, p_booth_id: +p[0], p_amount: +p[1], p_kind: 'like' }).then(function(){ return loadMine(MY.r, MY.s, MY.one); })
       .catch(function(ex){ toast(ex.message); t.disabled = false; });
   });
@@ -1989,8 +2006,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   document.addEventListener('click', function(e){
     var t = e.target.closest && e.target.closest('[data-appad],[data-apcol]'); if (!t || !MY) return;
     if (t.hasAttribute('data-apcol')) { var ta = t.closest('form').body.value; PAD.color = t.getAttribute('data-apcol'); drawMine(); var f = document.querySelector('.apnote textarea'); if (f) { f.value = ta; f.focus(); } return; }
-    var id = +t.getAttribute('data-appad'); PAD = id ? { id: id, color: (PAD && PAD.color) || 'yellow', fresh: true } : null; drawMine();
+    var id = +t.getAttribute('data-appad'); PAD = id ? { id: id, color: (PAD && PAD.color) || 'yellow', fresh: true } : null; drawMine(); if (id) padFocus();
   });
+  // the pad, wherever it is drawn (on a booth page: the cheer board), comes into view with the cursor in it
+  function padFocus(){ var f = document.querySelector('.apnote textarea'); if (!f) return; var b = $('bboard'); if (b && b.contains(f)) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); else f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.focus({ preventScroll: true }); }
   // the cheer board in a booth's header: what the viewer may see of the notes on this booth (their own; the team's and the host's: all)
   function boardNotes(id){
     if (AP && +AP.b.boothId === +id) return { d: AP.d, notes: AP.d.cheers || [] };
@@ -2008,19 +2027,33 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var shown = BBALL === +id ? notes : notes.slice(0, canAdd ? 5 : 6), more = notes.length - shown.length;
     var stamp = MY && +MY.one === +id && MY.d.method === 'vote' && myGift(id) ? '<span class="bbstamp' + (JUST === +id ? ' fresh' : '') + '" aria-label="You voted for this booth">VOTED</span>' : '';
     var lbl = 'Cheer board · ' + plural(notes.length, 'note');
-    return stamp + '<small class="bblbl">' + lbl + '</small><div class="bbnotes">' + shown.map(function(c){
+    return stamp + likeSeal(id, d, open, team, host) + '<small class="bblbl">' + lbl + '</small><div class="bbnotes">' + shown.map(function(c){
         return '<div class="bbn" style="background:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span>' + (function(w){ return w ? '<small>' + esc(w) + '</small>' : ''; })([c.mine ? 'You' : host && c.who ? c.who : '', c.late ? 'After the show' : ''].filter(Boolean).join(' · ')) + '</div>';
       }).join('') +
-      (canAdd ? '<button type="button" class="bbn bbadd" data-bnote="' + id + '">+ Leave a note</button>' : '') +
+      (canAdd && PAD && PAD.id === +id && MY && +MY.one === +id ? '<div class="bbpad">' + padHTML(id) + '</div>' : canAdd ? '<button type="button" class="bbn bbadd" data-bnote="' + id + '">+ Leave a note</button>' : '') +
       (more > 0 ? '<button type="button" class="bbn bbpile" data-bsee="' + id + '"><b>+ ' + more + ' more</b><u>See all</u></button>' : '') + '</div>';
+  }
+  // the like seal (user, 12-07): Ergon's signature, a round seal pinned to the cheer board's bottom-right corner. A heart in a ring with
+  // LIKE under it; pressed, it fills gold with a red heart and pops. The count shows by the same rule as the tiles.
+  var LIKES = {}, LIKEPOP = null;   // LIKES[booth] = { shown, likes }; LIKEPOP = the booth just liked
+  function likeSeal(id, d, open, team, host){
+    if (!d.cheers_on || d.method === 'like' || team || (host && !d.committee) || !(MY && +MY.one === +id)) return '';
+    var on = (MY.d.liked || []).some(function(x){ return +x === +id; }), c = LIKES[id], n = c && c.shown ? c.likes : null, can = open;
+    var heart = '<svg aria-hidden="true" viewBox="0 0 24 24" width="34" height="34"><path d="M12 20.3s-7.6-4.6-7.6-10.4A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.6 2.6c0 5.8-7.6 10.4-7.6 10.4z" fill="' + (on ? '#C2272D' : 'none') + '" stroke="' + (on ? '#C2272D' : '#FFFFFF') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    return '<button type="button" class="lkseal' + (on ? ' on' : '') + (LIKEPOP === +id ? ' pop' : '') + '"' + (can ? ' data-apl="' + id + ':' + (on ? 0 : 1) + '"' : ' disabled') + ' aria-pressed="' + on + '" aria-label="' + (on ? 'You like this booth. Press to take it back' : 'Like this booth') + (n != null ? ' · ' + plural(n, 'like') : '') + '"' + (can ? '' : ' title="Likes open when the session is on stage"') + '>' +
+      '<span class="lkring" aria-hidden="true"></span>' + heart + '<b>' + (on ? 'LIKED' : 'LIKE') + '</b>' + (n != null ? '<i>' + ewNum(n) + '</i>' : '') + '</button>';
+  }
+  function loadLikes(s, id){
+    if (!s || !s.id || !s.ap || !s.ap.cheers || !signedIn()) return;
+    rpc('ergon_booth_counts', { p_session_id: s.id }).then(function(d){ var x = d.booths[id]; if (x) LIKES[id] = { shown: !!d.shown, likes: +x.likes || 0 }; drawBoard(); }).catch(function(){});
   }
   var JUST = null;   // the booth just stamped: its VOTED stamp lands with a press
   function drawBoard(){ var el = $('bboard'); if (el) el.innerHTML = boardHTML(); }
   document.addEventListener('click', function(e){
     var t = e.target.closest && e.target.closest('[data-bnote],[data-bsee]'); if (!t) return;
     if (t.hasAttribute('data-bsee')) { BBALL = +t.getAttribute('data-bsee'); drawBoard(); return; }
-    if (t.hasAttribute('data-bnote') && MY && +MY.one === +t.getAttribute('data-bnote')) { PAD = { id: +t.getAttribute('data-bnote'), color: (PAD && PAD.color) || 'yellow', fresh: true }; drawMine(); }
-    var go = document.querySelector('.appad') || document.querySelector('.apcheer textarea') || document.querySelector('.apnotes') || $('apw') || $('apx');
+    if (t.hasAttribute('data-bnote') && MY && +MY.one === +t.getAttribute('data-bnote')) { PAD = { id: +t.getAttribute('data-bnote'), color: (PAD && PAD.color) || 'yellow', fresh: true }; drawMine(); padFocus(); return; }
+    var go = document.querySelector('.apcheer textarea') || document.querySelector('.apnotes') || $('apw') || $('apx');
     if (go) { go.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (go.focus && go.tagName === 'TEXTAREA') go.focus(); }
   });
   function apPanelHTML(s){

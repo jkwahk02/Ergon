@@ -604,9 +604,11 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .aptray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px}.aptray-l{margin:4px 0 0;font-size:12px;color:var(--muted)}
 .aptk{padding:0;border:none;background:none;line-height:0;cursor:pointer}.aptk:disabled{cursor:default}.aptk svg{transition:transform .12s}
 .aptk.slot:hover svg,.aptk.slot:focus-visible svg{transform:translateY(-2px)}.aptk.on:not(:disabled):hover svg{transform:translateY(-2px) rotate(-3deg);opacity:.8}
+.apcrit .aptray-l{margin-bottom:6px}body.ewdrag .apcrit{outline:1px dashed #E8C48A;outline-offset:4px}body.ewdrag .apcrit.ewhot{outline:2px solid #B45309}
+.aptk.slot:disabled{cursor:not-allowed;opacity:.55}.aptk.slot:disabled:hover svg{transform:none}
 .aptk.more{line-height:1;font-size:13px;color:var(--muted);cursor:default}
 body.ewdrag .aptk.slot svg{animation:ewpulse 1s ease-in-out infinite}@keyframes ewpulse{50%{transform:scale(1.06)}}
-body.ewdrag .aptl{outline:2px dashed #E8C48A;outline-offset:4px}body.ewdrag .aptl.ewhot,body.ewdrag main.ewhot{outline:3px solid #B45309;outline-offset:4px}body.ewdrag main.ewhot{outline-offset:-6px}.ewtk{display:flex;flex-direction:column;align-items:center;gap:3px}.ewtk small{font-size:11px;color:#6B6B6B}.ewpl{position:relative;display:block;width:82px;height:56px;line-height:0}.ewpl>i{position:absolute;font-style:normal}.ewpn{position:absolute;top:-7px;right:-4px;z-index:1;min-width:22px;padding:3px 6px;border-radius:11px;background:#111111;color:#FFFFFF;font-size:11px;font-weight:700;line-height:1;text-align:center;font-style:normal}.ewdown{animation:ewdown .5s cubic-bezier(.3,.7,.3,1)}@keyframes ewdown{0%{transform:translate(86px,-4px) rotate(4deg);opacity:.4}100%{transform:none;opacity:1}}.ewbump .ewpn{animation:ewbump .35s ease}@keyframes ewbump{50%{transform:scale(1.3)}}@media (prefers-reduced-motion:reduce){.ewdown,.ewbump .ewpn{animation:none}}
+body.ewdrag .aptl{outline:2px dashed #E8C48A;outline-offset:4px}body.ewdrag .aptl.ewhot,body.ewdrag main.ewhot{outline:3px solid #B45309;outline-offset:4px}body.ewdrag main.ewhot{outline-offset:-6px}.ewtk{display:flex;flex-direction:column;align-items:center;gap:3px}.ewtk small{font-size:11px;color:#6B6B6B}.ewpl{position:relative;display:block;width:76px;height:56px;line-height:0}.ewpl>i{position:absolute;font-style:normal}.ewpn{position:absolute;top:-7px;right:-4px;z-index:1;min-width:22px;padding:3px 6px;border-radius:11px;background:#111111;color:#FFFFFF;font-size:11px;font-weight:700;line-height:1;text-align:center;font-style:normal}.ewdown{animation:ewdown .5s cubic-bezier(.3,.7,.3,1)}@keyframes ewdown{0%{transform:translate(86px,-4px) rotate(4deg);opacity:.4}100%{transform:none;opacity:1}}.ewbump .ewpn{animation:ewbump .35s ease}@keyframes ewbump{50%{transform:scale(1.3)}}@media (prefers-reduced-motion:reduce){.ewdown,.ewbump .ewpn{animation:none}}
 .ewcoins{display:flex;padding-left:6px}.ewcoins svg{margin-left:-6px}
 .ewcap{font-size:11px;letter-spacing:.06em;color:#6B6B6B}
 .ewall{margin:0;font-size:13px;line-height:1.5;color:#4A4A4A}.ewall b{color:#8A3F06;margin-right:4px}
@@ -1620,8 +1622,9 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
         return '<div class="top" data-apwal="' + k + '"><b>' + esc(a.name) + '</b><small>' + lf + ' of ' + plural(d.votes, 'vote') + ' left</small></div>'; }).join('');
     } else if (d.method === 'invest' && d.awards) {
       h += d.awards.map(function(a, k){ var lf = d.budget - a.used;
-        return '<div class="top"><b>' + esc(a.name) + '</b><small>' + lf + ' of ' + plural(d.budget, 'point') + ' left</small></div>' +
-          '<div class="apgold" data-apwal="' + k + '"><i style="width:' + (lf / d.budget * 100) + '%"></i>' + (lf / d.budget >= .15 ? '<em>' + plural(lf, 'point') + '</em>' : '') + '</div>'; }).join('');
+        var am = function(n){ return d.points ? erg(n) : ewNum(n) + ' coins'; };
+        return '<div class="top"><b>' + esc(a.name) + '</b><small>' + am(lf) + ' of ' + am(d.budget) + ' left</small></div>' +
+          '<div class="apgold" data-apwal="' + k + '"><i style="width:' + (lf / d.budget * 100) + '%"></i>' + (lf / d.budget >= .15 ? '<em>' + am(lf) + '</em>' : '') + '</div>'; }).join('');
     } else if (d.method === 'like') h += '<div class="top"><b>Your likes</b><small>' + plural(d.used, 'booth') + ' liked · no limit</small></div>';
     if (d.own.length && d.method !== 'none') h += '<p>' + d.own.map(function(o){
       var b = MY.r.booths.filter(function(x){ return +x.boothId === +o.booth_id; })[0];
@@ -1668,11 +1671,16 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<text x="28" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#1F5F4A">+ 100</text></svg>';
   }
   // a booth's tray: what you put in (press one to take it back), then the outline for the next
-  function apTray(id, kind, g, per, left, open, line){
-    var pcs = Math.floor(g / per), h = '<div class="aptray" data-apslot="' + id + '">', i;
-    for (i = 0; i < Math.min(pcs, 12); i++) h += '<button type="button" class="aptk on' + (kind === 'ticket' && JUST === id ? ' fresh' : '') + '" data-apg="' + id + ':' + (g - per) + '"' + (open ? '' : ' disabled') + ' aria-label="' + (kind === 'ticket' ? 'Take your vote back' : 'Take 100 back') + '">' + (kind === 'ticket' ? ewTicket(false) : ewBill(false)) + '</button>';
-    if (pcs > 12) h += '<span class="aptk more">+' + (pcs - 12) + '</span>';
-    if (open && left >= per && !(kind === 'ticket' && pcs)) h += '<button type="button" class="aptk slot" data-apg="' + id + ':' + (g + per) + '" aria-label="' + (kind === 'ticket' ? 'Vote for this booth' : 'Invest 100') + '">' + ewSlot(kind) + '</button>';
+  function apTray(id, kind, g, per, left, open, line, ck){
+    var ak = ck == null ? '' : ':' + ck;   // an award's own tray (12-07)
+    var pcs = Math.floor(g / per), h = '<div class="aptray" data-apslot="' + id + ak + '">', i;
+    // past 8 (user, 12-07): seven lie out and the rest go on a pile, as in the wallet; press any to take one back
+    var draw = kind === 'ticket' ? function(){ return ewTicket(false); } : function(){ return ewBill(false); }, out = pcs > 8 ? 7 : pcs;
+    var take = ' data-apg="' + id + ':' + (g - per) + ak + '"' + (open ? '' : ' disabled') + ' aria-label="' + (kind === 'ticket' ? 'Take your vote back' : 'Take 100 back') + '"';
+    for (i = 0; i < out; i++) h += '<button type="button" class="aptk on' + (kind === 'ticket' && JUST === id ? ' fresh' : '') + '"' + take + '>' + draw() + '</button>';
+    if (pcs > 8) { var ly = ''; for (var q = Math.min(pcs - 7, 3) - 1; q >= 0; q--) ly += '<i style="left:' + q * 3 + 'px;top:' + q * 3 + 'px">' + draw() + '</i>';
+      h += '<button type="button" class="aptk on appile"' + take + '><span class="ewpl">' + ly + '<b class="ewpn">×' + (pcs - 7) + '</b></span></button>'; }
+    if (open && left >= per && !(kind === 'ticket' && pcs)) h += '<button type="button" class="aptk slot" data-apg="' + id + ':' + (g + per) + ak + '" aria-label="' + (kind === 'ticket' ? 'Vote for this booth' : 'Invest 100') + '">' + ewSlot(kind) + '</button>';
     return h + '</div><p class="aptray-l">' + line + '</p>';
   }
   // the ERGON 100 bill (user, 12-06): a note the size of a ticket, framed, the Ergon logo beside a large 100;
@@ -1696,20 +1704,21 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   function ewRole(p){ return p.role === 'visitor' ? 'Verified visitor' : p.role === 'committee' ? 'Invited committee' : p.role === 'host' ? 'Host' : p.course ? p.course + ' class member' : 'Exhibitor'; }
   function ewMethod(p){ return p.method === 'vote' ? 'Vote' : p.method === 'points' ? 'Committee invest' : 'Invest'; }
   function ewNum(n){ return Number(n).toLocaleString('en-US'); }
-  // a wallet's tickets or bills (user, 12-07): up to 8 lie side by side; past 8, seven lie out and the rest wait in a pile
-  // in the eighth place. Use one and the next comes down off the pile; once the pile is gone its place turns to a dashed outline.
-  var EWPILE = {};
+  // a wallet's tickets or bills (user, 12-07): they always fit in two rows, however many there are. Up to two rows' worth lie
+  // side by side; past that, all but one place hold one each and the rest wait in a pile in the last place. Use one and the next comes down off the pile; once the pile is gone its place turns to a dashed outline.
+  var EWPILE = {}, EWCAP = 8;   // places in two rows: measured from the wallet's width
+  function ewCapOf(row){ var w = row && row.clientWidth; return w ? Math.max(4, 2 * Math.max(2, Math.floor((w + 10) / 86))) : EWCAP; }   // a piece (and the pile) is 76 wide with a 10 gap
   function ewStack(sid, total, left, piece, spentAt, drag, word){
-    var h = '', big = total > 8, out = big ? 7 : total, unused = Math.min(left, out), pile = big ? Math.max(0, left - 7) : 0;
-    var was = EWPILE[sid], down = big && was != null && pile < was && unused === 7, up = big && was != null && pile > was; EWPILE[sid] = pile;
+    var h = '', cap = EWCAP, big = total > cap, out = big ? cap - 1 : total, unused = Math.min(left, out), pile = big ? Math.max(0, left - out) : 0;
+    var was = EWPILE[sid], down = big && was != null && pile < was && unused === out, up = big && was != null && pile > was; EWPILE[sid] = pile;
     var one = function(used, sp, extra){ return '<span class="ewtk' + (!used && drag ? ' drag' : '') + (extra || '') + '"' + (!used && drag ? drag : '') + '>' + piece(used, sp ? sp.team : '') + '<small>' + (used ? esc(sp ? sp.label : word) : 'unused') + '</small></span>'; };
-    for (var j = 0; j < out; j++) h += one(j >= unused, j >= unused ? spentAt(j - unused) : null, down && j === 6 ? ' ewdown' : '');
+    for (var j = 0; j < out; j++) h += one(j >= unused, j >= unused ? spentAt(j - unused) : null, down && j === out - 1 ? ' ewdown' : '');
     if (!big) return h;
     if (pile) {
       var ly = ''; for (var q = Math.min(pile, 3) - 1; q >= 0; q--) ly += '<i style="left:' + q * 3 + 'px;top:' + q * 3 + 'px">' + piece(false, '') + '</i>';
       return h + '<span class="ewtk ewpile' + (drag ? ' drag' : '') + (up ? ' ewbump' : '') + '"' + (drag || '') + ' aria-label="' + pile + ' more in the pile"><span class="ewpl">' + ly + '<b class="ewpn">×' + pile + '</b></span><small>' + pile + ' more</small></span>';
     }
-    var rest = (total - left) - (7 - unused);   // spent from the pile
+    var rest = (total - left) - (out - unused);   // spent from the pile
     return h + '<span class="ewtk ewpile gone">' + piece(true, rest > 0 ? '+' + rest : '') + '<small>' + (rest > 0 ? rest + ' ' + word : 'pile used') + '</small></span>';
   }
   function ewPocket(p, k){
@@ -1783,8 +1792,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       h += '<p class="ewfoot">Each appraisal has its own votes and coins; they cannot move between appraisals. Likes and cheers are open to every visitor and do not use your wallet.</p></div>';
     }
     el.innerHTML = h;
+    var nc = ewCapOf(el.querySelector('.ewrow')); if (nc !== EWCAP && !dockDraw.again) { EWCAP = nc; EWPILE = {}; dockDraw.again = true; dockDraw(); dockDraw.again = false; return; }   // two rows at this width
     ewHintArm();
   }
+  window.addEventListener('resize', function(){ var r = document.querySelector('#ewdock .ewrow'); if (r && ewCapOf(r) !== EWCAP) dockDraw(); });
   function dockLoad(){
     if (!sbUser) { DOCK.list = null; dockDraw(); return Promise.resolve(); }
     return rpc('ergon_my_wallet', {}).then(function(l){ DOCK.list = (l || []).map(function(p){ p.session_id = +p.session_id; return p; }); dockDraw(); }).catch(function(){ DOCK.list = DOCK.list || []; dockDraw(); });
@@ -1802,7 +1813,10 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (!MY.one && !myOwn(id)) return tileMarks(id);   // on the showroom page a tile shows only what you gave it (user, 12-06)
     var st = MY.d.state;
     if (open || st === 'Past' || st === 'Draft') return ctlNow(id, open, left);
-    return ctlNow(id, true, left).replace(/ data-ap(g|v|l|pad)="[^"]*"/g, ' data-apsoon="1"').replace(/ disabled/g, '').replace(/class="apsm/g, 'class="apsm soon');
+    // before the stage (user, 12-07): everything is drawn as it will be, but nothing presses; each tray says when it opens
+    var when = 'Opens when ' + esc(MY.s.name || 'the session') + ' is on stage' + (MY.s.when ? ', ' + esc(MY.s.when) : '') + '.';
+    return ctlNow(id, true, left).replace(/ data-ap(g|v|l|pad)="[^"]*"/g, ' disabled').replace(/( disabled)+/g, ' disabled').replace(/class="apsm/g, 'class="apsm soon')
+      .replace(/<p class="aptray-l">[^<]*<\/p>/g, '<p class="aptray-l">' + when + '</p>');
   }
   // a tile's marks: a ballot ticket and 'Your 1 vote for Real-World Impact', coins, points, pass or fail, a heart
   var MK_TICKET = '<svg class="mki" aria-hidden="true" viewBox="-1 -1 58 38" width="27" height="18"><path d="M0 0H56V13A5 5 0 0 0 56 23V36H0V23A5 5 0 0 0 0 13Z" fill="#B45309"/><line x1="16" y1="4" x2="16" y2="32" stroke="#FFFFFF" stroke-opacity=".7" stroke-dasharray="2 3"/></svg>';
@@ -1833,19 +1847,17 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     if (d.method === 'none' && likeBtn) h += '<div class="aprow">' + likeBtn + '</div>';
     else if (lock) h += '<p class="aplock">' + (d.method === 'vote' ? 'Votes' : 'Coins') + ' here are for the class and the invited committee.' + (d.cheers_on ? ' You can like and cheer.' : '') + '</p>' + (likeBtn ? '<div class="aprow">' + likeBtn + '</div>' : '');
     else if (d.method === 'vote' && d.awards) h += d.awards.map(function(a, k){
-      var g2 = awGift(id, k), lf = d.votes - a.used;
-      return '<div class="apcrit"><small>' + esc(a.name) + '</small><div class="apslot" data-apslot="' + id + ':' + k + '">' + (g2 ? '<span class="mkl">' + MK_TICKET + '<span>Your ' + g2 + (g2 === 1 ? ' vote' : ' votes') + ' for ' + esc(String(a.name).replace(/\s+Award$/i, '')) + '</span></span>' : 'No vote here yet') + '</div>' +
-        (open ? '<div class="aprow">' + (g2 || lf > 0 ? '<button type="button" class="apsm' + (g2 ? ' on' : '') + '" data-apg="' + id + ':' + (g2 ? 0 : 1) + ':' + k + '">' + (g2 ? 'Take it back' : 'Vote') + '</button>' : '<small class="apfull">All ' + plural(d.votes, 'vote') + ' used</small>') + '</div>' : '') + '</div>';
-    }).join('');
+      var g2 = awGift(id, k), lf = d.votes - a.used;   // each award its own tray of tickets (user, 12-07)
+      return '<div class="apcrit"><small>' + esc(a.name) + '</small>' + apTray(id, 'ticket', g2, 1, lf, open,
+        g2 ? 'Your vote' + (open ? ' · tap the ticket to take it back' : '') : !open ? 'No vote here yet' : lf > 0 ? 'Drop a ticket here, or tap the outline · ' + lf + ' of ' + d.votes + ' left' : 'All ' + plural(d.votes, 'vote') + ' used for this award.', k) + '</div>';
+    }).join('') + (likeBtn && open ? '<div class="aprow">' + likeBtn + '</div>' : '');
     else if (d.method === 'vote') h += apTray(id, 'ticket', g, 1, left, open,
       g ? 'Your vote' + (open ? ' · tap the ticket to take it back' : '') : !open ? 'No vote here yet' : left > 0 ? 'Drop a ticket here, or tap the outline to vote · ' + left + ' of ' + d.votes + ' left' : 'All ' + plural(d.votes, 'vote') + ' used. Take one back from another booth to vote here.') +
       (likeBtn && open ? '<div class="aprow">' + likeBtn + '</div>' : '');
     else if (d.method === 'invest' && d.awards) h += d.awards.map(function(a, k){
-      var g2 = awGift(id, k), lf = d.budget - a.used;
-      return '<div class="apcrit"><small>' + esc(a.name) + '</small><div class="apjar" data-apslot="' + id + ':' + k + '"><i style="width:' + (g2 / d.budget * 100) + '%"></i></div>' + (g2 ? '<span class="apmine">Your ' + erg(g2) + '</span>' : '') +
-        (open ? '<div class="aprow apstep"><button type="button" class="apsm" data-apg="' + id + ':' + Math.max(0, g2 - 1) + ':' + k + '"' + (g2 < 1 ? ' disabled' : '') + ' aria-label="Take back 100 Ergon">−</button>' +
-          '<span class="apcnt"><b>' + g2 + '</b> ' + (g2 === 1 ? 'bill' : 'bills') + '</span>' +
-          '<button type="button" class="apsm" data-apg="' + id + ':' + (g2 + 1) + ':' + k + '"' + (lf < 1 ? ' disabled' : '') + ' aria-label="Invest 100 Ergon more">+</button></div>' : '') + '</div>';
+      var g2 = awGift(id, k), lf = d.budget - a.used, per = d.points ? 1 : 100;   // each award its own tray of bills (user, 12-07)
+      return '<div class="apcrit"><small>' + esc(a.name) + '</small>' + apTray(id, 'bill', g2, per, lf, open,
+        g2 ? 'Your ' + (d.points ? erg(g2) : ewNum(g2) + ' coins') + (open ? ' · tap a bill to take it back' : '') : !open ? 'Nothing invested yet' : lf >= per ? 'Drop a bill here, or tap the outline to invest 100 · ' + (d.points ? erg(lf) : ewNum(lf) + ' coins') + ' left' : 'All invested for this award.', k) + '</div>';
     }).join('') + (likeBtn && open ? '<div class="aprow">' + likeBtn + '</div>' : '');
     else if (d.method === 'invest' && d.points) h += apTray(id, 'bill', g, 1, left, open,
       g ? 'Your ' + erg(g) + (open ? ' · tap a bill to take it back' : '') : !open ? 'Nothing invested yet' : left > 0 ? 'Drop a bill here, or tap the outline to invest 100' : 'All invested. Take some back from another booth to invest here.') +
@@ -1905,7 +1917,8 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   var EWDRAG = null;
   function ewDrop(e){
     if (!EWDRAG || !MY || !MY.s || +MY.s.id !== EWDRAG || !e.target.closest || e.target.closest('#ewdock')) return null;
-    if (MY.one) return { id: +MY.one, el: $('app') };
+    if (MY.one) { var cr = MY.d.awards && e.target.closest('.apcrit'), tr = cr && cr.querySelector('[data-apslot]');   // an award's tray (12-07)
+      return tr ? { id: +MY.one, k: +tr.getAttribute('data-apslot').split(':')[1], el: cr } : { id: +MY.one, el: $('app') }; }
     var tl = e.target.closest('.aptl'), c = tl && tl.querySelector('[data-apb]');
     return c ? { id: +c.getAttribute('data-apb'), el: tl } : null;
   }
@@ -1942,7 +1955,13 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var d = MY.d, open = d.state === 'On stage', was = myGift(x.id);
     if (!open) { toast('Please vote once ' + (MY.s.name || 'the session') + ' is on stage.'); return; }
     if (myOwn(x.id)) { toast('You cannot vote for your own booth.'); return; }
-    if (d.awards && d.awards.length) { toast('Give it on the booth: pick the criterion first.'); return; }
+    if (d.awards && d.awards.length) {
+      if (x.k == null) { toast(MY.one ? 'Drop it on one of the awards.' : 'Give it on the booth: pick the award first.'); return; }
+      var wk = awGift(x.id, x.k);
+      if (d.method === 'vote') { if (wk) { toast('You have already voted for ' + boothLabel(x.id) + ' in ' + d.awards[x.k].name + '.'); return; } apGive(x.id, 1, x.k, null); }
+      else apGive(x.id, wk + (d.points ? 1 : 100), x.k, null);
+      return;
+    }
     if (d.method === 'vote') { if (was) { toast('You have already voted for ' + boothLabel(x.id) + '.'); return; } apGive(x.id, 1, null, null); }
     else if (d.method === 'invest') apGive(x.id, was + (d.points ? 1 : 100), null, null);
   });
@@ -2437,6 +2456,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
   }
 
   function showroomCfg(r){
+    var ownB = function(b){ var me = signedIn() && PROFESSOR && String(PROFESSOR.email || '').toLowerCase(); return !!me && (b.exhibitorEmails || []).indexOf(me) >= 0; };
     var sel = selSess(r), s = sel || lead(r), st = stateOf(s), editingRoom = editing.scope === 's:' + r.key;
     var host = r.db && roleIn(r) === 'host', my = !editingRoom && myOn(r, s);
     return { poster: r, invite: r.key, tone: r.tone, path: signedIn() ? [['Showrooms', '#showrooms'], [r.name, null]] : [[r.name, null]], state: statusOf(r), when: lineOf(r), ctx: r.ctx || (host ? linkLabel(r) : ''), name: r.name,
@@ -2446,12 +2466,13 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       tilesTitle: 'Booths', noTiles: sel && r.booths.length && !host ? 'No booth has sent work for ' + sel.name + ' yet' : host && r.offeringId ? 'No booths yet. Put the class into teams; each team gets a booth and a studio. ' : host && !r.link ? 'Link the course to make teams from its class list. Each team gets a booth and a studio. ' : 'Booths appear here as teams send work',
       emptyAct: host ? '<button type="button" class="hadd" data-teams="' + r.key + '">Set up teams</button>' + (!r.link ? ' <button type="button" class="hadd" data-linkc="' + r.key + '">Link a course</button>' : '') : '', facts: r.facts, factsTitle: 'About this showroom', factsRoom: host ? r : null,
       tilesAct: host ? '<span class="sec-acts">' + '<button type="button" class="hadd" data-teams="' + r.key + '">Teams and booths</button>' + editBtn('s:' + r.key) + '</span>' : '',
-      tiles: r.booths.filter(function(b){ return editingRoom || (!b.hidden && (!sel || host || piecesIn(b, sel).length)); }) /* the host sees every booth; others see the booths that sent work for this session */.map(function(b){
+      // the host sees every booth; others see the booths that sent work for this session, and an exhibitor always sees their own (user, 12-07)
+      tiles: r.booths.filter(function(b){ return editingRoom || (!b.hidden && (!sel || host || ownB(b) || piecesIn(b, sel).length)); }).map(function(b){
         var ps = editingRoom ? b.pieces : piecesIn(b, sel), n = ps.length, bs = b.from ? boothState(r, b) : null;
-        var dim = sel && !n && !editingRoom;   // the host sees every booth; one with nothing for this session is dimmed
+        var dim = sel && !n && !editingRoom && !ownB(b);   // the host sees every booth; one with nothing for this session is dimmed
         return (my ? '<div class="aptl">' : '') + '<a class="tile' + (dim ? ' dim' : '') + (b.withdrawn ? ' wd' : '') + '" href="#b/' + b.key + '">' + mosaic(ps.map(visual)) +
           '<span class="row"><span>' + esc(b.label) + (b.when ? ' · ' + esc(b.when) : '') + ' · ' + plural(n, 'piece') + (b.withdrawn ? '<i class="wdtag">Withdrawn</i>' : '') + '</span><span class="tlk" data-tlk="' + b.boothId + '"></span></span><span class="t">' + esc(b.name) + '</span><span class="taw" data-taw="' + b.boothId + '"></span><span class="tcert" data-tcert="' + b.boothId + '"></span>' +
-          '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : sel ? 'No work for ' + esc(sel.name) : 'No work yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
+          '<span class="s">' + (bs === 'On stage' ? 'Showing ' + esc(b.when) : bs === 'Past' ? 'Shown ' + esc(b.when) : bs ? 'Shows ' + esc(b.when) : n ? '' : ownB(b) && !b.withdrawn ? 'Your booth · open it to add your pieces' : sel ? 'No work for ' + esc(sel.name) : 'No work yet') + '</span></a>' + (my ? '<div class="apctl" data-apb="' + b.boothId + '"></div></div>' : '');
       }), sessPanel: sessPanelHTML(r, s), apTop: my ? walletHTML(r, s) : '', apHTML: apResultsHTML(r, s) + awardsHTML(r, s), apLoad: function(){ loadCounts(s); if (my) loadMine(r, s); if (host) { loadResults(r, s); loadAwards(r, s); } } };
   }
   // the showroom page in Edit: an x on each booth and a + card at the end

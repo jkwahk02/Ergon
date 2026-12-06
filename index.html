@@ -584,7 +584,7 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .ewp.on .ewn b{font-weight:700;color:#8A3F06}
 .ewc{font-style:normal;flex:none;padding:1px 6px;border:1px solid #D6C2AE;color:#6B4A2B;font-size:11px;font-weight:500;letter-spacing:.04em}
 .ewt small{font-size:12px;color:#6B6B6B}
-.ewbal{font-size:15px;font-variant-numeric:tabular-nums;color:#4A4A4A}
+.ewbal{display:flex;flex-direction:column;align-items:flex-end;line-height:1;color:#111111}.ewbal b{font-size:34px;font-weight:300;font-variant-numeric:tabular-nums}.ewbal small{margin-top:3px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6B6B6B}.ewp.on .ewbal b{color:#8A3F06}
 .ewchev{width:22px;height:22px;border-radius:50%;border:1px solid #CFCFCF;display:flex;align-items:center;justify-content:center;color:#6B6B6B}
 .ewp.on .ewchev{background:#B45309;border-color:#B45309;color:#FFFFFF}
 .ewbody{padding:2px 18px 18px;display:flex;flex-direction:column;gap:14px}
@@ -595,7 +595,8 @@ a.tile:hover .t{text-decoration:underline;text-underline-offset:3px}
 .apsm.soon{opacity:.55;filter:grayscale(1)}
 .ewbig{display:flex;align-items:center;gap:16px}.ewbig span{display:flex;flex-direction:column;gap:2px}
 .ewbig b{font-size:44px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:#111111}.ewbig small{font-size:13px;color:#4A4A4A}
-.ewrow{display:flex;flex-wrap:wrap;gap:10px}.ewtk{display:flex;flex-direction:column;align-items:center;gap:3px}.ewtk small{font-size:11px;color:#6B6B6B}
+.ewrow{display:flex;flex-wrap:wrap;gap:10px}.ewtk.drag,.ewcn.drag{cursor:grab}.ewtk.drag:hover svg,.ewcn.drag:hover svg{transform:translateY(-2px) rotate(-2deg);transition:transform .12s}.ewcn{display:inline-flex;margin-left:-6px}
+body.ewdrag .aptl{outline:2px dashed #E8C48A;outline-offset:4px}body.ewdrag .aptl.ewhot,body.ewdrag main.ewhot{outline:3px solid #B45309;outline-offset:4px}body.ewdrag main.ewhot{outline-offset:-6px}.ewtk{display:flex;flex-direction:column;align-items:center;gap:3px}.ewtk small{font-size:11px;color:#6B6B6B}
 .ewcoins{display:flex;padding-left:6px}.ewcoins svg{margin-left:-6px}
 .ewcap{font-size:11px;letter-spacing:.06em;color:#6B6B6B}
 .ewall{margin:0;font-size:13px;line-height:1.5;color:#4A4A4A}.ewall b{color:#8A3F06;margin-right:4px}
@@ -1642,9 +1643,20 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '<line x1="34" y1="12" x2="34" y2="68" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="3 3"/>' +
       '<text transform="translate(22 40) rotate(-90)" text-anchor="middle" font-size="8" font-weight="600" letter-spacing=".08em" fill="#FFFFFF">' + esc(String(sess || '').toUpperCase().slice(0, 14)) + '</text>' +
       ewLogo(64, 16, 30, '#FFFFFF') + '<text x="79" y="60" text-anchor="middle" font-size="10" font-weight="700" letter-spacing=".18em" fill="#FFFFFF">VOTE</text></svg>';
-    return '<svg aria-hidden="true" viewBox="-1 -1 58 38" width="58" height="38"><path d="M0 0H56V13A5 5 0 0 0 56 23V36H0V23A5 5 0 0 0 0 13Z" fill="' + (used ? '#FFFFFF' : '#B45309') + '" stroke="' + (used ? '#BDBDBD' : '#B45309') + '" stroke-width="1.2"' + (used ? ' stroke-dasharray="3 3"' : '') + '/>' +
+    return '<svg aria-hidden="true" viewBox="-1 -1 58 38" width="76" height="50"><path d="M0 0H56V13A5 5 0 0 0 56 23V36H0V23A5 5 0 0 0 0 13Z" fill="' + (used ? '#FFFFFF' : '#B45309') + '" stroke="' + (used ? '#BDBDBD' : '#B45309') + '" stroke-width="1.2"' + (used ? ' stroke-dasharray="3 3"' : '') + '/>' +
       '<line x1="16" y1="4" x2="16" y2="32" stroke="' + (used ? '#CFCFCF' : 'rgba(255,255,255,.7)') + '" stroke-dasharray="2 3"/>' +
       (used ? '<text x="36" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#8A8A8A">' + esc(team) + '</text>' : ewLogo(26, 7, 22, '#FFFFFF')) + '</svg>';
+  }
+  // the ERGON 100 bill (user, 12-06): a note the size of a ticket, framed, the Ergon logo beside a large 100;
+  // a spent one is grey and dashed with the team it went to
+  function ewBill(used, team){
+    if (used) return '<svg aria-hidden="true" viewBox="-1 -1 58 38" width="76" height="50"><rect x="0" y="0" width="56" height="36" rx="2" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1.2" stroke-dasharray="3 3"/>' +
+      '<text x="28" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#8A8A8A">' + esc(team) + '</text></svg>';
+    return '<svg aria-hidden="true" viewBox="-1 -1 58 38" width="76" height="50"><rect x="0" y="0" width="56" height="36" rx="2" fill="#1F5F4A"/>' +
+      '<rect x="2.5" y="2.5" width="51" height="31" fill="none" stroke="#D9C27A" stroke-width=".8"/><rect x="4.5" y="4.5" width="47" height="27" fill="none" stroke="#D9C27A" stroke-opacity=".5" stroke-width=".5" stroke-dasharray="1 1.5"/>' +
+      '<rect x="20" y="6" width=".6" height="24" fill="#D9C27A" fill-opacity=".7"/>' + ewLogo(1, 6, 19, '#F3E7C0') +
+      '<text x="38" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#F3E7C0">100</text>' +
+      '<text x="38" y="29" text-anchor="middle" font-size="4.4" font-weight="700" letter-spacing=".2em" fill="#F3E7C0">ERGON</text></svg>';
   }
   // the Ergon gold coin: thickness, a milled rim, a glint, the logo struck in the middle
   function ewCoin(size){
@@ -1652,7 +1664,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     return '<svg aria-hidden="true" viewBox="0 0 80 84" width="' + size + '" height="' + Math.round(size * 84 / 80) + '"><circle cx="40" cy="44" r="37" fill="#7A3505"/><circle cx="40" cy="38" r="37" fill="#B45309"/><g stroke="#8A3F06" stroke-width="1.4">' + teeth + '</g>' +
       '<circle cx="40" cy="38" r="29" fill="#D97706" stroke="#8A3F06" stroke-width="1.2"/><path d="M19 27A24 24 0 0 1 36 15" fill="none" stroke="#FDE7C4" stroke-width="2.4" stroke-linecap="round"/>' + ewLogo(24, 22, 32, '#FFF4E2') + '</svg>';
   }
-  function ewMini(used){ return '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="' + (used ? '#FFFFFF' : '#B45309') + '" stroke="' + (used ? '#BDBDBD' : '#8A3F06') + '" stroke-width="1.2"' + (used ? ' stroke-dasharray="2 2"' : '') + '/>' + (used ? '' : ewLogo(6, 6, 12, '#FFF4E2')) + '</svg>'; }
+  function ewMini(used){ return '<svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="10" fill="' + (used ? '#FFFFFF' : '#B45309') + '" stroke="' + (used ? '#BDBDBD' : '#8A3F06') + '" stroke-width="1.2"' + (used ? ' stroke-dasharray="2 2"' : '') + '/>' + (used ? '' : ewLogo(6, 6, 12, '#FFF4E2')) + '</svg>'; }
   function ewRole(p){ return p.role === 'visitor' ? 'Verified visitor' : p.role === 'committee' ? 'Invited committee' : p.role === 'host' ? 'Host' : p.course ? p.course + ' class member' : 'Exhibitor'; }
   function ewMethod(p){ return p.method === 'vote' ? 'Vote' : p.method === 'points' ? 'Committee points' : 'Invest'; }
   function ewNum(n){ return Number(n).toLocaleString('en-US'); }
@@ -1661,7 +1673,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     h += '<li class="ewp' + (exp ? ' on' : '') + (shut ? ' off' : '') + '"><h3><button type="button" data-ewx="' + p.session_id + '" aria-expanded="' + exp + '">' +
       '<span class="ewt"><span class="ewn">' + (p.course ? '<i class="ewc">' + esc(p.course) + '</i>' : '') + '<b>' + esc(p.showroom || 'Showroom') + '</b></span>' +
       '<small>' + [esc(p.session), esc(ewRole(p)), ewMethod(p), shut ? (p.from ? 'opens ' + ewDay(p.from) : 'not open yet') : p.until ? 'until ' + ewDay(p.until) : ''].filter(Boolean).join(' · ') + '</small></span>' +
-      '<span class="ewbal">' + (ewCoins(p) || p.method === 'points' ? ewNum(left) : left) + '</span>' +
+      '<span class="ewbal"><b>' + (ewCoins(p) || p.method === 'points' ? ewNum(left) : left) + '</b><small>' + (p.method === 'vote' ? (left === 1 ? 'vote' : 'votes') : p.method === 'points' ? 'points' : 'coins') + ' left</small></span>' +
       '<span class="ewchev" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="' + (exp ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span></button></h3>';
     if (exp) {
       h += '<div class="ewbody">';
@@ -1669,16 +1681,19 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       else if (cur) h += '<span class="ewchip">' + (DOCK.cur.one ? 'THIS BOOTH' : 'THIS SHOWROOM') + (p.until ? ' · UNTIL ' + ewDay(p.until).toUpperCase() : '') + '</span>';
       if (p.method === 'vote') {
         var tk = ''; for (var i = 0; i < p.total; i++) { var u = p.uses[p.total - 1 - i] || null, used = i >= left; u = used ? p.uses[i - left] : null;
-          tk += '<span class="ewtk">' + ewTicket(used, u ? u.team || ('#' + u.booth_id) : '') + '<small>' + (used && u ? esc(u.team || u.title) : 'unused') + '</small></span>'; }
-        h += '<div class="ewbig" id="' + (cur ? 'ewfly' : '') + '">' + ewTicket(false, '', true, p.session) + '<span><b>' + left + '</b><small>of ' + p.total + ' votes left</small></span></div>' +
-          '<div class="ewrow" role="img" aria-label="' + left + ' of ' + p.total + ' votes left">' + tk + '</div>';
+          var dr = !used && cur && !shut;   // an unused ticket on the page of its appraisal: drag it onto a booth to vote
+          tk += '<span class="ewtk' + (dr ? ' drag' : '') + '"' + (dr ? ' draggable="true" data-ewdrag="' + p.session_id + '" title="Drag onto a booth to vote"' : '') + '>' + ewTicket(used, u ? u.team || ('#' + u.booth_id) : '') + '<small>' + (used && u ? esc(u.team || u.title) : 'unused') + '</small></span>'; }
+        h += '<div class="ewrow" id="' + (cur ? 'ewfly' : '') + '" role="group" aria-label="' + left + ' of ' + p.total + ' votes left">' + tk + '</div>' +
+          (cur && !shut && left ? '<small class="ewcap">DRAG A TICKET ONTO ' + (DOCK.cur.one ? 'THIS BOOTH' : 'A BOOTH') + ' TO VOTE</small>' : '');
       } else {
-        var unit = p.method === 'points' ? 'points' : 'coins';
-        h += '<div class="ewbig" id="' + (cur ? 'ewfly' : '') + '">' + ewCoin(76) + '<span><b>' + ewNum(left) + '</b><small>of ' + ewNum(p.total) + ' ' + unit + ' left</small></span></div>';
-        if (p.method === 'invest' && p.total % 100 === 0 && p.total / 100 <= 20) {
-          var cs = ''; for (var j = 0; j < p.total / 100; j++) cs += ewMini(j >= left / 100);
-          h += '<div class="ewcoins" role="img" aria-label="' + ewNum(left) + ' of ' + ewNum(p.total) + ' coins left">' + cs + '</div><small class="ewcap">EACH COIN = 100 · ' + ewNum(p.used) + ' INVESTED</small>';
-        }
+        var unit = p.method === 'points' ? 'points' : 'coins', bills = p.method === 'invest' && p.total % 100 === 0 && p.total / 100 <= 30;
+        if (bills) {   // one ERGON 100 bill per 100 coins; the spent ones carry the team they went to (user, 12-06)
+          var spent = []; p.uses.forEach(function(u){ for (var q = 0; q < Math.floor(Number(u.amount || 0) / 100); q++) spent.push(u); });
+          var bs = ''; for (var j = 0; j < p.total / 100; j++) { var bu = j >= left / 100, bw = bu ? spent[j - Math.ceil(left / 100)] : null, bd = !bu && cur && !shut;
+            bs += '<span class="ewtk' + (bd ? ' drag' : '') + '"' + (bd ? ' draggable="true" data-ewdrag="' + p.session_id + '" title="Drag onto a booth to invest 100"' : '') + '>' + ewBill(bu, bw ? bw.team || ('#' + bw.booth_id) : '') + '<small>' + (bu ? esc(bw ? bw.team || bw.title : 'invested') : 'unused') + '</small></span>'; }
+          h += '<div class="ewrow" id="' + (cur ? 'ewfly' : '') + '" role="group" aria-label="' + ewNum(left) + ' of ' + ewNum(p.total) + ' coins left">' + bs + '</div>' +
+            '<small class="ewcap">EACH BILL = 100' + (cur && !shut && left ? ' · DRAG ONE ONTO ' + (DOCK.cur.one ? 'THIS BOOTH' : 'A BOOTH') : '') + ' · ' + ewNum(p.used) + ' INVESTED</small>';
+        } else h += '<div class="ewbig" id="' + (cur ? 'ewfly' : '') + '">' + ewCoin(76) + '<span><b>' + ewNum(left) + '</b><small>of ' + ewNum(p.total) + ' ' + unit + ' left</small></span></div>';
       }
       if (shut) h += '<p class="ewsoon">Ready for ' + esc(p.session) + '. ' + (p.method === 'vote' ? 'Your votes' : 'Your ' + (p.method === 'points' ? 'points' : 'coins')) + ' can be used once it is on stage' + (p.from ? ', ' + ewDay(p.from) : '') + '.</p>';
       else if (!left) h += '<p class="ewall"><b>' + (p.method === 'vote' ? 'All cast' : 'All invested') + '</b>' + (p.method === 'vote' ? ' Take one back on its booth to vote elsewhere.' : ' Take some back on a booth to move them.') + '</p>';
@@ -1822,14 +1837,44 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     var sn = e.target.closest && e.target.closest('[data-apsoon]');
     if (sn && MY) { var s0 = MY.s; toast('Please vote once ' + (s0 && s0.name ? s0.name : 'the session') + ' is on stage' + (s0 && s0.when ? ' (' + s0.when + ')' : '') + '.'); return; }
     var t = e.target.closest && e.target.closest('[data-apg]'); if (!t || !MY || t.disabled) return;
-    var p = t.getAttribute('data-apg').split(':'), id = +p[0], amt = +p[1], ck = p.length > 2 ? +p[2] : null, d = MY.d, was = ck == null ? myGift(id) : awGift(id, ck);
+    var p = t.getAttribute('data-apg').split(':');
+    apGive(+p[0], +p[1], p.length > 2 ? +p[2] : null, t);
+  });
+  // vote or invest in a booth: from its buttons, or a ticket or coin dropped from the wallet (user, 12-06)
+  function apGive(id, amt, ck, t){
+    var d = MY.d, was = ck == null ? myGift(id) : awGift(id, ck);
     var wal = ck == null ? ($('ewfly') || $('ewdock')) : (document.querySelector('[data-apwal="' + ck + '"]') || $('ewfly') || $('ewdock')), slot = document.querySelector('[data-apslot="' + id + (ck == null ? '' : ':' + ck) + '"]');
     if (d.method === 'vote') { JUST = amt ? id : null; setTimeout(function(){ JUST = null; }, 2500); if (amt) apFly(wal, slot); else apFly(slot, wal); }
     else if (d.method === 'invest') { if (amt > was) apFly(wal, slot, '+ ' + (amt - was)); else apFly(slot, wal, '- ' + (was - amt)); }
-    t.disabled = true;
+    if (t) t.disabled = true;
     var aa = { p_session_id: MY.s.id, p_booth_id: id, p_amount: amt }; if (ck != null) aa.p_award = ck;
-    rpc('ergon_appraise', aa).then(function(){ dockLoad(); return loadMine(MY.r, MY.s, MY.one); })
-      .catch(function(ex){ toast(ex.message); t.disabled = false; });
+    return rpc('ergon_appraise', aa).then(function(){ dockLoad(); return loadMine(MY.r, MY.s, MY.one); })
+      .catch(function(ex){ toast(ex.message); if (t) t.disabled = false; });
+  }
+  // drag and drop from the wallet: onto the booth page you are on, or onto a booth on the showroom page
+  var EWDRAG = null;
+  function ewDrop(e){
+    if (!EWDRAG || !MY || !MY.s || +MY.s.id !== EWDRAG || !e.target.closest || e.target.closest('#ewdock')) return null;
+    if (MY.one) return { id: +MY.one, el: $('app') };
+    var tl = e.target.closest('.aptl'), c = tl && tl.querySelector('[data-apb]');
+    return c ? { id: +c.getAttribute('data-apb'), el: tl } : null;
+  }
+  function ewHot(el){ document.querySelectorAll('.ewhot').forEach(function(x){ if (x !== el) x.classList.remove('ewhot'); }); if (el) el.classList.add('ewhot'); }
+  document.addEventListener('dragstart', function(e){
+    var t = e.target.closest && e.target.closest('[data-ewdrag]'); if (!t) return;
+    EWDRAG = +t.getAttribute('data-ewdrag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'ergon-wallet'); } catch (ex) {}
+    document.body.classList.add('ewdrag');
+  });
+  document.addEventListener('dragend', function(){ EWDRAG = null; document.body.classList.remove('ewdrag'); ewHot(null); });
+  document.addEventListener('dragover', function(e){ var x = ewDrop(e); ewHot(x && x.el); if (!x) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
+  document.addEventListener('drop', function(e){
+    var x = ewDrop(e); if (!x) return; e.preventDefault(); ewHot(null);
+    var d = MY.d, open = d.state === 'On stage', was = myGift(x.id);
+    if (!open) { toast('Please vote once ' + (MY.s.name || 'the session') + ' is on stage.'); return; }
+    if (myOwn(x.id)) { toast('You cannot vote for your own booth.'); return; }
+    if (d.awards && d.awards.length) { toast('Give it on the booth: pick the criterion first.'); return; }
+    if (d.method === 'vote') { if (was) { toast('You have already voted for ' + boothLabel(x.id) + '.'); return; } apGive(x.id, 1, null, null); }
+    else if (d.method === 'invest') apGive(x.id, was + 100, null, null);
   });
   document.addEventListener('click', function(e){   // a judge's pass or fail (12-06); pressing the lit one takes it back
     var t = e.target.closest && e.target.closest('[data-apv]'); if (!t || !MY || t.disabled) return;

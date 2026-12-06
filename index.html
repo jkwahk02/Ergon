@@ -2020,7 +2020,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     }
     if (d.cheers_on) {
       if ((open || d.state === 'Past') && !d.own && !(d.host && !d.committee)) h += '<form class="apcheer"><label>Leave a cheer for ' + esc(AP.b.label) + '<textarea name="body" rows="2" maxlength="300" placeholder="What did you like? A short note for the team."></textarea></label><span class="ab"><button type="submit" class="go">Send cheer</button></span><p class="am" role="status" aria-live="polite"></p></form>';
-      h += '<p class="aplbl">' + plural(d.cheers.length, 'note') + (d.host ? ' · names show only to you' : ' · from visitors, without names') + '</p><ul class="apnotes plain">' + d.cheers.map(function(c){
+      h += '<p class="aplbl">' + plural(d.cheers.length, 'note') + (d.host ? ' · names show only to you' : '')   /* the heading already says notes come without names (user, 12-06) */ + '</p><ul class="apnotes plain">' + d.cheers.map(function(c){
         return '<li' + (c.hidden ? ' class="gone"' : '') + ' style="border-left-color:' + NOTE_BG[c.color || 'yellow'] + '"><span>' + esc(c.body) + '</span><small><span>' + esc(c.mine ? 'You' : c.who || 'A visitor') + (noteDay(c.at) ? ' · ' + noteDay(c.at) : '') + (c.late ? ' · after the show' : '') + (c.hidden ? ' · hidden' : '') + '</span>' +
           (d.host ? '<button type="button" class="hadd" data-aphide="' + c.id + ':' + (c.hidden ? 0 : 1) + '">' + (c.hidden ? 'Show' : 'Hide') + '</button>' : '') + '</small></li>';
       }).join('') + '</ul>';

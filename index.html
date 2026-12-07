@@ -65,12 +65,16 @@ h1{margin:0;font-weight:300;letter-spacing:-.02em;line-height:1.08;text-wrap:bal
 h2{margin:0;font-weight:500;font-size:15px}
 .chip{display:inline-block;padding:3px 9px;font-size:12px;font-weight:600;color:#111111}
 /* sign-in (same flow as TaeSylla and Telos) */
-.wall{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.wall{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:var(--bg)}
 .wall[hidden]{display:none}
-.wcard{width:100%;max-width:420px;margin:0 16px;box-shadow:0 0 0 1px var(--line)}
+.wcard{width:100%;max-width:420px;margin:0 16px;background:#fff;box-shadow:0 0 0 1px #D8D8D8}
 .wcard .wh{padding:32px 32px 20px;border-bottom:1px solid var(--line)}
 .wcard .wh .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-family:'Marcellus','Times New Roman',serif;font-size:25px;font-weight:400;letter-spacing:.06em}   /* logo + name, as in the top bar and Arete's sign-in */
-.wcard .wh h2{font-weight:300;font-size:28px;letter-spacing:-.01em}
+.wcard .wh h2{font-weight:300;font-size:28px;letter-spacing:-.01em;line-height:1.2;text-wrap:balance}
+.wcard .wh p:empty{display:none}
+.wcard .alt:not(:has(:not([hidden]))){display:none}   /* no empty row under the card when "Not now" is not offered */
+/* sign-in card: one look across the suite (12-07): title says Taejae, the way back to Paideia and the credit sit under the card */
+.wfoot{margin:0 16px;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}.wfoot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .wcard .wh p{margin:6px 0 0;color:var(--muted)}
 .wcard form{padding:24px 32px 32px;display:flex;flex-direction:column;gap:14px}
 .wcard label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
@@ -81,7 +85,7 @@ h2{margin:0;font-weight:500;font-size:15px}
 .wcard .alt{font-size:13px;color:var(--muted)}
 .wcard .wform{padding:24px 32px 32px;display:flex;flex-direction:column;gap:12px}
 .wcard .glink{align-self:flex-start;min-height:40px;padding:0;border:none;background:transparent;color:#8A3F06;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.wcard .gbtn{min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:15px;font-weight:500;cursor:pointer}
+.wcard .gbtn{min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #D8D8D8;background:var(--bg);color:var(--fg);font-size:15px;font-weight:500;cursor:pointer}
 .wcard .gbtn:hover{border-color:var(--fg)}
 .wcard .gbtn:disabled{opacity:.6;cursor:default}
 .wcard .hint{margin:0;font-size:13px;color:var(--muted)}
@@ -878,15 +882,16 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
 <!-- SIGN-IN: Google sign-in with a Taejae account (Firebase Auth, project telos-494207). Public showrooms need no sign-in. -->
 <div class="wall" id="login-wall" hidden>
   <div class="wcard">
-    <div class="wh"><span class="brand"><svg width="34" height="34" viewBox="0 0 76 76" aria-hidden="true" style="flex:none;display:block"><rect width="76" height="76" rx="18" fill="#B45309"/><polygon points="27,24 50,21 56,52 21,55" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="27" cy="24" r="3.8"/><circle cx="50" cy="21" r="3.8"/><circle cx="56" cy="52" r="4.4"/><circle cx="21" cy="55" r="3.8"/></g></svg>Ergon</span><h2>Sign in</h2><p id="wall-sub">Sign in with your Taejae Google account</p></div>
+    <div class="wh"><span class="brand"><svg width="34" height="34" viewBox="0 0 76 76" aria-hidden="true" style="flex:none;display:block"><rect width="76" height="76" rx="18" fill="#B45309"/><polygon points="27,24 50,21 56,52 21,55" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="27" cy="24" r="3.8"/><circle cx="50" cy="21" r="3.8"/><circle cx="56" cy="52" r="4.4"/><circle cx="21" cy="55" r="3.8"/></g></svg>Ergon</span><h2>Sign in with your Taejae account</h2><p id="wall-sub"></p></div>
     <div class="wform">
       <button type="button" class="gbtn" id="wall-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
-      <p class="hint">Use your @taejae.ac.kr account.</p>
+      <p class="hint">Use your @taejae.ac.kr Google account.</p>
       <button type="button" class="glink" id="wall-guest">Invited from outside Taejae? Sign in with Gmail</button>
       <div class="err" id="wall-error" role="alert"></div>
       <div class="alt" id="wall-alt"><button type="button" id="wall-cancel" style="border:none;background:transparent;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:13px" hidden>Not now</button></div>
     </div>
   </div>
+  <p class="wfoot"><a href="/">← Paideia</a><br>Created by Jiyoung Kwahk, Ph.D. · © 2026 Jiyoung Kwahk. All rights reserved.</p>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog class="inv" id="inv" aria-labelledby="inv-title">
@@ -3105,7 +3110,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
       '</div></div></div></section>' + foot();
   }
   function wallFor(r){
-    $('wall-sub').textContent = r ? 'Sign in with your Taejae Google account to open ' + r.name + '.' : 'Sign in with your Taejae Google account';
+    $('wall-sub').textContent = r ? r.name + ' opens after you sign in.' : '';
   }
   app.addEventListener('click', function(e){ var t = e.target.closest('[data-gate]'); if (!t) return; var f = find('s', t.getAttribute('data-gate')); wallFor(f && f.room); showWall(true); });
 
@@ -3754,6 +3759,7 @@ header nav a[aria-current="page"]{transform:scale(1.08);color:#B45309;}
     .then(function(u){
       if (u && idleTooLong()) return fb.signOut(auth).then(function(){ return loadPublic(); }).then(render);
       if (u) { touch(true); return enterApp(u); }
+      if (!/\//.test(location.hash)) { wallFor(null); showWall(true); }   // nothing open without a sign-in: show the card now (12-07)
       return loadPublic().then(render);
     })
     .catch(function(ex){ console.warn('Ergon: sign-in did not load -', ex && ex.message, ex); loadPublic().then(render); });
